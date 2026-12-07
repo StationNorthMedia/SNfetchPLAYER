@@ -156,7 +156,7 @@ object NativeInnerTubeExtractor {
         return@withContext null
     }
 
-    private fun verifyStreamPlayable(url: String): Boolean {
+    fun verifyStreamPlayable(url: String): Boolean {
         return try {
             // Use an unbounded GET (matching ExoPlayer's DefaultHttpDataSource) so 403-gated CDN URLs are caught immediately
             val req = Request.Builder()

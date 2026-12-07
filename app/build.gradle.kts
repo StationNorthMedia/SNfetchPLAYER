@@ -11,8 +11,8 @@ android {
         applicationId = "net.sn.fetchplayer"
         minSdk = 24
         targetSdk = 34
-        versionCode = 2026120703
-        versionName = "1.0.0.51"
+        versionCode = 2026120704
+        versionName = "1.0.0.52"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -52,8 +52,8 @@ dependencies {
     implementation("androidx.media3:media3-session:1.2.1")
     implementation("androidx.media:media:1.7.0")
 
-    // NewPipe Extractor
-    implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.24.6")
+    // NewPipe Extractor (includes Rhino JS Engine for live base.js signature & n-sig decryption)
+    implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1")
 
     // HTTP & JSON
     implementation("com.squareup.okhttp3:okhttp:4.12.0")

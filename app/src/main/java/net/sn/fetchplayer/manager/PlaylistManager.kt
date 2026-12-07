@@ -3,6 +3,7 @@ package net.sn.fetchplayer.manager
 import android.content.Context
 import net.sn.fetchplayer.extractor.ExternalApiExtractor
 import net.sn.fetchplayer.extractor.NativeInnerTubeExtractor
+import net.sn.fetchplayer.extractor.NewPipeStreamExtractor
 import net.sn.fetchplayer.model.PlaybackMode
 import net.sn.fetchplayer.model.Track
 import net.sn.fetchplayer.util.AppLogger
@@ -247,6 +248,16 @@ class PlaylistManager(
             if (extracted != null && extracted.url.isNotEmpty()) {
                 AppLogger.d("PlaylistManager", "Tier 1 SUCCESS via Native InnerTube")
                 val media = ResolvedMedia(extracted.url, extracted.audioUrl)
+                resolvedCache[cacheKey] = media
+                return media
+            }
+
+            // Tier 1.5: NewPipeExtractor + Rhino JS Engine (live base.js signature & n-sig decryption)
+            AppLogger.d("PlaylistManager", "Tier 1.5: NewPipe JS Engine for $youtubeId")
+            val npExtracted = NewPipeStreamExtractor.extractStream(youtubeId, isAudioOnly, targetQuality)
+            if (npExtracted != null && npExtracted.url.isNotEmpty()) {
+                AppLogger.d("PlaylistManager", "Tier 1.5 SUCCESS via NewPipe JS Engine")
+                val media = ResolvedMedia(npExtracted.url, npExtracted.audioUrl)
                 resolvedCache[cacheKey] = media
                 return media
             }

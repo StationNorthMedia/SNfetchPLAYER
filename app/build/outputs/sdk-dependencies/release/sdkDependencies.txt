@@ -916,10 +916,10 @@ library {
   maven_library {
     groupId: "com.github.TeamNewPipe"
     artifactId: "NewPipeExtractor"
-    version: "v0.24.6"
+    version: "v0.27.1"
   }
   digests {
-    sha256: "i\266\214\ax|n\360%\250\215\320\'\316\303y\021\353\257/L]\031\244\333\347\320\245(8m\263"
+    sha256: "\025O\325\357\3033\330\375\311\314`\253\254\022\324,\326\277I\310\337/\223\305\250P\375`\310\327SJ"
   }
   repo_index {
     value: 2
@@ -927,12 +927,12 @@ library {
 }
 library {
   maven_library {
-    groupId: "com.github.TeamNewPipe.NewPipeExtractor"
-    artifactId: "extractor"
-    version: "v0.24.6"
+    groupId: "com.github.TeamNewPipe"
+    artifactId: "nanojson"
+    version: "e9d656ddb49a412a5a0a5d5ef20ca7ef09549996"
   }
   digests {
-    sha256: "k\320:\220\356$,l\215\361\211eA\370<\235pl_z\316V\313d\240\325v\235\243\265\261\335"
+    sha256: "\324\225\210\0322+<r\345\3242\204\257\327\327\002\025 \002\214\250\267\306\272\206\036?\330\331\006\024\325"
   }
   repo_index {
     value: 2
@@ -940,15 +940,15 @@ library {
 }
 library {
   maven_library {
-    groupId: "com.github.TeamNewPipe.NewPipeExtractor"
-    artifactId: "timeago-parser"
-    version: "v0.24.6"
+    groupId: "org.jsoup"
+    artifactId: "jsoup"
+    version: "1.24.1"
   }
   digests {
-    sha256: "?\017\031\027IW\313y\272\335\350\201\032\017\367\306\250\344\361\360.a\353\201\231\227\301\313\252\257P\320"
+    sha256: "\372\273\264\252\367\373S@\256\320a8&\354\321\020By\231\327e\330\3406|\355\336)P\327\t|"
   }
   repo_index {
-    value: 2
+    value: 1
   }
 }
 library {
@@ -966,25 +966,12 @@ library {
 }
 library {
   maven_library {
-    groupId: "com.github.TeamNewPipe"
-    artifactId: "nanojson"
-    version: "1d9e1aea9049fc9f85e68b43ba39fe7be1c1f751"
+    groupId: "com.google.protobuf"
+    artifactId: "protobuf-javalite"
+    version: "4.36.2"
   }
   digests {
-    sha256: "d\347\203\276c\202\272\275e7N\217\3679|\332\317<\246\265\261j\335L\316p\361\321m&\362\002"
-  }
-  repo_index {
-    value: 2
-  }
-}
-library {
-  maven_library {
-    groupId: "org.jsoup"
-    artifactId: "jsoup"
-    version: "1.19.1"
-  }
-  digests {
-    sha256: "{\205\016\260\017/w\366\006\243C\262\344\357\376A\a\363\301\372\241\203r\235\205\373\341k\257``\226"
+    sha256: "\217O\223\320\214\263q0\354\260\274i\323v\327\322|6\377\004\335\261\273\'C\v\006\312\251\372\006."
   }
   repo_index {
     value: 1
@@ -994,10 +981,10 @@ library {
   maven_library {
     groupId: "org.mozilla"
     artifactId: "rhino"
-    version: "1.8.0"
+    version: "1.8.1"
   }
   digests {
-    sha256: "\347\3777\354\000\264\301\236\241oB\265\263\246\001amU\235\273v\346[\311\320\224\275k\332*\222]"
+    sha256: "\230\240mB\275\326\235\241[\371\302\247\201+L\376d\214\251\346O\350\272\256\265\002\243+\016\322\310\254"
   }
   repo_index {
     value: 1
@@ -1007,39 +994,13 @@ library {
   maven_library {
     groupId: "org.mozilla"
     artifactId: "rhino-engine"
-    version: "1.8.0"
+    version: "1.8.1"
   }
   digests {
-    sha256: "\344\032\023\244?V\232\325\2263j\213\315.\252A\177\001AY\264\v1\222\177R\004\302\312\226\340\300"
+    sha256: "\3778\255`\2522\2429B\366\002B\2443\242X:T\a\204\027EQ\aT\244>\016a\335\225\317"
   }
   repo_index {
     value: 1
-  }
-}
-library {
-  maven_library {
-    groupId: "com.github.TeamNewPipe.NewPipeExtractor"
-    artifactId: "NewPipeExtractor"
-    version: "v0.24.6"
-  }
-  digests {
-    sha256: "\347\375\203\310\b\'\211\304\237(\2276\220KEJ\032\216\035\004\200\243\033L\343#\021\347.&\210I"
-  }
-  repo_index {
-    value: 2
-  }
-}
-library {
-  maven_library {
-    groupId: "com.github.TeamNewPipe.NewPipeExtractor"
-    artifactId: "timeago-generator"
-    version: "v0.24.6"
-  }
-  digests {
-    sha256: "\nf\234\n\000\254g m8\236\227*\036=\242%\336iN@\274%\205\304\bdUxD\374\370"
-  }
-  repo_index {
-    value: 2
   }
 }
 library {
@@ -1664,78 +1625,56 @@ library_dependencies {
 library_dependencies {
   library_index: 76
   library_dep_index: 77
-  library_dep_index: 84
-  library_dep_index: 85
   library_dep_index: 78
-}
-library_dependencies {
-  library_index: 77
-  library_dep_index: 78
+  library_dep_index: 79
   library_dep_index: 80
   library_dep_index: 81
-  library_dep_index: 79
   library_dep_index: 82
-  library_dep_index: 83
 }
 library_dependencies {
-  library_index: 78
-  library_dep_index: 79
+  library_index: 82
+  library_dep_index: 81
 }
 library_dependencies {
   library_index: 83
-  library_dep_index: 82
-}
-library_dependencies {
-  library_index: 84
-  library_dep_index: 78
-  library_dep_index: 77
-}
-library_dependencies {
-  library_index: 85
-  library_dep_index: 80
-  library_dep_index: 79
-  library_dep_index: 78
-}
-library_dependencies {
-  library_index: 86
-  library_dep_index: 87
+  library_dep_index: 84
   library_dep_index: 5
 }
 library_dependencies {
-  library_index: 87
-  library_dep_index: 88
+  library_index: 84
+  library_dep_index: 85
 }
 library_dependencies {
-  library_index: 88
+  library_index: 85
   library_dep_index: 5
   library_dep_index: 7
 }
 library_dependencies {
-  library_index: 90
+  library_index: 87
   library_dep_index: 11
   library_dep_index: 9
-  library_dep_index: 91
-  library_dep_index: 92
-  library_dep_index: 93
+  library_dep_index: 88
+  library_dep_index: 89
+  library_dep_index: 90
   library_dep_index: 20
 }
 library_dependencies {
-  library_index: 91
+  library_index: 88
   library_dep_index: 11
   library_dep_index: 9
   library_dep_index: 43
-  library_dep_index: 92
-  library_dep_index: 93
+  library_dep_index: 89
+  library_dep_index: 90
 }
 library_dependencies {
-  library_index: 92
+  library_index: 89
   library_dep_index: 11
   library_dep_index: 9
   library_dep_index: 43
 }
 library_dependencies {
-  library_index: 93
-  library_dep_index: 92
+  library_index: 90
+  library_dep_index: 89
 }
 module_dependencies {
   module_name: "base"
@@ -1750,10 +1689,10 @@ module_dependencies {
   dependency_index: 73
   dependency_index: 74
   dependency_index: 76
+  dependency_index: 83
   dependency_index: 86
-  dependency_index: 89
   dependency_index: 19
-  dependency_index: 90
+  dependency_index: 87
 }
 repositories {
   maven_repo {

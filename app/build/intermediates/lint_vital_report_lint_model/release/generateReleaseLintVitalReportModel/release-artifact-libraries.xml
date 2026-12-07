@@ -629,9 +629,9 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="com.github.TeamNewPipe:NewPipeExtractor:v0.24.6@jar"
-      jars="/home/plex/.gradle/caches/modules-2/files-2.1/com.github.TeamNewPipe/NewPipeExtractor/v0.24.6/4cbcea293292db1f4b34a1dc7291871c10a1d797/NewPipeExtractor-v0.24.6.jar"
-      resolved="com.github.TeamNewPipe:NewPipeExtractor:v0.24.6"/>
+      name="com.github.TeamNewPipe:NewPipeExtractor:v0.27.1@jar"
+      jars="/home/plex/.gradle/caches/modules-2/files-2.1/com.github.TeamNewPipe/NewPipeExtractor/v0.27.1/cd90f65abb9c6a055e8484c1d33b10d7d5f1c0ae/NewPipeExtractor-v0.27.1.jar"
+      resolved="com.github.TeamNewPipe:NewPipeExtractor:v0.27.1"/>
   <library
       name="com.google.code.gson:gson:2.10.1@jar"
       jars="/home/plex/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.10.1/b3add478d4382b78ea20b1671390a858002feb6c/gson-2.10.1.jar"
@@ -721,22 +721,6 @@
       symbolFile="R.txt"
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
-  <library
-      name="com.github.TeamNewPipe.NewPipeExtractor:NewPipeExtractor:v0.24.6@jar"
-      jars="/home/plex/.gradle/caches/modules-2/files-2.1/com.github.TeamNewPipe.NewPipeExtractor/NewPipeExtractor/v0.24.6/27aa0200aef32ee47e92d4f871d09c7210f55e4e/NewPipeExtractor-v0.24.6.jar"
-      resolved="com.github.TeamNewPipe.NewPipeExtractor:NewPipeExtractor:v0.24.6"/>
-  <library
-      name="com.github.TeamNewPipe.NewPipeExtractor:extractor:v0.24.6@jar"
-      jars="/home/plex/.gradle/caches/modules-2/files-2.1/com.github.TeamNewPipe.NewPipeExtractor/extractor/v0.24.6/1bc74aba997514ea1cda0aa1c0d1b3f84b356c72/extractor-v0.24.6.jar"
-      resolved="com.github.TeamNewPipe.NewPipeExtractor:extractor:v0.24.6"/>
-  <library
-      name="com.github.TeamNewPipe.NewPipeExtractor:timeago-parser:v0.24.6@jar"
-      jars="/home/plex/.gradle/caches/modules-2/files-2.1/com.github.TeamNewPipe.NewPipeExtractor/timeago-parser/v0.24.6/240087332d0818a1b5a71cf80a4d36b61e45375d/timeago-parser-v0.24.6.jar"
-      resolved="com.github.TeamNewPipe.NewPipeExtractor:timeago-parser:v0.24.6"/>
-  <library
-      name="com.github.TeamNewPipe.NewPipeExtractor:timeago-generator:v0.24.6@jar"
-      jars="/home/plex/.gradle/caches/modules-2/files-2.1/com.github.TeamNewPipe.NewPipeExtractor/timeago-generator/v0.24.6/48548d915d40f6fc5118b72244d32838cc64f64d/timeago-generator-v0.24.6.jar"
-      resolved="com.github.TeamNewPipe.NewPipeExtractor:timeago-generator:v0.24.6"/>
   <library
       name="androidx.emoji2:emoji2-views-helper:1.2.0@aar"
       jars="/home/plex/.gradle/caches/transforms-3/902a8d30ca05a6cdfabd80efce778c31/transformed/emoji2-views-helper-1.2.0/jars/classes.jar"
@@ -854,23 +838,27 @@
       jars="/home/plex/.gradle/caches/modules-2/files-2.1/androidx.constraintlayout/constraintlayout-core/1.0.4/29cdbe03ded6b0980f63fa5da2579a430e911c40/constraintlayout-core-1.0.4.jar"
       resolved="androidx.constraintlayout:constraintlayout-core:1.0.4"/>
   <library
-      name="com.github.TeamNewPipe:nanojson:1d9e1aea9049fc9f85e68b43ba39fe7be1c1f751@jar"
-      jars="/home/plex/.gradle/caches/modules-2/files-2.1/com.github.TeamNewPipe/nanojson/1d9e1aea9049fc9f85e68b43ba39fe7be1c1f751/3aeaaf31c6c5f0eeaf5f9585f6bbae315d1d7df2/nanojson-1d9e1aea9049fc9f85e68b43ba39fe7be1c1f751.jar"
-      resolved="com.github.TeamNewPipe:nanojson:1d9e1aea9049fc9f85e68b43ba39fe7be1c1f751"/>
+      name="com.github.TeamNewPipe:nanojson:e9d656ddb49a412a5a0a5d5ef20ca7ef09549996@jar"
+      jars="/home/plex/.gradle/caches/modules-2/files-2.1/com.github.TeamNewPipe/nanojson/e9d656ddb49a412a5a0a5d5ef20ca7ef09549996/c149dc0ba5a55ba972e1420a2b641505f71d533a/nanojson-e9d656ddb49a412a5a0a5d5ef20ca7ef09549996.jar"
+      resolved="com.github.TeamNewPipe:nanojson:e9d656ddb49a412a5a0a5d5ef20ca7ef09549996"/>
   <library
-      name="org.jsoup:jsoup:1.19.1@jar"
-      jars="/home/plex/.gradle/caches/modules-2/files-2.1/org.jsoup/jsoup/1.19.1/a66ce6265069c29783c30ca7c51ae15b68c36c5/jsoup-1.19.1.jar"
-      resolved="org.jsoup:jsoup:1.19.1"/>
+      name="org.jsoup:jsoup:1.24.1@jar"
+      jars="/home/plex/.gradle/caches/modules-2/files-2.1/org.jsoup/jsoup/1.24.1/3ee34e547542332c4599725028992a3e825d70e/jsoup-1.24.1.jar"
+      resolved="org.jsoup:jsoup:1.24.1"/>
   <library
       name="com.google.code.findbugs:jsr305:3.0.2@jar"
       jars="/home/plex/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar"
       resolved="com.google.code.findbugs:jsr305:3.0.2"/>
   <library
-      name="org.mozilla:rhino-engine:1.8.0@jar"
-      jars="/home/plex/.gradle/caches/modules-2/files-2.1/org.mozilla/rhino-engine/1.8.0/3e7ade277230f6e05d5d4395494e67c8b94bdd11/rhino-engine-1.8.0.jar"
-      resolved="org.mozilla:rhino-engine:1.8.0"/>
+      name="com.google.protobuf:protobuf-javalite:4.36.2@jar"
+      jars="/home/plex/.gradle/caches/modules-2/files-2.1/com.google.protobuf/protobuf-javalite/4.36.2/c932baa4d773e370af933797cde8e0d8ecaeb052/protobuf-javalite-4.36.2.jar"
+      resolved="com.google.protobuf:protobuf-javalite:4.36.2"/>
   <library
-      name="org.mozilla:rhino:1.8.0@jar"
-      jars="/home/plex/.gradle/caches/modules-2/files-2.1/org.mozilla/rhino/1.8.0/889636434674822ce2d14d6e92f7cf96726c6783/rhino-1.8.0.jar"
-      resolved="org.mozilla:rhino:1.8.0"/>
+      name="org.mozilla:rhino-engine:1.8.1@jar"
+      jars="/home/plex/.gradle/caches/modules-2/files-2.1/org.mozilla/rhino-engine/1.8.1/c25f7e0f699892f56e34c6c59c1bd783c8580d37/rhino-engine-1.8.1.jar"
+      resolved="org.mozilla:rhino-engine:1.8.1"/>
+  <library
+      name="org.mozilla:rhino:1.8.1@jar"
+      jars="/home/plex/.gradle/caches/modules-2/files-2.1/org.mozilla/rhino/1.8.1/40e5d3db3e4b2ed85e9f02e29680ec21fe14d3a8/rhino-1.8.1.jar"
+      resolved="org.mozilla:rhino:1.8.1"/>
 </libraries>

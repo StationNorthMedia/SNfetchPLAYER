@@ -42,7 +42,7 @@ object YouTubePlaylistExtractor {
             .build()
     }
 
-    private fun ensureNewPipeInitialized() {
+    fun ensureNewPipeInitialized() {
         if (isNewPipeInitialized.compareAndSet(false, true)) {
             try {
                 NewPipe.init(NewPipeDownloader(httpClient))
