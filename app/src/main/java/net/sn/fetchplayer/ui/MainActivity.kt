@@ -261,6 +261,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
 
         curatedCatalogManager = CuratedCatalogManager(this)
         nearbyCrateSyncManager = NearbyCrateSyncManager(this)
+        net.sn.fetchplayer.extractor.PoTokenManager.init(this)
         net.sn.fetchplayer.data.ArtistLexiconRepository.init(this)
         net.sn.fetchplayer.manager.QueenQuotesManager.init(this)
 

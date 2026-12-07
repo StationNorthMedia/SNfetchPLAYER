@@ -138,12 +138,17 @@ object NativeInnerTubeExtractor {
 
         for (config in cascade) {
             AppLogger.d(TAG, "Attempting extraction via client [${config.clientName}] for [$youtubeId]...")
+            val poToken = if (config.clientName in setOf("MWEB", "WEB_SAFARI", "IOS", "TVHTML5", "TVHTML5_SIMPLY")) {
+                PoTokenManager.getPoToken(visitorData ?: youtubeId)
+            } else null
+
             val result = queryInnerTubePlayer(
                 youtubeId = youtubeId,
                 clientName = config.clientName,
                 clientVersion = config.clientVersion,
                 userAgent = config.userAgent,
                 visitorData = visitorData,
+                poToken = poToken,
                 isAudioOnly = isAudioOnly,
                 targetQuality = targetQuality
             )
@@ -186,6 +191,7 @@ object NativeInnerTubeExtractor {
         clientVersion: String,
         userAgent: String,
         visitorData: String?,
+        poToken: String?,
         isAudioOnly: Boolean,
         targetQuality: String
     ): ExtractedStream? {
@@ -246,6 +252,11 @@ object NativeInnerTubeExtractor {
                 add("context", JsonObject().apply {
                     add("client", clientObj)
                 })
+                if (!poToken.isNullOrEmpty()) {
+                    add("serviceIntegrityDimensions", JsonObject().apply {
+                        addProperty("poToken", poToken)
+                    })
+                }
             }
 
             val requestBuilder = Request.Builder()

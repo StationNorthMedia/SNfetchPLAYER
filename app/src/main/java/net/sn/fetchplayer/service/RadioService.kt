@@ -90,6 +90,7 @@ class RadioService : Service() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
+        net.sn.fetchplayer.extractor.PoTokenManager.init(this)
 
         stationContentManager = StationContentManager(this)
         playlistManager = PlaylistManager(this, stationContentManager)
