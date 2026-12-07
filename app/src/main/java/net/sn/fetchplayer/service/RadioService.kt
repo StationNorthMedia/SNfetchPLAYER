@@ -16,6 +16,9 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.source.MergingMediaSource
 import net.sn.fetchplayer.R
 import net.sn.fetchplayer.manager.CuratedCatalogManager
 import net.sn.fetchplayer.manager.PlaylistManager
@@ -67,6 +70,8 @@ class RadioService : Service() {
 
     private var listener: ServiceListener? = null
     private var prepareJob: Job? = null
+    private lateinit var mediaSourceFactory: DefaultMediaSourceFactory
+    private var consecutiveErrorCount = 0
 
     interface ServiceListener {
         fun onTrackChanged(track: Track?, mode: PlaybackMode)
@@ -96,7 +101,7 @@ class RadioService : Service() {
             .setAllowCrossProtocolRedirects(true)
 
         val defaultDataSourceFactory = androidx.media3.datasource.DefaultDataSource.Factory(this, httpDataSourceFactory)
-        val mediaSourceFactory = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(defaultDataSourceFactory)
+        mediaSourceFactory = DefaultMediaSourceFactory(defaultDataSourceFactory)
 
         player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(mediaSourceFactory)
@@ -135,6 +140,9 @@ class RadioService : Service() {
                     else -> "UNKNOWN"
                 }
                 AppLogger.d("RadioService", "ExoPlayer State -> $stateName (IsPlaying=${player.isPlaying})")
+                if (playbackState == Player.STATE_READY) {
+                    consecutiveErrorCount = 0
+                }
                 listener?.onPlaybackStateChanged(player.isPlaying, isBuffering)
 
                 if (playbackState == Player.STATE_ENDED) {
@@ -151,7 +159,12 @@ class RadioService : Service() {
 
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 AppLogger.e("RadioService", "ExoPlayer Exception [Code: ${error.errorCodeName}] message: ${error.message}", error)
-                playNextTrack()
+                consecutiveErrorCount++
+                if (consecutiveErrorCount <= 8) {
+                    playNextTrack()
+                } else {
+                    AppLogger.e("RadioService", "Paused auto-skip after $consecutiveErrorCount consecutive playback errors")
+                }
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -284,22 +297,39 @@ class RadioService : Service() {
         }
     }
 
-    private suspend fun loadAndPlayTrack(track: Track) {
+    private fun buildMediaSource(track: Track): MediaSource? {
         val streamUrl = track.resolvedStreamUrl
-        if (!streamUrl.isNullOrEmpty()) {
-            val mediaMetadata = MediaMetadata.Builder()
-                .setTitle(track.title)
-                .setArtist(track.artist)
-                .build()
+        if (streamUrl.isNullOrEmpty()) return null
 
-            val mediaItem = MediaItem.Builder()
-                .setUri(Uri.parse(streamUrl))
-                .setMediaMetadata(mediaMetadata)
-                .setTag(track)
-                .build()
+        val mediaMetadata = MediaMetadata.Builder()
+            .setTitle(track.title)
+            .setArtist(track.artist)
+            .build()
 
+        val primaryItem = MediaItem.Builder()
+            .setUri(Uri.parse(streamUrl))
+            .setMediaMetadata(mediaMetadata)
+            .setTag(track)
+            .build()
+
+        val primarySource = mediaSourceFactory.createMediaSource(primaryItem)
+        val companionAudioUrl = track.resolvedAudioUrl
+        return if (!companionAudioUrl.isNullOrEmpty()) {
+            val audioItem = MediaItem.Builder()
+                .setUri(Uri.parse(companionAudioUrl))
+                .build()
+            val audioSource = mediaSourceFactory.createMediaSource(audioItem)
+            MergingMediaSource(primarySource, audioSource)
+        } else {
+            primarySource
+        }
+    }
+
+    private suspend fun loadAndPlayTrack(track: Track) {
+        val source = buildMediaSource(track)
+        if (source != null) {
             withContext(Dispatchers.Main) {
-                player.setMediaItem(mediaItem)
+                player.setMediaSource(source)
                 player.prepare()
                 player.playWhenReady = true
             }
@@ -313,22 +343,11 @@ class RadioService : Service() {
     private fun queueNextMediaItem() {
         serviceScope.launch {
             val nextTrack = playlistManager.getNextTrack(currentMode)
-            val streamUrl = nextTrack.resolvedStreamUrl
-            if (!streamUrl.isNullOrEmpty()) {
-                val mediaMetadata = MediaMetadata.Builder()
-                    .setTitle(nextTrack.title)
-                    .setArtist(nextTrack.artist)
-                    .build()
-
-                val mediaItem = MediaItem.Builder()
-                    .setUri(Uri.parse(streamUrl))
-                    .setMediaMetadata(mediaMetadata)
-                    .setTag(nextTrack)
-                    .build()
-
+            val source = buildMediaSource(nextTrack)
+            if (source != null) {
                 withContext(Dispatchers.Main) {
                     if (player.mediaItemCount <= 1) {
-                        player.addMediaItem(mediaItem)
+                        player.addMediaSource(source)
                         AppLogger.d("RadioService", "Seamless pre-queued next track in ExoPlayer: '${nextTrack.artist} - ${nextTrack.title}'")
                     }
                 }

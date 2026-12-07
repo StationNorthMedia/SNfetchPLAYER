@@ -27,8 +27,13 @@ class PlaylistManager(
         .readTimeout(10, TimeUnit.SECONDS)
         .build()
 
+    data class ResolvedMedia(
+        val url: String,
+        val audioUrl: String? = null
+    )
+
     private val gson = Gson()
-    private val resolvedCache = ConcurrentHashMap<String, String>()
+    private val resolvedCache = ConcurrentHashMap<String, ResolvedMedia>()
     private val mutex = Mutex()
     private val historyStack = ArrayDeque<Track>()
 
@@ -153,16 +158,17 @@ class PlaylistManager(
                 AppLogger.d("PlaylistManager", "Resolving track #$globalTrackCounter (Attempt $attempts): '${rawItem.artist} - ${rawItem.title}' [${rawItem.youtubeId}]")
 
                 val isAudioOnly = (mode == PlaybackMode.SN_RADIO)
-                val resolvedUrl = resolveStreamUri(rawItem.youtubeId, isAudioOnly)
+                val resolved = resolveStreamMedia(rawItem.youtubeId, isAudioOnly)
 
-                if (!resolvedUrl.isNullOrEmpty()) {
+                if (resolved != null && resolved.url.isNotEmpty()) {
                     AppLogger.d("PlaylistManager", "SUCCESS resolved stream URL for [${rawItem.youtubeId}]")
                     val track = Track(
                         id = rawItem.youtubeId + "_" + globalTrackCounter,
                         title = rawItem.title,
                         artist = rawItem.artist,
                         youtubeId = rawItem.youtubeId,
-                        resolvedStreamUrl = resolvedUrl,
+                        resolvedStreamUrl = resolved.url,
+                        resolvedAudioUrl = resolved.audioUrl,
                         isStationContent = false,
                         isLocalVideo = false,
                         localResourceUri = null
@@ -205,14 +211,15 @@ class PlaylistManager(
 
     suspend fun resolveTrack(rawItem: RawPlaylistItem, mode: PlaybackMode): Track? = withContext(Dispatchers.IO) {
         val isAudioOnly = (mode == PlaybackMode.SN_RADIO)
-        val resolvedUrl = resolveStreamUri(rawItem.youtubeId, isAudioOnly)
-        if (!resolvedUrl.isNullOrEmpty()) {
+        val resolved = resolveStreamMedia(rawItem.youtubeId, isAudioOnly)
+        if (resolved != null && resolved.url.isNotEmpty()) {
             return@withContext Track(
                 id = rawItem.youtubeId + "_curator_" + System.currentTimeMillis(),
                 title = rawItem.title,
                 artist = rawItem.artist,
                 youtubeId = rawItem.youtubeId,
-                resolvedStreamUrl = resolvedUrl,
+                resolvedStreamUrl = resolved.url,
+                resolvedAudioUrl = resolved.audioUrl,
                 isStationContent = false,
                 isLocalVideo = false,
                 localResourceUri = null
@@ -221,7 +228,10 @@ class PlaylistManager(
         return@withContext null
     }
 
-    suspend fun resolveStreamUri(youtubeId: String, isAudioOnly: Boolean): String? {
+    suspend fun resolveStreamUri(youtubeId: String, isAudioOnly: Boolean): String? =
+        resolveStreamMedia(youtubeId, isAudioOnly)?.url
+
+    suspend fun resolveStreamMedia(youtubeId: String, isAudioOnly: Boolean): ResolvedMedia? {
         val targetQuality = if (isAudioOnly) "auto" else SettingsManager.getVideoQuality(context)
         val cacheKey = "${youtubeId}_${if (isAudioOnly) "AUDIO" else "VIDEO_${targetQuality}"}"
         resolvedCache[cacheKey]?.let {
@@ -233,11 +243,12 @@ class PlaylistManager(
         // Tier 1: Native InnerTube Engine
         if (SettingsManager.isInnerTubeEnabled(context)) {
             AppLogger.d("PlaylistManager", "Tier 1: Native InnerTube Engine for $youtubeId")
-            val resolvedUrl = NativeInnerTubeExtractor.extractStreamUrl(youtubeId, isAudioOnly, targetQuality)
-            if (!resolvedUrl.isNullOrEmpty()) {
+            val extracted = NativeInnerTubeExtractor.extractStream(youtubeId, isAudioOnly, targetQuality)
+            if (extracted != null && extracted.url.isNotEmpty()) {
                 AppLogger.d("PlaylistManager", "Tier 1 SUCCESS via Native InnerTube")
-                resolvedCache[cacheKey] = resolvedUrl
-                return resolvedUrl
+                val media = ResolvedMedia(extracted.url, extracted.audioUrl)
+                resolvedCache[cacheKey] = media
+                return media
             }
         }
 
@@ -249,8 +260,9 @@ class PlaylistManager(
                 val snUrl = ExternalApiExtractor.resolveViaStationNorthApi(youtubeId, endpoint, isAudioOnly)
                 if (!snUrl.isNullOrEmpty()) {
                     AppLogger.d("PlaylistManager", "Tier 2 SUCCESS via Station North Cloud")
-                    resolvedCache[cacheKey] = snUrl
-                    return snUrl
+                    val media = ResolvedMedia(snUrl)
+                    resolvedCache[cacheKey] = media
+                    return media
                 }
             }
         }
@@ -263,8 +275,9 @@ class PlaylistManager(
                 val ytdlpUrl = ExternalApiExtractor.resolveViaStationNorthApi(youtubeId, customYtdlpUrl, isAudioOnly)
                 if (!ytdlpUrl.isNullOrEmpty()) {
                     AppLogger.d("PlaylistManager", "Tier 3 SUCCESS via yt-dlp Private Server")
-                    resolvedCache[cacheKey] = ytdlpUrl
-                    return ytdlpUrl
+                    val media = ResolvedMedia(ytdlpUrl)
+                    resolvedCache[cacheKey] = media
+                    return media
                 }
             }
         }
@@ -278,8 +291,9 @@ class PlaylistManager(
                 val invidiousUrl = ExternalApiExtractor.resolveViaInvidious(youtubeId, instance, isAudioOnly)
                 if (!invidiousUrl.isNullOrEmpty()) {
                     AppLogger.d("PlaylistManager", "Tier 4 SUCCESS via Invidious [$instance]")
-                    resolvedCache[cacheKey] = invidiousUrl
-                    return invidiousUrl
+                    val media = ResolvedMedia(invidiousUrl)
+                    resolvedCache[cacheKey] = media
+                    return media
                 }
             }
         }
@@ -293,8 +307,9 @@ class PlaylistManager(
                 val cobaltUrl = ExternalApiExtractor.resolveViaCobalt(youtubeId, instance, isAudioOnly)
                 if (!cobaltUrl.isNullOrEmpty()) {
                     AppLogger.d("PlaylistManager", "Tier 5 SUCCESS via Cobalt [$instance]")
-                    resolvedCache[cacheKey] = cobaltUrl
-                    return cobaltUrl
+                    val media = ResolvedMedia(cobaltUrl)
+                    resolvedCache[cacheKey] = media
+                    return media
                 }
             }
         }
@@ -308,8 +323,9 @@ class PlaylistManager(
                 val pipedUrl = ExternalApiExtractor.resolveViaPiped(youtubeId, instance, isAudioOnly)
                 if (!pipedUrl.isNullOrEmpty()) {
                     AppLogger.d("PlaylistManager", "Tier 6 SUCCESS via Piped [$instance]")
-                    resolvedCache[cacheKey] = pipedUrl
-                    return pipedUrl
+                    val media = ResolvedMedia(pipedUrl)
+                    resolvedCache[cacheKey] = media
+                    return media
                 }
             }
         }

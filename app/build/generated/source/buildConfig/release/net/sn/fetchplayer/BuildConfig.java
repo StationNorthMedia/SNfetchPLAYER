@@ -7,6 +7,6 @@ public final class BuildConfig {
   public static final boolean DEBUG = false;
   public static final String APPLICATION_ID = "net.sn.fetchplayer";
   public static final String BUILD_TYPE = "release";
-  public static final int VERSION_CODE = 2026120701;
-  public static final String VERSION_NAME = "1.0.0.49";
+  public static final int VERSION_CODE = 2026120702;
+  public static final String VERSION_NAME = "1.0.0.50";
 }

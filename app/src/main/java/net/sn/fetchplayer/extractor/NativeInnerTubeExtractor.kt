@@ -16,10 +16,16 @@ object NativeInnerTubeExtractor {
     private const val TAG = "InnerTubeExtractor"
     private const val VISITOR_ID_ENDPOINT = "https://www.youtube.com/youtubei/v1/visitor_id"
     private const val PLAYER_ENDPOINT = "https://www.youtube.com/youtubei/v1/player"
+    private const val USER_AGENT_IOS = "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)"
     private const val USER_AGENT_ANDROID = "com.google.android.youtube/21.02.35 (Linux; U; Android 11) gzip"
     private const val USER_AGENT_VR = "com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip"
     private const val USER_AGENT_TV = "Mozilla/5.0 (SmartTV; Cobalt/24.lts.4-G) gzip"
     private const val USER_AGENT_ANDROID_TV = "com.google.android.youtube.tv/21.02.35 (Linux; U; Android 11) gzip"
+
+    data class ExtractedStream(
+        val url: String,
+        val audioUrl: String? = null
+    )
 
     private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
 
@@ -33,6 +39,13 @@ object NativeInnerTubeExtractor {
             .build()
     }
 
+    private val probeClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(4, TimeUnit.SECONDS)
+            .readTimeout(4, TimeUnit.SECONDS)
+            .build()
+    }
+
     private data class ClientConfig(
         val clientName: String,
         val clientVersion: String,
@@ -43,6 +56,7 @@ object NativeInnerTubeExtractor {
         val dynamicVer = net.sn.fetchplayer.manager.RemoteConfigManager.androidClientVersion
         val dynamicUa = net.sn.fetchplayer.manager.RemoteConfigManager.androidUserAgent
         return listOf(
+            ClientConfig("IOS", "20.10.4", USER_AGENT_IOS),
             ClientConfig("ANDROID", dynamicVer, dynamicUa),
             ClientConfig("ANDROID_VR", "1.65.10", USER_AGENT_VR),
             ClientConfig("TVHTML5", "7.20260920.00.00", USER_AGENT_TV),
@@ -105,11 +119,18 @@ object NativeInnerTubeExtractor {
         youtubeId: String,
         isAudioOnly: Boolean,
         targetQuality: String = "auto"
-    ): String? = withContext(Dispatchers.IO) {
-        val visitorData = getVisitorData()
-        AppLogger.d(TAG, "Extracting stream for [$youtubeId] (isAudioOnly=$isAudioOnly, targetQuality=$targetQuality, 5-tier cascade)")
+    ): String? = extractStream(youtubeId, isAudioOnly, targetQuality)?.url
 
-        for (config in getClientCascade()) {
+    suspend fun extractStream(
+        youtubeId: String,
+        isAudioOnly: Boolean,
+        targetQuality: String = "auto"
+    ): ExtractedStream? = withContext(Dispatchers.IO) {
+        val visitorData = getVisitorData()
+        val cascade = getClientCascade()
+        AppLogger.d(TAG, "Extracting stream for [$youtubeId] (isAudioOnly=$isAudioOnly, targetQuality=$targetQuality, ${cascade.size}-tier cascade)")
+
+        for (config in cascade) {
             AppLogger.d(TAG, "Attempting extraction via client [${config.clientName}] for [$youtubeId]...")
             val result = queryInnerTubePlayer(
                 youtubeId = youtubeId,
@@ -121,14 +142,36 @@ object NativeInnerTubeExtractor {
                 targetQuality = targetQuality
             )
 
-            if (!result.isNullOrEmpty()) {
-                AppLogger.d(TAG, "SUCCESS [${config.clientName}] resolved stream for [$youtubeId]")
-                return@withContext result
+            if (result != null) {
+                if (verifyStreamPlayable(result.url)) {
+                    AppLogger.d(TAG, "SUCCESS [${config.clientName}] resolved playable stream for [$youtubeId]")
+                    return@withContext result
+                } else {
+                    AppLogger.w(TAG, "Rejected [${config.clientName}] stream for [$youtubeId] (HTTP probe failed / 403)")
+                }
             }
         }
 
-        AppLogger.e(TAG, "All 5 InnerTube client extraction attempts failed for [$youtubeId]")
+        AppLogger.e(TAG, "All ${cascade.size} InnerTube client extraction attempts failed for [$youtubeId]")
         return@withContext null
+    }
+
+    private fun verifyStreamPlayable(url: String): Boolean {
+        return try {
+            val req = Request.Builder()
+                .url(url)
+                .header("User-Agent", USER_AGENT_ANDROID)
+                .header("Origin", "https://www.youtube.com")
+                .header("Referer", "https://www.youtube.com/")
+                .header("Range", "bytes=0-1")
+                .build()
+            probeClient.newCall(req).execute().use { resp ->
+                resp.isSuccessful || resp.code == 206
+            }
+        } catch (e: Exception) {
+            AppLogger.w(TAG, "Stream probe error: ${e.message}")
+            false
+        }
     }
 
     private fun queryInnerTubePlayer(
@@ -139,7 +182,7 @@ object NativeInnerTubeExtractor {
         visitorData: String?,
         isAudioOnly: Boolean,
         targetQuality: String
-    ): String? {
+    ): ExtractedStream? {
         try {
             val clientObj = JsonObject().apply {
                 addProperty("clientName", clientName)
@@ -147,6 +190,12 @@ object NativeInnerTubeExtractor {
                 addProperty("hl", "en")
                 addProperty("gl", "US")
                 when (clientName) {
+                    "IOS" -> {
+                        addProperty("deviceMake", "Apple")
+                        addProperty("deviceModel", "iPhone16,2")
+                        addProperty("osName", "iPhone")
+                        addProperty("osVersion", "18.3.2.22D82")
+                    }
                     "ANDROID" -> {
                         addProperty("androidSdkVersion", 30)
                         addProperty("osName", "Android")
@@ -214,7 +263,7 @@ object NativeInnerTubeExtractor {
 
             // 1. Check formats array (combined video + audio)
             val formats = streamingData.getAsJsonArray("formats")
-            if (formats != null && formats.size() > 0) {
+            if (formats != null && formats.size() > 0 && !isAudioOnly) {
                 // Pass 1: Try matching requested targetQuality (e.g. 1080, 720, 480, 360, 2160/4k)
                 if (targetQuality != "auto") {
                     val searchToken = if (targetQuality == "4k") "2160" else targetQuality
@@ -225,7 +274,7 @@ object NativeInnerTubeExtractor {
                         if (!url.isNullOrEmpty() && quality.contains(searchToken)) {
                             val itag = fmt.get("itag")?.asInt ?: 0
                             AppLogger.d(TAG, "Selected targetQuality [$targetQuality] format itag=$itag ($quality) for [$youtubeId]")
-                            return url
+                            return ExtractedStream(url)
                         }
                     }
                 }
@@ -238,7 +287,7 @@ object NativeInnerTubeExtractor {
                     val quality = fmt.get("qualityLabel")?.asString ?: ""
                     if (!url.isNullOrEmpty() && (itag == 22 || quality.contains("720"))) {
                         AppLogger.d(TAG, "Selected 720p HD format itag=$itag for [$youtubeId]")
-                        return url
+                        return ExtractedStream(url)
                     }
                 }
 
@@ -250,7 +299,7 @@ object NativeInnerTubeExtractor {
                         val itag = fmt.get("itag")?.asInt ?: 0
                         val quality = fmt.get("qualityLabel")?.asString ?: ""
                         AppLogger.d(TAG, "Selected fallback format itag=$itag ($quality) for [$youtubeId]")
-                        return url
+                        return ExtractedStream(url)
                     }
                 }
             }
@@ -258,56 +307,85 @@ object NativeInnerTubeExtractor {
             // 2. Check adaptiveFormats array
             val adaptiveFormats = streamingData.getAsJsonArray("adaptiveFormats")
             if (adaptiveFormats != null && adaptiveFormats.size() > 0) {
-                // For Audio-only mode, pick audio formats first
+                // Find best adaptive audio (prefer audio/mp4 itag 140 for maximum Android/ExoPlayer compatibility)
+                var bestAudioUrl: String? = null
+                for (i in 0 until adaptiveFormats.size()) {
+                    val fmt = adaptiveFormats.get(i).asJsonObject
+                    val url = fmt.get("url")?.asString
+                    val mimeType = fmt.get("mimeType")?.asString ?: ""
+                    val itag = fmt.get("itag")?.asInt ?: 0
+                    if (!url.isNullOrEmpty() && mimeType.contains("audio/")) {
+                        if (itag == 140 || (bestAudioUrl == null && mimeType.contains("audio/mp4"))) {
+                            bestAudioUrl = url
+                            if (itag == 140) break
+                        } else if (bestAudioUrl == null) {
+                            bestAudioUrl = url
+                        }
+                    }
+                }
+
                 if (isAudioOnly) {
-                    for (i in 0 until adaptiveFormats.size()) {
-                        val fmt = adaptiveFormats.get(i).asJsonObject
-                        val url = fmt.get("url")?.asString
-                        val mimeType = fmt.get("mimeType")?.asString ?: ""
-                        if (!url.isNullOrEmpty() && mimeType.contains("audio/")) {
-                            val itag = fmt.get("itag")?.asInt ?: 0
-                            AppLogger.d(TAG, "Selected adaptive audio format itag=$itag, mime=$mimeType for [$youtubeId]")
-                            return url
+                    if (!bestAudioUrl.isNullOrEmpty()) {
+                        AppLogger.d(TAG, "Selected adaptive audio stream for [$youtubeId]")
+                        return ExtractedStream(bestAudioUrl)
+                    }
+                } else {
+                    var selectedVideoUrl: String? = null
+
+                    // Pass 1 for Video mode: Match requested targetQuality if set (prefer video/mp4)
+                    if (targetQuality != "auto") {
+                        val searchToken = if (targetQuality == "4k") "2160" else targetQuality
+                        for (i in 0 until adaptiveFormats.size()) {
+                            val fmt = adaptiveFormats.get(i).asJsonObject
+                            val url = fmt.get("url")?.asString
+                            val mimeType = fmt.get("mimeType")?.asString ?: ""
+                            val quality = fmt.get("qualityLabel")?.asString ?: ""
+                            if (!url.isNullOrEmpty() && mimeType.contains("video/mp4") && quality.contains(searchToken)) {
+                                selectedVideoUrl = url
+                                break
+                            }
                         }
                     }
-                }
 
-                // Pass 1 for Video mode: Match requested targetQuality if set
-                if (targetQuality != "auto") {
-                    val searchToken = if (targetQuality == "4k") "2160" else targetQuality
-                    for (i in 0 until adaptiveFormats.size()) {
-                        val fmt = adaptiveFormats.get(i).asJsonObject
-                        val url = fmt.get("url")?.asString
-                        val quality = fmt.get("qualityLabel")?.asString ?: ""
-                        if (!url.isNullOrEmpty() && quality.contains(searchToken)) {
-                            val itag = fmt.get("itag")?.asInt ?: 0
-                            AppLogger.d(TAG, "Selected targetQuality [$targetQuality] adaptive format itag=$itag for [$youtubeId]")
-                            return url
+                    // Pass 2 for Video mode: Look for 720p or 1080p adaptive video/mp4 format
+                    if (selectedVideoUrl == null) {
+                        for (i in 0 until adaptiveFormats.size()) {
+                            val fmt = adaptiveFormats.get(i).asJsonObject
+                            val url = fmt.get("url")?.asString
+                            val mimeType = fmt.get("mimeType")?.asString ?: ""
+                            val quality = fmt.get("qualityLabel")?.asString ?: ""
+                            if (!url.isNullOrEmpty() && mimeType.contains("video/mp4") && (quality.contains("720") || quality.contains("1080"))) {
+                                selectedVideoUrl = url
+                                break
+                            }
                         }
                     }
-                }
 
-                // Pass 2 for Video mode: Look for 720p or 1080p adaptive video format
-                for (i in 0 until adaptiveFormats.size()) {
-                    val fmt = adaptiveFormats.get(i).asJsonObject
-                    val url = fmt.get("url")?.asString
-                    val quality = fmt.get("qualityLabel")?.asString ?: ""
-                    if (!url.isNullOrEmpty() && (quality.contains("720") || quality.contains("1080"))) {
-                        val itag = fmt.get("itag")?.asInt ?: 0
-                        AppLogger.d(TAG, "Selected HD adaptive video format itag=$itag ($quality) for [$youtubeId]")
-                        return url
+                    // Pass 3 for Video mode: Any valid adaptive video format
+                    if (selectedVideoUrl == null) {
+                        for (i in 0 until adaptiveFormats.size()) {
+                            val fmt = adaptiveFormats.get(i).asJsonObject
+                            val url = fmt.get("url")?.asString
+                            val mimeType = fmt.get("mimeType")?.asString ?: ""
+                            if (!url.isNullOrEmpty() && mimeType.contains("video/")) {
+                                selectedVideoUrl = url
+                                break
+                            }
+                        }
+                    }
+
+                    if (!selectedVideoUrl.isNullOrEmpty()) {
+                        AppLogger.d(TAG, "Selected adaptive video + companion audio (hasAudio=${bestAudioUrl != null}) for [$youtubeId]")
+                        return ExtractedStream(selectedVideoUrl, bestAudioUrl)
                     }
                 }
+            }
 
-                // Pass 2 for Video mode: Any valid adaptive format
-                for (i in 0 until adaptiveFormats.size()) {
-                    val fmt = adaptiveFormats.get(i).asJsonObject
-                    val url = fmt.get("url")?.asString
-                    if (!url.isNullOrEmpty()) {
-                        val itag = fmt.get("itag")?.asInt ?: 0
-                        AppLogger.d(TAG, "Selected adaptive format itag=$itag for [$youtubeId]")
-                        return url
-                    }
+            // Fallback for audio-only if adaptiveFormats had no audio but formats has combined
+            if (formats != null && formats.size() > 0 && isAudioOnly) {
+                for (i in 0 until formats.size()) {
+                    val url = formats.get(i).asJsonObject.get("url")?.asString
+                    if (!url.isNullOrEmpty()) return ExtractedStream(url)
                 }
             }
 
@@ -315,7 +393,7 @@ object NativeInnerTubeExtractor {
             val hlsUrl = streamingData.get("hlsManifestUrl")?.asString
             if (!hlsUrl.isNullOrEmpty()) {
                 AppLogger.d(TAG, "Selected HLS manifest URL for [$youtubeId]")
-                return hlsUrl
+                return ExtractedStream(hlsUrl)
             }
 
         } catch (e: Exception) {
