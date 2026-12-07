@@ -1,7 +1,7 @@
 {
   "version": "1.0.0.31",
   "android_client_version": "21.02.35",
-  "updated_at": "2026-09-25T17:17:57Z",
+  "updated_at": "2026-12-07T15:58:07Z",
   "piped_instances": [
     "https://pipedapi.mha.fi",
     "https://pipedapi.drgns.space",
@@ -9,7 +9,7 @@
     "https://pipedapi.tokhmi.xyz"
   ],
   "invidious_instances": [
-    "https://invidious.f5.si"
+    "https://yt.chocolatemoo53.com"
   ],
   "cobalt_instances": [
     "https://api.cobalt.tools"

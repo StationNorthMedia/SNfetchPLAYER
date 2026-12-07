@@ -1,0 +1,36 @@
+name: Update Extractor Rules
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Probe extractors and update rules
+        run: python3 .github/scripts/update_extractor_rules.py
+
+      - name: Commit and push updated rules if changed
+        run: |
+          if [ -n "$(git status --porcelain remote_assets/extractor_rules.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add remote_assets/extractor_rules.json
+            git commit -m "chore(ota): auto-update healthy extractor_rules.json [skip ci]"
+            git push
+          else
+            echo "extractor_rules.json is already up to date."
+          fi
