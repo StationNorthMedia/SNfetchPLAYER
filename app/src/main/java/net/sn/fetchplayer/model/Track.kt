@@ -7,6 +7,7 @@ data class Track(
     val youtubeId: String? = null,
     val resolvedStreamUrl: String? = null,
     val resolvedAudioUrl: String? = null,
+    val sourceClient: String? = null,
     val isStationContent: Boolean = false,
     val isLocalVideo: Boolean = false,
     val localResourceUri: String? = null

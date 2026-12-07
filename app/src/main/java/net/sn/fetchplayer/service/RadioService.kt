@@ -28,6 +28,7 @@ import net.sn.fetchplayer.model.PlaybackMode
 import net.sn.fetchplayer.model.Track
 import net.sn.fetchplayer.ui.MainActivity
 import net.sn.fetchplayer.util.AppLogger
+import net.sn.fetchplayer.util.BufferingDetector
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -72,6 +73,9 @@ class RadioService : Service() {
     private var prepareJob: Job? = null
     private lateinit var mediaSourceFactory: DefaultMediaSourceFactory
     private var consecutiveErrorCount = 0
+    private val failedClientsForCurrentTrack = mutableSetOf<String>()
+    private var recoveryAttemptsForCurrentTrack = 0
+    private lateinit var bufferingDetector: BufferingDetector
 
     interface ServiceListener {
         fun onTrackChanged(track: Track?, mode: PlaybackMode)
@@ -89,6 +93,9 @@ class RadioService : Service() {
 
         stationContentManager = StationContentManager(this)
         playlistManager = PlaylistManager(this, stationContentManager)
+        bufferingDetector = BufferingDetector {
+            attemptStreamRecovery("Long buffering (>20s)")
+        }
 
         val headers = mapOf(
             "Origin" to "https://www.youtube.com",
@@ -122,7 +129,10 @@ class RadioService : Service() {
                 mediaItem?.localConfiguration?.tag?.let { tag ->
                     if (tag is Track) {
                         currentTrack = tag
-                        AppLogger.d("RadioService", "Track Transition -> '${tag.artist} - ${tag.title}' [Mode: $currentMode]")
+                        failedClientsForCurrentTrack.clear()
+                        recoveryAttemptsForCurrentTrack = 0
+                        bufferingDetector.reset()
+                        AppLogger.d("RadioService", "Track Transition -> '${tag.artist} - ${tag.title}' [Mode: $currentMode, Client: ${tag.sourceClient ?: "direct"}]")
                         listener?.onTrackChanged(tag, currentMode)
                         updateNotification()
                         queueNextMediaItem()
@@ -140,6 +150,11 @@ class RadioService : Service() {
                     else -> "UNKNOWN"
                 }
                 AppLogger.d("RadioService", "ExoPlayer State -> $stateName (IsPlaying=${player.isPlaying})")
+                if (playbackState == Player.STATE_BUFFERING) {
+                    bufferingDetector.onBufferingStart()
+                } else {
+                    bufferingDetector.onBufferingEnd()
+                }
                 if (playbackState == Player.STATE_READY) {
                     consecutiveErrorCount = 0
                 }
@@ -159,9 +174,10 @@ class RadioService : Service() {
 
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 AppLogger.e("RadioService", "ExoPlayer Exception [Code: ${error.errorCodeName}] message: ${error.message}", error)
+                bufferingDetector.onBufferingEnd()
                 consecutiveErrorCount++
                 if (consecutiveErrorCount <= 8) {
-                    playNextTrack()
+                    attemptStreamRecovery("ExoPlayer ${error.errorCodeName}")
                 } else {
                     AppLogger.e("RadioService", "Paused auto-skip after $consecutiveErrorCount consecutive playback errors")
                 }
@@ -297,6 +313,41 @@ class RadioService : Service() {
         }
     }
 
+    private fun attemptStreamRecovery(reason: String) {
+        val track = currentTrack
+        if (track != null && !track.isStationContent && !track.youtubeId.isNullOrEmpty() && recoveryAttemptsForCurrentTrack < 2) {
+            recoveryAttemptsForCurrentTrack++
+            track.sourceClient?.let { failedClientsForCurrentTrack.add(it) }
+            val resumePosMs = player.currentPosition.coerceAtLeast(0L)
+            AppLogger.w("RadioService", "Stream recovery #$recoveryAttemptsForCurrentTrack for '${track.title}' ($reason), excluding=$failedClientsForCurrentTrack")
+
+            prepareJob?.cancel()
+            prepareJob = serviceScope.launch {
+                val recovered = playlistManager.resolveTrackWithFallback(track, currentMode, failedClientsForCurrentTrack.toSet())
+                val source = if (recovered != null) buildMediaSource(recovered) else null
+                if (source != null) {
+                    withContext(Dispatchers.Main) {
+                        currentTrack = recovered
+                        bufferingDetector.reset()
+                        player.setMediaSource(source)
+                        if (resumePosMs > 3000L) {
+                            player.seekTo(resumePosMs)
+                        }
+                        player.prepare()
+                        player.playWhenReady = true
+                        AppLogger.d("RadioService", "Recovered '${track.title}' via client=${recovered?.sourceClient ?: "fallback"}")
+                    }
+                } else {
+                    withContext(Dispatchers.Main) {
+                        playNextTrack()
+                    }
+                }
+            }
+        } else {
+            playNextTrack()
+        }
+    }
+
     private fun buildMediaSource(track: Track): MediaSource? {
         val streamUrl = track.resolvedStreamUrl
         if (streamUrl.isNullOrEmpty()) return null
@@ -429,6 +480,7 @@ class RadioService : Service() {
     }
 
     override fun onDestroy() {
+        bufferingDetector.release()
         serviceJob.cancel()
         player.release()
         super.onDestroy()

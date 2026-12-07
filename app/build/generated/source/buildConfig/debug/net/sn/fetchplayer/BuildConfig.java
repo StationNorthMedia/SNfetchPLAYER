@@ -7,6 +7,6 @@ public final class BuildConfig {
   public static final boolean DEBUG = Boolean.parseBoolean("true");
   public static final String APPLICATION_ID = "net.sn.fetchplayer";
   public static final String BUILD_TYPE = "debug";
-  public static final int VERSION_CODE = 2026120703;
-  public static final String VERSION_NAME = "1.0.0.51";
+  public static final int VERSION_CODE = 2026120704;
+  public static final String VERSION_NAME = "1.0.0.52";
 }

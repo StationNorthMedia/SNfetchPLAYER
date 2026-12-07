@@ -30,7 +30,8 @@ class PlaylistManager(
 
     data class ResolvedMedia(
         val url: String,
-        val audioUrl: String? = null
+        val audioUrl: String? = null,
+        val sourceClient: String? = null
     )
 
     private val gson = Gson()
@@ -170,6 +171,7 @@ class PlaylistManager(
                         youtubeId = rawItem.youtubeId,
                         resolvedStreamUrl = resolved.url,
                         resolvedAudioUrl = resolved.audioUrl,
+                        sourceClient = resolved.sourceClient,
                         isStationContent = false,
                         isLocalVideo = false,
                         localResourceUri = null
@@ -221,6 +223,7 @@ class PlaylistManager(
                 youtubeId = rawItem.youtubeId,
                 resolvedStreamUrl = resolved.url,
                 resolvedAudioUrl = resolved.audioUrl,
+                sourceClient = resolved.sourceClient,
                 isStationContent = false,
                 isLocalVideo = false,
                 localResourceUri = null
@@ -229,37 +232,70 @@ class PlaylistManager(
         return@withContext null
     }
 
+    fun invalidateCache(youtubeId: String) {
+        val prefix = "${youtubeId}_"
+        resolvedCache.keys.removeIf { it.startsWith(prefix) }
+        AppLogger.d("PlaylistManager", "Invalidated stream cache for [$youtubeId]")
+    }
+
+    suspend fun resolveTrackWithFallback(
+        track: Track,
+        mode: PlaybackMode,
+        excludedClients: Set<String>
+    ): Track? = withContext(Dispatchers.IO) {
+        val ytId = track.youtubeId ?: return@withContext null
+        invalidateCache(ytId)
+        val isAudioOnly = (mode == PlaybackMode.SN_RADIO)
+        val resolved = resolveStreamMedia(ytId, isAudioOnly, excludedClients)
+        if (resolved != null && resolved.url.isNotEmpty()) {
+            return@withContext track.copy(
+                resolvedStreamUrl = resolved.url,
+                resolvedAudioUrl = resolved.audioUrl,
+                sourceClient = resolved.sourceClient
+            )
+        }
+        return@withContext null
+    }
+
     suspend fun resolveStreamUri(youtubeId: String, isAudioOnly: Boolean): String? =
         resolveStreamMedia(youtubeId, isAudioOnly)?.url
 
-    suspend fun resolveStreamMedia(youtubeId: String, isAudioOnly: Boolean): ResolvedMedia? {
+    suspend fun resolveStreamMedia(
+        youtubeId: String,
+        isAudioOnly: Boolean,
+        excludedClients: Set<String> = emptySet()
+    ): ResolvedMedia? {
         val targetQuality = if (isAudioOnly) "auto" else SettingsManager.getVideoQuality(context)
         val cacheKey = "${youtubeId}_${if (isAudioOnly) "AUDIO" else "VIDEO_${targetQuality}"}"
-        resolvedCache[cacheKey]?.let {
-            AppLogger.d("PlaylistManager", "Using cached stream URL for $youtubeId ($cacheKey)")
-            return it
+        if (excludedClients.isEmpty()) {
+            resolvedCache[cacheKey]?.let {
+                AppLogger.d("PlaylistManager", "Using cached stream URL for $youtubeId ($cacheKey)")
+                return it
+            }
         }
 
         // Waterfall resolution in priority order based on user checkboxes
         // Tier 1: Native InnerTube Engine
         if (SettingsManager.isInnerTubeEnabled(context)) {
             AppLogger.d("PlaylistManager", "Tier 1: Native InnerTube Engine for $youtubeId")
-            val extracted = NativeInnerTubeExtractor.extractStream(youtubeId, isAudioOnly, targetQuality)
+            val extracted = NativeInnerTubeExtractor.extractStream(youtubeId, isAudioOnly, targetQuality, excludedClients)
             if (extracted != null && extracted.url.isNotEmpty()) {
-                AppLogger.d("PlaylistManager", "Tier 1 SUCCESS via Native InnerTube")
-                val media = ResolvedMedia(extracted.url, extracted.audioUrl)
+                AppLogger.d("PlaylistManager", "Tier 1 SUCCESS via Native InnerTube (${extracted.sourceClient})")
+                val media = ResolvedMedia(extracted.url, extracted.audioUrl, extracted.sourceClient)
                 resolvedCache[cacheKey] = media
                 return media
             }
 
             // Tier 1.5: NewPipeExtractor + Rhino JS Engine (live base.js signature & n-sig decryption)
-            AppLogger.d("PlaylistManager", "Tier 1.5: NewPipe JS Engine for $youtubeId")
-            val npExtracted = NewPipeStreamExtractor.extractStream(youtubeId, isAudioOnly, targetQuality)
-            if (npExtracted != null && npExtracted.url.isNotEmpty()) {
-                AppLogger.d("PlaylistManager", "Tier 1.5 SUCCESS via NewPipe JS Engine")
-                val media = ResolvedMedia(npExtracted.url, npExtracted.audioUrl)
-                resolvedCache[cacheKey] = media
-                return media
+            if (!excludedClients.contains("NEWPIPE")) {
+                AppLogger.d("PlaylistManager", "Tier 1.5: NewPipe JS Engine for $youtubeId")
+                val npExtracted = NewPipeStreamExtractor.extractStream(youtubeId, isAudioOnly, targetQuality)
+                if (npExtracted != null && npExtracted.url.isNotEmpty()) {
+                    AppLogger.d("PlaylistManager", "Tier 1.5 SUCCESS via NewPipe JS Engine")
+                    val media = ResolvedMedia(npExtracted.url, npExtracted.audioUrl, "NEWPIPE")
+                    resolvedCache[cacheKey] = media
+                    return media
+                }
             }
         }
 

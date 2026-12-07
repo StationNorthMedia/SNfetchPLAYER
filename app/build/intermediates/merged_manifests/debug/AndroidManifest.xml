@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="net.sn.fetchplayer"
-    android:versionCode="2026120703"
-    android:versionName="1.0.0.51" >
+    android:versionCode="2026120704"
+    android:versionName="1.0.0.52" >
 
     <uses-sdk
         android:minSdkVersion="24"

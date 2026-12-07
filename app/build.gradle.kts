@@ -11,8 +11,8 @@ android {
         applicationId = "net.sn.fetchplayer"
         minSdk = 24
         targetSdk = 34
-        versionCode = 2026120704
-        versionName = "1.0.0.52"
+        versionCode = 2026120705
+        versionName = "1.0.0.53"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -64,4 +64,6 @@ dependencies {
 
     // Google Play Services Nearby Connections (P2P Crate Swap)
     implementation("com.google.android.gms:play-services-nearby:19.3.0")
+
+    testImplementation("junit:junit:4.13.2")
 }

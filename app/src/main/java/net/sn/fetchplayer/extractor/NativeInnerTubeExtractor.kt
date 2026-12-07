@@ -19,12 +19,15 @@ object NativeInnerTubeExtractor {
     private const val USER_AGENT_IOS = "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)"
     private const val USER_AGENT_ANDROID = "com.google.android.youtube/21.02.35 (Linux; U; Android 11) gzip"
     private const val USER_AGENT_VR = "com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip"
+    private const val USER_AGENT_MWEB = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
+    private const val USER_AGENT_SAFARI = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15"
     private const val USER_AGENT_TV = "Mozilla/5.0 (SmartTV; Cobalt/24.lts.4-G) gzip"
     private const val USER_AGENT_ANDROID_TV = "com.google.android.youtube.tv/21.02.35 (Linux; U; Android 11) gzip"
 
     data class ExtractedStream(
         val url: String,
-        val audioUrl: String? = null
+        val audioUrl: String? = null,
+        val sourceClient: String? = null
     )
 
     private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
@@ -58,6 +61,8 @@ object NativeInnerTubeExtractor {
         return listOf(
             ClientConfig("ANDROID", dynamicVer, dynamicUa),
             ClientConfig("ANDROID_VR", "1.65.10", USER_AGENT_VR),
+            ClientConfig("MWEB", "2.20260920.00.00", USER_AGENT_MWEB),
+            ClientConfig("WEB_SAFARI", "2.20260920.00.00", USER_AGENT_SAFARI),
             ClientConfig("IOS", "20.10.4", USER_AGENT_IOS),
             ClientConfig("TVHTML5", "7.20260920.00.00", USER_AGENT_TV),
             ClientConfig("TVHTML5_SIMPLY", "7.20260920.00.00", USER_AGENT_TV),
@@ -124,11 +129,12 @@ object NativeInnerTubeExtractor {
     suspend fun extractStream(
         youtubeId: String,
         isAudioOnly: Boolean,
-        targetQuality: String = "auto"
+        targetQuality: String = "auto",
+        excludedClients: Set<String> = emptySet()
     ): ExtractedStream? = withContext(Dispatchers.IO) {
         val visitorData = getVisitorData()
-        val cascade = getClientCascade()
-        AppLogger.d(TAG, "Extracting stream for [$youtubeId] (isAudioOnly=$isAudioOnly, targetQuality=$targetQuality, ${cascade.size}-tier cascade)")
+        val cascade = getClientCascade().filterNot { excludedClients.contains(it.clientName) }
+        AppLogger.d(TAG, "Extracting stream for [$youtubeId] (isAudioOnly=$isAudioOnly, targetQuality=$targetQuality, ${cascade.size}-tier cascade, excluded=$excludedClients)")
 
         for (config in cascade) {
             AppLogger.d(TAG, "Attempting extraction via client [${config.clientName}] for [$youtubeId]...")
@@ -145,7 +151,7 @@ object NativeInnerTubeExtractor {
             if (result != null) {
                 if (verifyStreamPlayable(result.url)) {
                     AppLogger.d(TAG, "SUCCESS [${config.clientName}] resolved playable stream for [$youtubeId]")
-                    return@withContext result
+                    return@withContext result.copy(sourceClient = config.clientName)
                 } else {
                     AppLogger.w(TAG, "Rejected [${config.clientName}] stream for [$youtubeId] (HTTP probe failed / 403)")
                 }
@@ -207,6 +213,16 @@ object NativeInnerTubeExtractor {
                         addProperty("androidSdkVersion", 32)
                         addProperty("osName", "Android")
                         addProperty("osVersion", "12L")
+                    }
+                    "MWEB" -> {
+                        addProperty("osName", "Android")
+                        addProperty("osVersion", "13")
+                        addProperty("platform", "MOBILE")
+                    }
+                    "WEB_SAFARI" -> {
+                        addProperty("osName", "Macintosh")
+                        addProperty("osVersion", "14_5")
+                        addProperty("platform", "DESKTOP")
                     }
                     "TVHTML5", "TVHTML5_SIMPLY" -> {
                         addProperty("deviceMake", "Cobalt")
