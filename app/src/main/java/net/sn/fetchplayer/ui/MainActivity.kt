@@ -117,15 +117,19 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
 
     private val importedPlaylistItems = mutableListOf<RawPlaylistItem>()
 
+    private var pendingExportPlaylistId: String? = null
+
     private val exportJsonLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val targetPlaylistId = pendingExportPlaylistId
+        pendingExportPlaylistId = null
         if (uri != null) {
             try {
                 contentResolver.openOutputStream(uri)?.use { outputStream ->
-                    val jsonStr = curatedCatalogManager.getJsonContent()
+                    val jsonStr = curatedCatalogManager.getJsonContentForPlaylist(targetPlaylistId)
                     outputStream.write(jsonStr.toByteArray(Charsets.UTF_8))
                 }
                 Toast.makeText(this, "JSON exported successfully!", Toast.LENGTH_SHORT).show()
-                AppLogger.d("MainActivity", "Exported JSON catalog to URI: $uri")
+                AppLogger.d("MainActivity", "Exported JSON catalog (playlist=$targetPlaylistId) to URI: $uri")
             } catch (e: Exception) {
                 AppLogger.e("MainActivity", "Failed to export JSON to SAF URI", e)
                 Toast.makeText(this, "Error exporting file.", Toast.LENGTH_SHORT).show()
@@ -152,22 +156,55 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     private val importJsonLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             try {
-                val jsonString = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                if (!jsonString.isNullOrBlank()) {
-                    val gson = com.google.gson.Gson()
-                    val type = object : com.google.gson.reflect.TypeToken<List<RawPlaylistItem>>() {}.type
-                    val importedItems: List<RawPlaylistItem>? = gson.fromJson(jsonString, type)
-                    if (!importedItems.isNullOrEmpty()) {
-                        showImportChoiceDialog(importedItems)
-                    } else {
-                        Toast.makeText(this, "No valid tracks found in JSON file!", Toast.LENGTH_LONG).show()
-                    }
+                val rawBytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                if (rawBytes == null || rawBytes.isEmpty()) {
+                    Toast.makeText(this, "Selected file is empty.", Toast.LENGTH_SHORT).show()
+                    return@registerForActivityResult
+                }
+                // If user picked a .sncrate ZIP archive via JSON Import, handle it seamlessly
+                if (rawBytes.size >= 2 && rawBytes[0] == 'P'.code.toByte() && rawBytes[1] == 'K'.code.toByte()) {
+                    handleCrateImportFromUri(uri)
+                    return@registerForActivityResult
+                }
+
+                val jsonString = String(rawBytes, Charsets.UTF_8).trim()
+                val parsed = parseImportedJsonTracks(jsonString)
+                if (parsed.isNotEmpty()) {
+                    showImportChoiceDialog(parsed)
+                } else {
+                    Toast.makeText(this, "No valid tracks found in JSON file!", Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
                 AppLogger.e("MainActivity", "Failed to import JSON from SAF URI", e)
-                Toast.makeText(this, "Error reading JSON file.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Error reading JSON file: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun parseImportedJsonTracks(jsonString: String): List<RawPlaylistItem> {
+        val root = com.google.gson.JsonParser.parseString(jsonString)
+        val array = when {
+            root.isJsonArray -> root.asJsonArray
+            root.isJsonObject && root.asJsonObject.has("tracks") && root.asJsonObject.get("tracks").isJsonArray ->
+                root.asJsonObject.getAsJsonArray("tracks")
+            else -> return emptyList()
+        }
+
+        val items = mutableListOf<RawPlaylistItem>()
+        for (el in array) {
+            if (!el.isJsonObject) continue
+            val obj = el.asJsonObject
+            val ytId = listOf("youtubeId", "youtube_id", "videoId", "id")
+                .firstNotNullOfOrNull { key ->
+                    if (obj.has(key) && !obj.get(key).isJsonNull) obj.get(key).asString.trim() else null
+                } ?: ""
+            if (ytId.isEmpty()) continue
+
+            val title = if (obj.has("title") && !obj.get("title").isJsonNull) obj.get("title").asString.trim() else "Unknown Title"
+            val artist = if (obj.has("artist") && !obj.get("artist").isJsonNull) obj.get("artist").asString.trim() else "Station North"
+            items.add(RawPlaylistItem(youtubeId = ytId, title = title.ifEmpty { "Unknown Title" }, artist = artist.ifEmpty { "Station North" }))
+        }
+        return items
     }
 
     private lateinit var nearbyCrateSyncManager: NearbyCrateSyncManager
@@ -347,6 +384,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
                         curatorAdapter.markRemoved(item.youtubeId)
                         updateCuratorStatusCount()
                         syncMasterCatalogWithRadioService()
+                        renderPlaylistManagerList()
                         Toast.makeText(this, "Removed from playlist", Toast.LENGTH_SHORT).show()
                     }
                 } else {
@@ -402,6 +440,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             curatorAdapter.markSaved(item.youtubeId)
             updateCuratorStatusCount()
             syncMasterCatalogWithRadioService()
+            renderPlaylistManagerList()
             Toast.makeText(this, "✓ '${item.title}' saved to playlist!", Toast.LENGTH_SHORT).show()
             AppLogger.d("MainActivity", "CURATOR -> Saved '${item.title}' to playlist")
         } else {
@@ -443,8 +482,9 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     }
 
     private fun updateCuratorCatalogView() {
+        val savedTracks = curatedCatalogManager.getCuratedTracks()
+        curatorAdapter.setSavedIds(savedTracks.map { it.youtubeId }.toSet())
         if (isShowingSavedCatalogTab) {
-            val savedTracks = curatedCatalogManager.getCuratedTracks()
             curatorAdapter.setItems(savedTracks)
         } else {
             curatorAdapter.setItems(importedPlaylistItems)
@@ -522,6 +562,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
                             if (newName.isNotEmpty()) {
                                 curatedCatalogManager.renamePlaylist(active.id, newName)
                                 updateCuratorCatalogView()
+                                renderPlaylistManagerList()
                                 Toast.makeText(this, "Renamed playlist to '$newName'", Toast.LENGTH_SHORT).show()
                             }
                         }
@@ -535,6 +576,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
                             if (curatedCatalogManager.deletePlaylist(active.id)) {
                                 updateCuratorCatalogView()
                                 syncMasterCatalogWithRadioService()
+                                renderPlaylistManagerList()
                                 Toast.makeText(this, "Deleted playlist.", Toast.LENGTH_SHORT).show()
                             } else {
                                 Toast.makeText(this, "Cannot delete the last remaining playlist.", Toast.LENGTH_SHORT).show()
@@ -1224,12 +1266,10 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
                 .setTitle("Reset Catalog to Top 50?")
                 .setMessage("Do you really want to reset the curated catalog to the default Top 50 R&B Hits?")
                 .setPositiveButton("Reset") { _, _ ->
-                    val defaultTracks = curatedCatalogManager.resetToDefaultCatalog()
-                    if (isShowingSavedCatalogTab) {
-                        curatorAdapter.setItems(defaultTracks)
-                    }
-                    updateCuratorStatusCount()
+                    curatedCatalogManager.resetToDefaultCatalog()
+                    updateCuratorCatalogView()
                     syncMasterCatalogWithRadioService()
+                    renderPlaylistManagerList()
                     Toast.makeText(this, "Catalog reset to Top 50!", Toast.LENGTH_SHORT).show()
                 }
                 .setNegativeButton("Cancel", null)
@@ -1244,9 +1284,9 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
                     .setMessage("Do you really want to delete all entries from the saved catalog?")
                     .setPositiveButton("Clear") { _, _ ->
                         curatedCatalogManager.replaceCatalog(emptyList())
-                        curatorAdapter.setItems(emptyList())
-                        updateCuratorStatusCount()
+                        updateCuratorCatalogView()
                         syncMasterCatalogWithRadioService()
+                        renderPlaylistManagerList()
                         Toast.makeText(this, "Saved catalog cleared.", Toast.LENGTH_SHORT).show()
                     }
                     .setNegativeButton("Cancel", null)
@@ -1261,21 +1301,24 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     }
 
     private fun showExportJsonDialog() {
+        val activePlaylist = curatedCatalogManager.getActivePlaylist()
         val jsonStr = curatedCatalogManager.getJsonContent()
         val filePath = curatedCatalogManager.getFilePath()
-        val count = curatedCatalogManager.getCuratedTracks().size
+        val count = activePlaylist.tracks.size
+        val safeName = activePlaylist.name.replace(Regex("[^a-zA-Z0-9_]"), "_").ifEmpty { "curated_catalog" }
 
         val message = "Saved JSON File ($count entries):\n$filePath\n\n$jsonStr"
 
         AlertDialog.Builder(this)
-            .setTitle("Curated Catalog JSON")
+            .setTitle("Export '${activePlaylist.name}' (JSON)")
             .setMessage(message)
             .setPositiveButton("Save File (SAF)") { _, _ ->
-                exportJsonLauncher.launch("curated_catalog.json")
+                pendingExportPlaylistId = activePlaylist.id
+                exportJsonLauncher.launch("$safeName.json")
             }
             .setNeutralButton("Copy to Clipboard") { _, _ ->
                 val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                val clip = ClipData.newPlainText("curated_catalog.json", jsonStr)
+                val clip = ClipData.newPlainText("$safeName.json", jsonStr)
                 clipboard.setPrimaryClip(clip)
                 Toast.makeText(this, "JSON copied to clipboard!", Toast.LENGTH_SHORT).show()
             }
@@ -1284,25 +1327,30 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     }
 
     private fun showImportChoiceDialog(importedItems: List<RawPlaylistItem>) {
+        val activePlaylist = curatedCatalogManager.getActivePlaylist()
         AlertDialog.Builder(this)
             .setTitle("Import JSON File")
-            .setMessage("${importedItems.size} tracks found in file.\n\nWould you like to append these tracks to the existing catalog or replace the current catalog?")
+            .setMessage("${importedItems.size} tracks found in file.\n\nTarget playlist: \"${activePlaylist.name}\"\n\nWould you like to append these tracks or replace the current playlist?")
             .setPositiveButton("Append") { _, _ ->
-                val updatedCatalog = curatedCatalogManager.appendCatalog(importedItems)
-                if (isShowingSavedCatalogTab) {
-                    curatorAdapter.setItems(updatedCatalog)
-                }
-                updateCuratorStatusCount()
+                curatedCatalogManager.appendCatalog(importedItems)
+                isShowingSavedCatalogTab = true
+                binding.settingsHub.toggleCuratorTabGroup.check(R.id.btnTabSaved)
+                binding.settingsHub.layoutPlaylistInputRow.visibility = View.GONE
+                curatorAdapter.isSavedCatalogView = true
+                updateCuratorCatalogView()
                 syncMasterCatalogWithRadioService()
+                renderPlaylistManagerList()
                 Toast.makeText(this, "${importedItems.size} tracks appended!", Toast.LENGTH_SHORT).show()
             }
             .setNeutralButton("Replace") { _, _ ->
                 curatedCatalogManager.replaceCatalog(importedItems)
-                if (isShowingSavedCatalogTab) {
-                    curatorAdapter.setItems(importedItems)
-                }
-                updateCuratorStatusCount()
+                isShowingSavedCatalogTab = true
+                binding.settingsHub.toggleCuratorTabGroup.check(R.id.btnTabSaved)
+                binding.settingsHub.layoutPlaylistInputRow.visibility = View.GONE
+                curatorAdapter.isSavedCatalogView = true
+                updateCuratorCatalogView()
                 syncMasterCatalogWithRadioService()
+                renderPlaylistManagerList()
                 Toast.makeText(this, "Catalog replaced with ${importedItems.size} tracks!", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("Cancel", null)
@@ -1614,7 +1662,11 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         }
         binding.cardSettingsContainer.strokeColor = ContextCompat.getColor(this, accentColorRes)
 
-        if (moduleId == 3) {
+        if (moduleId == 1) {
+            renderPlaylistManagerList()
+        } else if (moduleId == 2) {
+            updateCuratorCatalogView()
+        } else if (moduleId == 3) {
             displayRandomLexiconArtist()
         }
 
@@ -2343,7 +2395,8 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
                 insetTop = 0
                 insetBottom = 0
                 setOnClickListener {
-                    val safeName = playlist.name.replace(Regex("[^a-zA-Z0-9_]"), "_")
+                    val safeName = playlist.name.replace(Regex("[^a-zA-Z0-9_]"), "_").ifEmpty { "playlist" }
+                    pendingExportPlaylistId = playlist.id
                     exportJsonLauncher.launch("$safeName.json")
                 }
             }

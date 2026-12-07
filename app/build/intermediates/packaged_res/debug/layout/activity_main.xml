@@ -102,7 +102,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="SETTINGS"
+            android:text="ON AIR"
             android:textColor="@color/nord6"
             app:icon="@drawable/ic_edit"
             app:iconTint="@color/nord14"
@@ -131,7 +131,8 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/videoFrameConstraintLayout"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:background="@android:color/black">
 
             <androidx.media3.ui.PlayerView
                 android:id="@+id/playerView"
@@ -293,9 +294,9 @@
                 android:layout_height="0dp"
                 android:layout_marginEnd="12dp"
                 android:layout_marginBottom="12dp"
-                android:alpha="0.45"
+                android:alpha="0.65"
                 android:contentDescription="@string/station_north"
-                android:elevation="10dp"
+                android:elevation="20dp"
                 android:scaleType="fitEnd"
                 android:src="@drawable/sn_logo"
                 app:layout_constraintBottom_toBottomOf="parent"
@@ -392,7 +393,7 @@
                 android:id="@+id/layoutTouchHud"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="#50000000"
+                android:background="@android:color/transparent"
                 android:elevation="15dp"
                 android:visibility="gone">
 

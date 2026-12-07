@@ -239,6 +239,7 @@ attr buttonIconDimen
 attr buttonIconTint
 attr buttonIconTintMode
 attr buttonPanelSideLayout
+attr buttonSize
 attr buttonStyle
 attr buttonStyleSmall
 attr buttonTint
@@ -299,6 +300,7 @@ attr chipStrokeColor
 attr chipStrokeWidth
 attr chipStyle
 attr chipSurfaceColor
+attr circleCrop
 attr circleRadius
 attr circularProgressIndicatorStyle
 attr circularflow_angles
@@ -372,6 +374,7 @@ attr colorPrimaryFixedDim
 attr colorPrimaryInverse
 attr colorPrimarySurface
 attr colorPrimaryVariant
+attr colorScheme
 attr colorSecondary
 attr colorSecondaryContainer
 attr colorSecondaryFixed
@@ -653,6 +656,8 @@ attr iconTintMode
 attr iconifiedByDefault
 attr ifTagNotSet
 attr ifTagSet
+attr imageAspectRatio
+attr imageAspectRatioAdjust
 attr imageButtonStyle
 attr imagePanX
 attr imagePanY
@@ -1030,6 +1035,7 @@ attr round
 attr roundPercent
 attr saturation
 attr scaleFromTextSize
+attr scopeUris
 attr scrimAnimationDuration
 attr scrimBackground
 attr scrimVisibleHeightTrigger
@@ -1412,6 +1418,17 @@ color cardview_dark_background
 color cardview_light_background
 color cardview_shadow_end_color
 color cardview_shadow_start_color
+color common_google_signin_btn_text_dark
+color common_google_signin_btn_text_dark_default
+color common_google_signin_btn_text_dark_disabled
+color common_google_signin_btn_text_dark_focused
+color common_google_signin_btn_text_dark_pressed
+color common_google_signin_btn_text_light
+color common_google_signin_btn_text_light_default
+color common_google_signin_btn_text_light_disabled
+color common_google_signin_btn_text_light_focused
+color common_google_signin_btn_text_light_pressed
+color common_google_signin_btn_tint
 color design_bottom_navigation_shadow_color
 color design_box_stroke_color
 color design_dark_default_color_background
@@ -3086,6 +3103,7 @@ drawable avd_hide_password
 drawable avd_show_password
 drawable badge_update_bg
 drawable bg_rounded_edittext
+drawable bg_spinner_nord
 drawable btn_checkbox_checked_mtrl
 drawable btn_checkbox_checked_to_unchecked_mtrl_animation
 drawable btn_checkbox_unchecked_mtrl
@@ -3094,6 +3112,25 @@ drawable btn_radio_off_mtrl
 drawable btn_radio_off_to_on_mtrl_animation
 drawable btn_radio_on_mtrl
 drawable btn_radio_on_to_off_mtrl_animation
+drawable common_full_open_on_phone
+drawable common_google_signin_btn_icon_dark
+drawable common_google_signin_btn_icon_dark_focused
+drawable common_google_signin_btn_icon_dark_normal
+drawable common_google_signin_btn_icon_dark_normal_background
+drawable common_google_signin_btn_icon_disabled
+drawable common_google_signin_btn_icon_light
+drawable common_google_signin_btn_icon_light_focused
+drawable common_google_signin_btn_icon_light_normal
+drawable common_google_signin_btn_icon_light_normal_background
+drawable common_google_signin_btn_text_dark
+drawable common_google_signin_btn_text_dark_focused
+drawable common_google_signin_btn_text_dark_normal
+drawable common_google_signin_btn_text_dark_normal_background
+drawable common_google_signin_btn_text_disabled
+drawable common_google_signin_btn_text_light
+drawable common_google_signin_btn_text_light_focused
+drawable common_google_signin_btn_text_light_normal
+drawable common_google_signin_btn_text_light_normal_background
 drawable design_fab_background
 drawable design_ic_visibility
 drawable design_ic_visibility_off
@@ -3178,6 +3215,8 @@ drawable exo_styled_controls_speed
 drawable exo_styled_controls_subtitle_off
 drawable exo_styled_controls_subtitle_on
 drawable exo_styled_controls_vr
+drawable googleg_disabled_color_18
+drawable googleg_standard_color_18
 drawable ic_arrow_back
 drawable ic_arrow_back_black_24
 drawable ic_book
@@ -3211,8 +3250,11 @@ drawable ic_playlist
 drawable ic_previous
 drawable ic_radio
 drawable ic_repeat
+drawable ic_repeat_all
+drawable ic_repeat_one
 drawable ic_save
 drawable ic_search_black_24
+drawable ic_share
 drawable ic_storage
 drawable ic_tv
 drawable m3_avd_hide_password
@@ -3374,6 +3416,8 @@ id action_text
 id actions
 id activity_chooser_view_content
 id add
+id adjust_height
+id adjust_width
 id alertTitle
 id aligned
 id all
@@ -3412,15 +3456,19 @@ id btnBackFromLexicon
 id btnBackFromQueenTutorial
 id btnBackFromSystemCache
 id btnBackFromTvDisplay
+id btnBeamPlaylist
 id btnChapterBroadcast
 id btnChapterCurator
 id btnChapterLexicon
 id btnChapterProTips
 id btnCheckAppUpdate
+id btnChroniclesFullscreenInline
 id btnClearCacheNow
 id btnClearCuratorList
+id btnCloseCrateHub
 id btnCloseDialog
 id btnCloseTutorial
+id btnConnectDevice
 id btnCopyNordLogs
 id btnCreateNewPlaylist
 id btnCuratorFullscreen
@@ -3434,6 +3482,7 @@ id btnExportJson
 id btnFullscreenToggle
 id btnGotIt
 id btnHelpYtdlpApi
+id btnImportCrateFile
 id btnImportJsonFile
 id btnLaterUpdate
 id btnLoadPlaylist
@@ -3441,6 +3490,7 @@ id btnModeRadio
 id btnModeSettings
 id btnModeTv
 id btnNextTrackInline
+id btnOpenCrateHub
 id btnOpenGitHub
 id btnOpenQueenTutorial
 id btnOsd10s
@@ -3461,10 +3511,13 @@ id btnRemove
 id btnResetCatalog
 id btnSave
 id btnSaveNordLogsTxt
+id btnShareViaMessenger
 id btnShowNordLogs
 id btnSyncAssetsNow
+id btnTabAirBeam
 id btnTabArtistInfo
 id btnTabImported
+id btnTabMessenger
 id btnTabSaved
 id btnTestCobalt
 id btnTestInnerTube
@@ -3482,8 +3535,10 @@ id cache_measures
 id callMeasure
 id cancel_action
 id cancel_button
+id cardAirBeamSuccess
 id cardArtistInfoContainer
 id cardCuratorPreviewPlayer
+id cardDevice
 id cardHudPanel
 id cardLowerThirds
 id cardParagraph
@@ -3545,6 +3600,7 @@ id currentState
 id custom
 id customPanel
 id cut
+id dark
 id date_picker_actions
 id decelerate
 id decelerateAndComplete
@@ -3694,6 +3750,7 @@ id hudPrevious
 id hudRepeat
 id icon
 id icon_group
+id icon_only
 id ifRoom
 id ignore
 id ignoreRequest
@@ -3713,6 +3770,7 @@ id inward
 id is_pooling_container_tag
 id italic
 id item_touch_helper_previous_elevation
+id ivDeviceIcon
 id ivParagraphImage
 id jumpToEnd
 id jumpToStart
@@ -3726,10 +3784,13 @@ id layoutAudioVisualizerSettings
 id layoutBauchbindeContent
 id layoutBroadcastSettings
 id layoutChroniclesSettings
+id layoutChroniclesSyncProgress
+id layoutConnectedSession
 id layoutControls
 id layoutCuratorControls
 id layoutCuratorStudio
 id layoutDiscographyContainer
+id layoutDiscoveredDevices
 id layoutDownloadProgress
 id layoutHeader
 id layoutNordLogsInline
@@ -3741,6 +3802,8 @@ id layoutQueenTutorialSettings
 id layoutRadioHeader
 id layoutRadioOverlay
 id layoutRelatedContainer
+id layoutSectionAirBeam
+id layoutSectionMessenger
 id layoutSettingsDashboardGrid
 id layoutSplashOverlay
 id layoutSystemCacheUpdateSettings
@@ -3751,6 +3814,7 @@ id layoutTvDisplaySettings
 id left
 id leftToRight
 id legacy
+id light
 id line1
 id line3
 id linear
@@ -3866,6 +3930,8 @@ id parent_matrix
 id password_toggle
 id path
 id pathRelative
+id pbAirBeamScanning
+id pbChroniclesSync
 id pbDownloadProgress
 id pbRemoteAssetSync
 id peekHeight
@@ -3942,7 +4008,9 @@ id south
 id spacer
 id special_effects_controller_view_tag
 id spherical_gl_surface_view
+id spinnerAirBeamPlaylist
 id spinnerCuratorPlaylistSelect
+id spinnerMessengerPlaylist
 id spinnerRadioPlaylist
 id spinnerTvPlaylist
 id spline
@@ -4010,6 +4078,7 @@ id titleDividerNoCustom
 id title_template
 id toggle
 id toggleChapterGroup
+id toggleCrateModeGroup
 id toggleCuratorTabGroup
 id toggleModeGroup
 id toggleOsdTimeoutGroup
@@ -4026,6 +4095,9 @@ id transition_position
 id transition_scene_layoutid_cache
 id transition_transform
 id triangle
+id tvAirBeamStatus
+id tvAirBeamSuccessDetail
+id tvAirBeamSuccessTitle
 id tvAlbumExpandIndicator
 id tvAlbumTitle
 id tvAlbumTrackBadge
@@ -4051,15 +4123,21 @@ id tvBauchbindeTitle
 id tvCacheSizeInfo
 id tvChapterContent
 id tvChapterHeader
+id tvChroniclesSyncStatus
+id tvConnectedTargetName
 id tvCuratorPreviewArtist
 id tvCuratorPreviewTitle
 id tvCuratorStatusCount
+id tvDeviceName
+id tvDeviceStatus
 id tvDiscographyTitle
 id tvDownloadProgressStatus
 id tvDropdownBadge
 id tvDropdownTitle
 id tvEditYtId
 id tvIndex
+id tvLocalDeviceBadge
+id tvMessengerCrateDetails
 id tvNewVersionBadge
 id tvNordLogsTerminal
 id tvNowPlayingStatusInline
@@ -4101,6 +4179,7 @@ id visible
 id visible_removing_fragment_view_tag
 id west
 id when_playing
+id wide
 id withText
 id with_icon
 id withinBounds
@@ -4120,6 +4199,7 @@ integer design_snackbar_text_max_lines
 integer design_tab_indicator_anim_duration_ms
 integer exo_media_button_opacity_percentage_disabled
 integer exo_media_button_opacity_percentage_enabled
+integer google_play_services_version
 integer hide_password_duration
 integer m3_badge_max_number
 integer m3_btn_anim_delay_ms
@@ -4244,6 +4324,7 @@ layout design_navigation_menu_item
 layout design_text_input_end_icon
 layout design_text_input_start_icon
 layout dialog_app_update
+layout dialog_crate_hub
 layout dialog_edit_track
 layout dialog_lexicon_browser
 layout dialog_queen_tutorial
@@ -4266,6 +4347,9 @@ layout item_lexicon_album
 layout item_lexicon_artist
 layout item_lexicon_dropdown_suggestion
 layout item_lexicon_studio_result
+layout item_nearby_device
+layout item_nord_spinner
+layout item_nord_spinner_dropdown
 layout item_related_artist
 layout layout_settings_hub
 layout m3_alert_dialog
@@ -4467,6 +4551,24 @@ string character_counter_content_description
 string character_counter_overflowed_content_description
 string character_counter_pattern
 string clear_text_end_icon_content_description
+string common_google_play_services_enable_button
+string common_google_play_services_enable_text
+string common_google_play_services_enable_title
+string common_google_play_services_install_button
+string common_google_play_services_install_text
+string common_google_play_services_install_title
+string common_google_play_services_notification_channel_name
+string common_google_play_services_notification_ticker
+string common_google_play_services_unknown_issue
+string common_google_play_services_unsupported_text
+string common_google_play_services_update_button
+string common_google_play_services_update_text
+string common_google_play_services_update_title
+string common_google_play_services_updating_text
+string common_google_play_services_wear_update_text
+string common_open_on_phone
+string common_signin_button_text
+string common_signin_button_text_long
 string default_notification_channel_name
 string error_a11y_label
 string error_icon_content_description
@@ -4637,6 +4739,7 @@ string mtrl_switch_track_decoration_path
 string mtrl_switch_track_path
 string mtrl_timepicker_cancel
 string mtrl_timepicker_confirm
+string nearby_device_type_tablet
 string next
 string password_toggle_content_description
 string path_password_eye
@@ -5889,6 +5992,7 @@ styleable LinearLayoutCompat android_gravity android_orientation android_baselin
 styleable LinearLayoutCompat_Layout android_layout_gravity android_layout_width android_layout_height android_layout_weight
 styleable LinearProgressIndicator indeterminateAnimationType indicatorDirectionLinear
 styleable ListPopupWindow android_dropDownHorizontalOffset android_dropDownVerticalOffset
+styleable LoadingImageView circleCrop imageAspectRatio imageAspectRatioAdjust
 styleable MaterialAlertDialog backgroundInsetBottom backgroundInsetEnd backgroundInsetStart backgroundInsetTop backgroundTint
 styleable MaterialAlertDialogTheme materialAlertDialogBodyTextStyle materialAlertDialogButtonSpacerVisibility materialAlertDialogTheme materialAlertDialogTitleIconStyle materialAlertDialogTitlePanelStyle materialAlertDialogTitleTextStyle
 styleable MaterialAutoCompleteTextView android_inputType android_popupElevation dropDownBackgroundTint simpleItemLayout simpleItemSelectedColor simpleItemSelectedRippleColor simpleItems
@@ -5940,6 +6044,7 @@ styleable SearchView android_textAppearance android_focusable android_maxWidth a
 styleable ShapeAppearance cornerFamily cornerFamilyBottomLeft cornerFamilyBottomRight cornerFamilyTopLeft cornerFamilyTopRight cornerSize cornerSizeBottomLeft cornerSizeBottomRight cornerSizeTopLeft cornerSizeTopRight
 styleable ShapeableImageView contentPadding contentPaddingBottom contentPaddingEnd contentPaddingLeft contentPaddingRight contentPaddingStart contentPaddingTop shapeAppearance shapeAppearanceOverlay strokeColor strokeWidth
 styleable SideSheetBehavior_Layout android_maxWidth android_maxHeight android_elevation backgroundTint behavior_draggable coplanarSiblingViewId shapeAppearance shapeAppearanceOverlay
+styleable SignInButton buttonSize colorScheme scopeUris
 styleable Slider android_enabled android_value android_stepSize android_valueFrom android_valueTo haloColor haloRadius labelBehavior labelStyle minTouchTargetSize thumbColor thumbElevation thumbRadius thumbStrokeColor thumbStrokeWidth tickColor tickColorActive tickColorInactive tickRadiusActive tickRadiusInactive tickVisible trackColor trackColorActive trackColorInactive trackHeight
 styleable Snackbar snackbarButtonStyle snackbarStyle snackbarTextViewStyle
 styleable SnackbarLayout android_maxWidth actionTextColorAlpha animationMode backgroundOverlayColorAlpha backgroundTint backgroundTintMode elevation maxActionInlineWidth shapeAppearance shapeAppearanceOverlay

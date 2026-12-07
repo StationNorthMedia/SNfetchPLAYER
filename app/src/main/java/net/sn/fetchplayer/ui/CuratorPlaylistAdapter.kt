@@ -216,5 +216,11 @@ class CuratorPlaylistAdapter(
         notifyDataSetChanged()
     }
 
+    fun setSavedIds(ids: Set<String>) {
+        savedYtIds.clear()
+        savedYtIds.addAll(ids)
+        notifyDataSetChanged()
+    }
+
     fun getItems(): List<RawPlaylistItem> = items
 }

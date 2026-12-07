@@ -27,47 +27,65 @@ class CuratedCatalogManager(private val context: Context) {
         ensureDefaultPlaylistsExist()
     }
 
+    private data class BundledPreset(
+        val id: String,
+        val name: String,
+        val assetFile: String
+    )
+
     private fun ensureDefaultPlaylistsExist() {
-        // Seed Station North Main Mix (Top 100 R&B & Hip-Hop)
+        val mainTracks = loadPresetFromAssets("main_top100.json")
         val mainFile = File(playlistsDir, "default_main_top100.json")
+        val mainMixUpgraded = prefs.getBoolean("main_mix_v49_seeded", false)
         if (!mainFile.exists()) {
-            val mainTracks = loadPresetFromAssets("main_top100.json")
             if (mainTracks.isNotEmpty()) {
                 val mainPlaylist = CustomPlaylist(
                     id = "default_main_top100",
-                    name = "Station North Main Mix (100 Hits)",
+                    name = "Station North Main Mix (${mainTracks.size} Hits)",
                     tracks = mainTracks.toMutableList()
                 )
                 savePlaylistInternal(mainPlaylist)
-                AppLogger.d("CuratedCatalogManager", "Seeded default main playlist: Station North Main Mix (${mainTracks.size} tracks)")
+                AppLogger.d("CuratedCatalogManager", "Seeded default main playlist: ${mainPlaylist.name}")
             }
+            prefs.edit().putBoolean("main_mix_v49_seeded", true).apply()
+        } else if (!mainMixUpgraded) {
+            val existingMain = getPlaylistById("default_main_top100")
+            if (existingMain != null && existingMain.tracks.size <= 100 && mainTracks.isNotEmpty()) {
+                val updatedMain = CustomPlaylist(
+                    id = "default_main_top100",
+                    name = "Station North Main Mix (${mainTracks.size} Hits)",
+                    tracks = mainTracks.toMutableList()
+                )
+                savePlaylistInternal(updatedMain)
+                AppLogger.d("CuratedCatalogManager", "Upgraded untouched default main playlist to ${mainTracks.size} tracks")
+            }
+            prefs.edit().putBoolean("main_mix_v49_seeded", true).apply()
         }
 
-        // Seed US R&B Top 50 preset if it does not exist yet
-        val rnbFile = File(playlistsDir, "preset_rnb_top50.json")
-        if (!rnbFile.exists()) {
-            val rnbTracks = loadPresetFromAssets("us_rnb_top50.json")
-            if (rnbTracks.isNotEmpty()) {
-                val rnbPlaylist = CustomPlaylist(
-                    id = "preset_rnb_top50",
-                    name = "US R&B Top 50",
-                    tracks = rnbTracks.toMutableList()
-                )
-                savePlaylistInternal(rnbPlaylist)
-            }
-        }
+        val presets = listOf(
+            BundledPreset("preset_rnb_top50", "US R&B Top 50", "us_rnb_top50.json"),
+            BundledPreset("preset_hiphop_top50", "US HipHop Top 50", "us_hiphop_top50.json"),
+            BundledPreset("preset_female_kpop_50", "Female K-Pop Top 50", "female_kpop_top50.json"),
+            BundledPreset("preset_late_night_alt_rnb_50", "Late Night Alt R&B 50", "late_night_alt_rnb_50.json"),
+            BundledPreset("preset_neo_soul_50", "Neo Soul 50", "neo_soul_50.json"),
+            BundledPreset("preset_groove_trap_50", "Groove Trap House 50", "groove_trap_house_50.json"),
+            BundledPreset("preset_afrobeats_amapiano_50", "Afrobeats & Amapiano 50", "afrobeats_amapiano_50.json"),
+            BundledPreset("preset_dancehall_reggae_50", "Dancehall & Reggae Fusion 50", "dancehall_reggae_fusion_50.json"),
+            BundledPreset("preset_reggaeton_latin_30", "Reggaeton & Latin Urban 30", "reggaeton_latin_urban_30.json"),
+            BundledPreset("preset_deep_house_ukg_50", "Deep House & UK Garage 50", "deep_house_uk_garage_50.json"),
+            BundledPreset("preset_disco_house_50", "Disco House 50", "disco_house_50.json"),
+            BundledPreset("preset_funk_soul_70s_80s_50", "Funk, Soul & Boogie 70s/80s 50", "funk_soul_boogie_70s_80s_50.json"),
+            BundledPreset("preset_us_90s_pop_50", "US 90s Pop Throwbacks 50", "us_90s_pop_throwbacks_50.json"),
+            BundledPreset("preset_soft_rock_30", "Soft Rock Top 30", "soft_rock_top30.json")
+        )
 
-        // Seed US HipHop Top 50 preset if it does not exist yet
-        val hiphopFile = File(playlistsDir, "preset_hiphop_top50.json")
-        if (!hiphopFile.exists()) {
-            val hiphopTracks = loadPresetFromAssets("us_hiphop_top50.json")
-            if (hiphopTracks.isNotEmpty()) {
-                val hiphopPlaylist = CustomPlaylist(
-                    id = "preset_hiphop_top50",
-                    name = "US HipHop Top 50",
-                    tracks = hiphopTracks.toMutableList()
-                )
-                savePlaylistInternal(hiphopPlaylist)
+        for (preset in presets) {
+            val file = File(playlistsDir, "${preset.id}.json")
+            if (!file.exists()) {
+                val tracks = loadPresetFromAssets(preset.assetFile)
+                if (tracks.isNotEmpty()) {
+                    savePlaylistInternal(CustomPlaylist(preset.id, preset.name, tracks.toMutableList()))
+                }
             }
         }
 
@@ -278,6 +296,13 @@ class CuratedCatalogManager(private val context: Context) {
     fun getJsonContent(): String {
         val active = getActivePlaylist()
         return gson.toJson(active.tracks)
+    }
+
+    @Synchronized
+    fun getJsonContentForPlaylist(playlistId: String?): String {
+        val target = if (!playlistId.isNullOrBlank()) getPlaylistById(playlistId) else null
+        val playlist = target ?: getActivePlaylist()
+        return gson.toJson(playlist.tracks)
     }
 
     fun getFilePath(): String {

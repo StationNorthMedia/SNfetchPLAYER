@@ -1,21 +1,81 @@
 {
-  "version": "1.0.0.48",
-  "updated_at": "2026-10-19",
+  "version": "1.0.0.49",
+  "updated_at": "2026-12-07",
   "playlists": [
     {
       "id": "main_top100",
-      "name": "Station North Main Mix (100 Hits)",
+      "name": "Station North Main Mix (339 Hits)",
       "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/main_top100.json"
     },
     {
-      "id": "us_rnb_top50",
+      "id": "rnb_top50",
       "name": "US R&B Top 50",
       "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/us_rnb_top50.json"
     },
     {
-      "id": "us_hiphop_top50",
+      "id": "hiphop_top50",
       "name": "US HipHop Top 50",
       "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/us_hiphop_top50.json"
+    },
+    {
+      "id": "female_kpop_50",
+      "name": "Female K-Pop Top 50",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/female_kpop_top50.json"
+    },
+    {
+      "id": "late_night_alt_rnb_50",
+      "name": "Late Night Alt R&B 50",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/late_night_alt_rnb_50.json"
+    },
+    {
+      "id": "neo_soul_50",
+      "name": "Neo Soul 50",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/neo_soul_50.json"
+    },
+    {
+      "id": "groove_trap_50",
+      "name": "Groove Trap House 50",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/groove_trap_house_50.json"
+    },
+    {
+      "id": "afrobeats_amapiano_50",
+      "name": "Afrobeats & Amapiano 50",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/afrobeats_amapiano_50.json"
+    },
+    {
+      "id": "dancehall_reggae_50",
+      "name": "Dancehall & Reggae Fusion 50",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/dancehall_reggae_fusion_50.json"
+    },
+    {
+      "id": "reggaeton_latin_30",
+      "name": "Reggaeton & Latin Urban 30",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/reggaeton_latin_urban_30.json"
+    },
+    {
+      "id": "deep_house_ukg_50",
+      "name": "Deep House & UK Garage 50",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/deep_house_uk_garage_50.json"
+    },
+    {
+      "id": "disco_house_50",
+      "name": "Disco House 50",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/disco_house_50.json"
+    },
+    {
+      "id": "funk_soul_70s_80s_50",
+      "name": "Funk, Soul & Boogie 70s/80s 50",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/funk_soul_boogie_70s_80s_50.json"
+    },
+    {
+      "id": "us_90s_pop_50",
+      "name": "US 90s Pop Throwbacks 50",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/us_90s_pop_throwbacks_50.json"
+    },
+    {
+      "id": "soft_rock_30",
+      "name": "Soft Rock Top 30",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/soft_rock_top30.json"
     }
   ],
   "jingles": [
