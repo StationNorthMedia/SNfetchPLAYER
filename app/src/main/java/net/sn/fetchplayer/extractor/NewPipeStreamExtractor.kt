@@ -93,8 +93,8 @@ object NewPipeStreamExtractor {
                     return@withContext NativeInnerTubeExtractor.ExtractedStream(hls)
                 }
             }
-        } catch (e: Exception) {
-            AppLogger.w(TAG, "NewPipe JS extraction failed for [$youtubeId]: ${e.message}")
+        } catch (e: Throwable) {
+            AppLogger.w(TAG, "NewPipe JS extraction failed for [$youtubeId]: ${e.javaClass.simpleName}: ${e.message}")
         }
         return@withContext null
     }

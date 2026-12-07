@@ -38,6 +38,9 @@ object PoTokenManager {
     private const val TAG = "PoTokenManager"
     private const val JS_INTERFACE = "SNPoTokenBridge"
     private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
+    private const val WAA_API_KEY = "AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw"
+    private const val GENERATE_IT_URL =
+        "https://jnn-pa.googleapis.com/\$rpc/google.internal.waa.v1.Waa/GenerateIT"
     private const val WEB_USER_AGENT =
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
     private const val MAX_TRUSTED_POT_LENGTH = 120
@@ -59,6 +62,8 @@ object PoTokenManager {
     private var webView: WebView? = null
     private var isInitialized = false
     private var expirationMs: Long = 0L
+    private var lastFailureMs: Long = 0L
+    private const val FAILURE_COOLDOWN_MS = 60_000L
 
     private var initDeferred: CompletableDeferred<Boolean>? = null
     private val pendingMints = ConcurrentHashMap<String, CompletableDeferred<String?>>()
@@ -66,6 +71,7 @@ object PoTokenManager {
 
     fun init(context: Context) {
         appContext = context.applicationContext
+        SmartTubeJsSolver.init(context)
     }
 
     suspend fun getPoToken(bindingId: String): String? {
@@ -101,12 +107,21 @@ object PoTokenManager {
     }
 
     private suspend fun ensureInitialized(context: Context): Boolean {
-        if (isInitialized && System.currentTimeMillis() < expirationMs && webView != null) {
+        val now = System.currentTimeMillis()
+        if (isInitialized && now < expirationMs && webView != null) {
             return true
         }
+        if (lastFailureMs > 0L && (now - lastFailureMs) < FAILURE_COOLDOWN_MS) {
+            AppLogger.d(TAG, "Skipping PoToken WebView init (in failure cooldown)")
+            return false
+        }
         return initMutex.withLock {
-            if (isInitialized && System.currentTimeMillis() < expirationMs && webView != null) {
+            val lockNow = System.currentTimeMillis()
+            if (isInitialized && lockNow < expirationMs && webView != null) {
                 return@withLock true
+            }
+            if (lastFailureMs > 0L && (lockNow - lastFailureMs) < FAILURE_COOLDOWN_MS) {
+                return@withLock false
             }
             destroyWebView()
             tokenCache.clear()
@@ -122,11 +137,15 @@ object PoTokenManager {
                 val ok = withTimeoutOrNull(20_000L) { deferred.await() } ?: false
                 isInitialized = ok
                 if (!ok) {
+                    lastFailureMs = System.currentTimeMillis()
                     AppLogger.w(TAG, "PoToken WebView initialization timed out or failed")
                     destroyWebView()
+                } else {
+                    lastFailureMs = 0L
                 }
                 ok
             } catch (e: Throwable) {
+                lastFailureMs = System.currentTimeMillis()
                 AppLogger.e(TAG, "Failed to initialize PoToken WebView: ${e.message}")
                 destroyWebView()
                 false
@@ -142,8 +161,11 @@ object PoTokenManager {
         webView = wv
         val settings = wv.settings
         settings.javaScriptEnabled = true
+        settings.domStorageEnabled = true
         settings.userAgentString = WEB_USER_AGENT
         settings.blockNetworkLoads = true
+        wv.onResume()
+        wv.resumeTimers()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             try {
                 settings.safeBrowsingEnabled = false
@@ -155,8 +177,8 @@ object PoTokenManager {
 
         wv.webChromeClient = object : WebChromeClient() {
             override fun onConsoleMessage(m: ConsoleMessage): Boolean {
+                AppLogger.d(TAG, "WebView console [${m.messageLevel()}]: ${m.message()}")
                 if (m.message().contains("Uncaught")) {
-                    AppLogger.e(TAG, "WebView JS error: ${m.message()}")
                     initDeferred?.complete(false)
                 }
                 return super.onConsoleMessage(m)
@@ -242,12 +264,17 @@ object PoTokenManager {
                         initDeferred?.complete(false)
                         return@Thread
                     }
-                    wv.post {
+                    AppLogger.d(TAG, "Posting runBotGuard to WebView (challengeLen=${challengeJson.length}, hasYtcfg=${ytcfg != null})")
+                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                        AppLogger.d(TAG, "Inside mainHandler.post, calling evaluateJavascript...")
                         val ytcfgSetup = if (ytcfg != null) "yt = { config_: $ytcfg };" else ""
                         wv.evaluateJavascript(
                             """try {
+                                console.log("BG step 1: typeof runBotGuard=" + typeof runBotGuard);
                                 $ytcfgSetup
+                                console.log("BG step 2: calling runBotGuard");
                                 runBotGuard($challengeJson).then(function(result) {
+                                    console.log("BG step 3: runBotGuard resolved");
                                     webPoSignalOutput = result.webPoSignalOutput;
                                     if (!webPoSignalOutput || !webPoSignalOutput.length) {
                                         $JS_INTERFACE.onJsInitializationError("webPoSignalOutput is empty");
@@ -259,9 +286,8 @@ object PoTokenManager {
                                 });
                             } catch (error) {
                                 $JS_INTERFACE.onJsInitializationError(String(error));
-                            }""".trimIndent(),
-                            null
-                        )
+                            }""".trimIndent()
+                        ) { res -> AppLogger.d(TAG, "evaluateJavascript callback: $res") }
                     }
                 } catch (e: Throwable) {
                     AppLogger.e(TAG, "downloadAndRunBotguard failed: ${e.message}")
@@ -276,21 +302,36 @@ object PoTokenManager {
                 try {
                     val bodyStr = """["$REQUEST_KEY","$botguardResponse"]"""
                     val req = Request.Builder()
-                        .url("https://www.youtube.com/api/jnn/v1/GenerateIT")
+                        .url(GENERATE_IT_URL)
                         .post(bodyStr.toRequestBody(PROTOBUF_MEDIA_TYPE))
                         .header("User-Agent", WEB_USER_AGENT)
                         .header("Accept", "application/json")
+                        .header("X-Goog-Api-Key", WAA_API_KEY)
+                        .header("Origin", "https://www.youtube.com")
+                        .header("Referer", "https://www.youtube.com/")
                         .build()
 
                     val respStr = httpClient.newCall(req).execute().use { resp ->
-                        if (!resp.isSuccessful) null else resp.body?.string()
+                        val body = resp.body?.string()
+                        if (!resp.isSuccessful) {
+                            AppLogger.e(TAG, "GenerateIT HTTP ${resp.code}: ${body?.take(200)}")
+                            null
+                        } else {
+                            body
+                        }
                     }
                     if (respStr.isNullOrEmpty()) {
+                        AppLogger.e(TAG, "GenerateIT returned empty response")
                         initDeferred?.complete(false)
                         return@Thread
                     }
 
                     val arr = JsonParser.parseString(respStr).asJsonArray
+                    if (arr.size() == 0 || arr.get(0).isJsonNull) {
+                        AppLogger.e(TAG, "GenerateIT returned null integrity token: ${respStr.take(120)}")
+                        initDeferred?.complete(false)
+                        return@Thread
+                    }
                     val integrityToken = arr.get(0).asString
                     val ttlSecs = if (arr.size() > 1 && !arr.get(1).isJsonNull) arr.get(1).asLong else 3600L
                     expirationMs = System.currentTimeMillis() + ((ttlSecs - 600L).coerceAtLeast(300L) * 1000L)
@@ -300,7 +341,7 @@ object PoTokenManager {
                         initDeferred?.complete(false)
                         return@Thread
                     }
-                    wv.post {
+                    android.os.Handler(android.os.Looper.getMainLooper()).post {
                         wv.evaluateJavascript(
                             """try {
                                 var getMinter = webPoSignalOutput[0];
@@ -371,10 +412,13 @@ object PoTokenManager {
             if (!attMatcher.find()) return null
 
             val loose = attMatcher.group(1) ?: return null
-            val rMatch = Pattern.compile("""R\s*:\s*'((?:[^'\\]|\\.)*)'""").matcher(loose)
+            val rMatch = Pattern.compile("""['"]?R['"]?\s*:\s*'((?:[^'\\]|\\.)*)'""").matcher(loose)
             if (!rMatch.find()) return null
 
-            val rawChallenge = rMatch.group(1)!!
+            val hexRegex = Regex("""\\x([0-9a-fA-F]{2})""")
+            val rawChallenge = hexRegex.replace(rMatch.group(1)!!) { mr ->
+                mr.groupValues[1].toInt(16).toChar().toString()
+            }
                 .replace("""\'""", "'")
                 .replace("""\\""", "\\")
             if (!rawChallenge.contains("bgChallenge") || !rawChallenge.contains("interpreterUrl")) return null

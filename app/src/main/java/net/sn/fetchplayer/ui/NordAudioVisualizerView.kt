@@ -1,15 +1,18 @@
 package net.sn.fetchplayer.ui
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
+import kotlin.math.cos
 import kotlin.math.hypot
-import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.sin
 
@@ -46,6 +49,18 @@ class NordAudioVisualizerView @JvmOverloads constructor(
     private val barRect = RectF()
     private val peakRect = RectF()
 
+    // Retro Vinyl Record Background Layer (modeled after SNfetchPLAYER-Universal)
+    private var vinylDiscBitmap: Bitmap? = null
+    private var vinylLabelBitmap: Bitmap? = null
+    private var vinylRadius = 0f
+    private var vinylCenterX = 0f
+    private var vinylCenterY = 0f
+    private var vinylAngleDeg = 0f
+    private var lastFrameTimeMs = 0L
+    private val vinylPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val sheenPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var sheenRadius = 0f
+
     // Nord Palette Colors (Frost & Aurora)
     private val nord10 = 0xFF5E81AC.toInt() // Deep Blue
     private val nord9  = 0xFF81A1C1.toInt() // Ice Blue
@@ -66,7 +81,7 @@ class NordAudioVisualizerView @JvmOverloads constructor(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        if (h > 0) {
+        if (h > 0 && w > 0) {
             val shader = LinearGradient(
                 0f, h.toFloat(), 0f, 0f,
                 gradientColors,
@@ -74,7 +89,117 @@ class NordAudioVisualizerView @JvmOverloads constructor(
                 Shader.TileMode.CLAMP
             )
             barPaint.shader = shader
+            rebuildVinylBitmaps(w.toFloat(), h.toFloat())
         }
+    }
+
+    private fun rebuildVinylBitmaps(w: Float, h: Float) {
+        vinylDiscBitmap?.recycle()
+        vinylLabelBitmap?.recycle()
+        vinylDiscBitmap = null
+        vinylLabelBitmap = null
+
+        // Upper half vinyl protruding from bottom center, ~90% of height
+        val r = minOf(w * 0.45f, h * 0.90f)
+        if (r < 24f) return
+
+        vinylRadius = r
+        vinylCenterX = w / 2f
+        vinylCenterY = h
+
+        val fullSize = (r * 2f).toInt().coerceAtLeast(2)
+        val halfH = r.toInt().coerceAtLeast(1)
+        val cx = r
+        val cy = r
+
+        // 1. Pre-render upper half of vinyl disc with 19 concentric grooves
+        val discBmp = Bitmap.createBitmap(fullSize, halfH, Bitmap.Config.ARGB_8888)
+        val dc = Canvas(discBmp)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        p.style = Paint.Style.FILL
+        p.color = 0xFF12161C.toInt()
+        dc.drawCircle(cx, cy, r, p)
+
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = (r * 0.012f).coerceAtLeast(2f)
+        p.color = 0xFF1C232E.toInt()
+        dc.drawCircle(cx, cy, r - p.strokeWidth * 0.5f, p)
+
+        p.strokeWidth = 1.5f
+        p.color = 0x8C88C0D0.toInt()
+        dc.drawCircle(cx, cy, r - 2f, p)
+
+        val groovePcts = floatArrayOf(
+            0.97f, 0.94f, 0.91f, 0.88f, 0.85f, 0.82f, 0.79f, 0.76f,
+            0.73f, 0.70f, 0.67f, 0.64f, 0.61f, 0.58f, 0.55f, 0.52f,
+            0.49f, 0.46f, 0.43f
+        )
+        for (pct in groovePcts) {
+            val isTrackGap = (pct == 0.91f || pct == 0.76f || pct == 0.61f)
+            p.strokeWidth = if (isTrackGap) 2f else 1f
+            p.color = if (isTrackGap) 0xFF2A3444.toInt() else 0xFF1C2430.toInt()
+            dc.drawCircle(cx, cy, r * pct, p)
+        }
+        vinylDiscBitmap = discBmp
+
+        // 2. Pre-render rotating Nord8 center label + spindle pin
+        val labelR = r * 0.35f
+        val labelSize = (labelR * 2f).toInt().coerceAtLeast(2)
+        val labelBmp = Bitmap.createBitmap(labelSize, labelSize, Bitmap.Config.ARGB_8888)
+        val lc = Canvas(labelBmp)
+        val lcx = labelR
+        val lcy = labelR
+
+        p.style = Paint.Style.FILL
+        p.color = nord8
+        lc.drawCircle(lcx, lcy, labelR, p)
+
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = (labelR * 0.03f).coerceAtLeast(2f)
+        p.color = 0xFF649BAF.toInt()
+        lc.drawCircle(lcx, lcy, labelR - p.strokeWidth * 0.5f, p)
+
+        p.strokeWidth = 1.2f
+        p.color = 0xFF3C5564.toInt()
+        lc.drawCircle(lcx, lcy, labelR * 0.88f, p)
+
+        p.color = 0xFF465F6E.toInt()
+        lc.drawCircle(lcx, lcy, labelR * 0.60f, p)
+
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textAlign = Paint.Align.CENTER
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textSize = (labelR * 0.17f).coerceAtLeast(10f)
+        }
+        textPaint.color = 0xFF2E3440.toInt()
+        lc.drawText("STATION NORTH", lcx, lcy - labelR * 0.32f, textPaint)
+        textPaint.color = 0xFF434C5E.toInt()
+        lc.drawText("RADIO 33 RPM", lcx, lcy + labelR * 0.42f, textPaint)
+
+        // Metallic spindle pin with chrome highlight
+        val pinR = (labelR * 0.11f).coerceAtLeast(5f)
+        p.style = Paint.Style.FILL
+        p.color = 0xFF10141A.toInt()
+        lc.drawCircle(lcx, lcy, pinR, p)
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = 2f
+        p.color = 0xFFD8DEE9.toInt()
+        lc.drawCircle(lcx, lcy, pinR, p)
+        p.style = Paint.Style.FILL
+        p.color = 0xFFFFFFFF.toInt()
+        lc.drawCircle(lcx - pinR * 0.25f, lcy - pinR * 0.25f, (pinR * 0.23f).coerceAtLeast(1.5f), p)
+
+        vinylLabelBitmap = labelBmp
+
+        // 3. Soft 2-o'clock radial sheen gradient
+        sheenRadius = r * 0.34f
+        sheenPaint.shader = RadialGradient(
+            0f, 0f, sheenRadius,
+            intArrayOf(0x20D7EBFF, 0x10D7EBFF, 0x00D7EBFF),
+            floatArrayOf(0.0f, 0.55f, 1.0f),
+            Shader.TileMode.CLAMP
+        )
     }
 
     interface OnBassPulseListener {
@@ -172,6 +297,49 @@ class NordAudioVisualizerView @JvmOverloads constructor(
         val barWidth = (width - totalGaps) / numBars
 
         val now = System.currentTimeMillis()
+        val dtMs = if (lastFrameTimeMs > 0L) (now - lastFrameTimeMs).coerceIn(0L, 100L) else 16L
+        lastFrameTimeMs = now
+
+        if (isPlaying) {
+            vinylAngleDeg = (vinylAngleDeg + dtMs * 0.045f) % 360f
+        }
+
+        // Background Layer: Rotating Retro Vinyl Record (upper half anchored at bottom center)
+        val discBmp = vinylDiscBitmap
+        val labelBmp = vinylLabelBitmap
+        if (discBmp != null && labelBmp != null && vinylRadius > 0f) {
+            val discLeft = vinylCenterX - vinylRadius
+            val discTop = vinylCenterY - vinylRadius
+            canvas.drawBitmap(discBmp, discLeft, discTop, vinylPaint)
+
+            // Gliding 2-o'clock light sheen with gentle +/- 8 deg sway
+            val radT = Math.toRadians(vinylAngleDeg.toDouble())
+            val wobbleAngle = sin(radT) * 8.0
+            val theta = Math.toRadians(325.0 + wobbleAngle)
+            val rMid = vinylRadius * 0.675f
+            val spotX = vinylCenterX + (cos(theta) * rMid).toFloat()
+            val spotY = vinylCenterY + (sin(theta) * rMid).toFloat()
+            val wobbleAlpha = (255 * (0.88 + 0.12 * cos(radT * 2.0))).toInt().coerceIn(0, 255)
+            sheenPaint.alpha = wobbleAlpha
+            canvas.save()
+            canvas.translate(spotX, spotY)
+            canvas.rotate((-55.0 - wobbleAngle).toFloat())
+            canvas.scale(0.65f, 1.05f)
+            canvas.drawCircle(0f, 0f, sheenRadius, sheenPaint)
+            canvas.restore()
+
+            // Rotating Nord8 center label
+            canvas.save()
+            canvas.rotate(vinylAngleDeg, vinylCenterX, vinylCenterY)
+            canvas.drawBitmap(
+                labelBmp,
+                vinylCenterX - labelBmp.width / 2f,
+                vinylCenterY - labelBmp.height / 2f,
+                vinylPaint
+            )
+            canvas.restore()
+        }
+
         val useSyntheticWave = isPlaying && (now - lastFftTime > 600)
 
         if (useSyntheticWave) {
