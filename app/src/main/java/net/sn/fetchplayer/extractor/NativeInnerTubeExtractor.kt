@@ -56,9 +56,9 @@ object NativeInnerTubeExtractor {
         val dynamicVer = net.sn.fetchplayer.manager.RemoteConfigManager.androidClientVersion
         val dynamicUa = net.sn.fetchplayer.manager.RemoteConfigManager.androidUserAgent
         return listOf(
-            ClientConfig("IOS", "20.10.4", USER_AGENT_IOS),
             ClientConfig("ANDROID", dynamicVer, dynamicUa),
             ClientConfig("ANDROID_VR", "1.65.10", USER_AGENT_VR),
+            ClientConfig("IOS", "20.10.4", USER_AGENT_IOS),
             ClientConfig("TVHTML5", "7.20260920.00.00", USER_AGENT_TV),
             ClientConfig("TVHTML5_SIMPLY", "7.20260920.00.00", USER_AGENT_TV),
             ClientConfig("ANDROID_TV", dynamicVer, USER_AGENT_ANDROID_TV)
@@ -158,12 +158,12 @@ object NativeInnerTubeExtractor {
 
     private fun verifyStreamPlayable(url: String): Boolean {
         return try {
+            // Use an unbounded GET (matching ExoPlayer's DefaultHttpDataSource) so 403-gated CDN URLs are caught immediately
             val req = Request.Builder()
                 .url(url)
                 .header("User-Agent", USER_AGENT_ANDROID)
                 .header("Origin", "https://www.youtube.com")
                 .header("Referer", "https://www.youtube.com/")
-                .header("Range", "bytes=0-1")
                 .build()
             probeClient.newCall(req).execute().use { resp ->
                 resp.isSuccessful || resp.code == 206
