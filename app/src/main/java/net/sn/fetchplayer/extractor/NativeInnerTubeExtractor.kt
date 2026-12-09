@@ -39,6 +39,35 @@ object NativeInnerTubeExtractor {
 
     @Volatile
     private var cachedVisitorData: String? = null
+    @Volatile
+    private var appContext: android.content.Context? = null
+
+    private const val CACHE_PREFS = "sn_innertube_cache"
+    private const val CACHE_TTL_MS = 2L * 3600L * 1000L
+
+    suspend fun prewarm(context: android.content.Context) = withContext(Dispatchers.IO) {
+        val ctx = context.applicationContext
+        appContext = ctx
+        try {
+            val prefs = ctx.getSharedPreferences(CACHE_PREFS, android.content.Context.MODE_PRIVATE)
+            val savedAt = prefs.getLong("saved_at", 0L)
+            if (System.currentTimeMillis() - savedAt < CACHE_TTL_MS) {
+                if (cachedVisitorData.isNullOrEmpty()) {
+                    cachedVisitorData = prefs.getString("visitor_data", null)
+                }
+                if (cachedSignatureTimestamp == null) {
+                    val sts = prefs.getInt("sts", 0)
+                    if (sts > 0) cachedSignatureTimestamp = sts
+                }
+                if (cachedPlayerUrl.isNullOrEmpty()) {
+                    cachedPlayerUrl = prefs.getString("player_url", null)
+                }
+            }
+        } catch (_: Throwable) {
+        }
+        getVisitorData()
+        ensurePlayerData()
+    }
 
     @Volatile
     private var cachedSignatureTimestamp: Int? = null
@@ -118,6 +147,11 @@ object NativeInnerTubeExtractor {
                             if (sts5 != null) {
                                 cachedSignatureTimestamp = sts5
                                 AppLogger.d(TAG, "Acquired 5-digit signatureTimestamp: $sts5 (raw=$stsStr, path=$path)")
+                                appContext?.getSharedPreferences(CACHE_PREFS, android.content.Context.MODE_PRIVATE)?.edit()
+                                    ?.putString("player_url", fullUrl)
+                                    ?.putInt("sts", sts5)
+                                    ?.putLong("saved_at", System.currentTimeMillis())
+                                    ?.apply()
                             }
                             return Pair(fullUrl, js)
                         }
@@ -175,6 +209,10 @@ object NativeInnerTubeExtractor {
 
                     if (!visitorData.isNullOrEmpty()) {
                         cachedVisitorData = visitorData
+                        appContext?.getSharedPreferences(CACHE_PREFS, android.content.Context.MODE_PRIVATE)?.edit()
+                            ?.putString("visitor_data", visitorData)
+                            ?.putLong("saved_at", System.currentTimeMillis())
+                            ?.apply()
                         AppLogger.d(TAG, "Acquired visitorData: ${visitorData.take(30)}...")
                         return@withContext visitorData
                     }
@@ -395,6 +433,8 @@ object NativeInnerTubeExtractor {
                 AppLogger.d(TAG, "Client $clientName playability status: $status ($reason) for [$youtubeId]")
                 if (status == "LOGIN_REQUIRED") {
                     cachedVisitorData = null
+                    appContext?.getSharedPreferences(CACHE_PREFS, android.content.Context.MODE_PRIVATE)?.edit()
+                        ?.remove("visitor_data")?.apply()
                 }
                 return null
             }
@@ -436,9 +476,9 @@ object NativeInnerTubeExtractor {
                 }
             }
 
-            // 2. Check adaptiveFormats array
+            // 2. Check adaptiveFormats array (skip video adaptiveFormats on ANDROID client since they 403 without DroidGuard PoToken)
             val adaptiveFormats = streamingData.getAsJsonArray("adaptiveFormats")
-            if (adaptiveFormats != null && adaptiveFormats.size() > 0) {
+            if (adaptiveFormats != null && adaptiveFormats.size() > 0 && (isAudioOnly || clientName != "ANDROID")) {
                 // Find best adaptive audio (prefer audio/mp4 itag 140 for maximum Android/ExoPlayer compatibility)
                 var bestAudioFmt: JsonObject? = null
                 for (i in 0 until adaptiveFormats.size()) {

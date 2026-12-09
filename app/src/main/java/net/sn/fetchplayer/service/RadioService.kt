@@ -93,6 +93,10 @@ class RadioService : Service() {
         super.onCreate()
         createNotificationChannel()
         net.sn.fetchplayer.extractor.PoTokenManager.init(this)
+        serviceScope.launch(Dispatchers.IO) {
+            net.sn.fetchplayer.extractor.NativeInnerTubeExtractor.prewarm(this@RadioService)
+            net.sn.fetchplayer.extractor.PoTokenManager.prewarm(this@RadioService)
+        }
 
         stationContentManager = StationContentManager(this)
         playlistManager = PlaylistManager(this, stationContentManager)

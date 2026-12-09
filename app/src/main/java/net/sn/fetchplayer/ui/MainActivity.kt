@@ -1071,6 +1071,39 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     }
 
     private fun setupListeners() {
+        // Prevent non-interactive video/card containers from stealing D-Pad focus into "nothing"
+        binding.playerView.isFocusable = false
+        binding.playerView.isFocusableInTouchMode = false
+        binding.cardPlayerContainer.isFocusable = false
+        binding.cardPlayerContainer.isFocusableInTouchMode = false
+
+        // Apply visible focus borders & scale to all main-screen and fullscreen HUD controls
+        listOf(
+            binding.btnModeTv, binding.btnModeRadio, binding.btnModeSettings,
+            binding.btnFullscreenToggle, binding.fabPrevious, binding.fabPlayPause,
+            binding.fabNext, binding.fabRepeat,
+            binding.btnExitFullscreen, binding.hudPrevious, binding.hudPlayPause,
+            binding.hudNext, binding.hudRepeat
+        ).forEach { setupTvFocusHighlight(it) }
+
+        // Direct vertical D-Pad bridge between top mode bar and player bar (skipping video/track info)
+        binding.btnModeTv.nextFocusDownId = R.id.fabPlayPause
+        binding.btnModeRadio.nextFocusDownId = R.id.fabPlayPause
+        listOf(
+            binding.btnFullscreenToggle, binding.fabPrevious, binding.fabPlayPause,
+            binding.fabNext, binding.fabRepeat
+        ).forEach { it.nextFocusUpId = R.id.btnModeTv }
+
+        // Clean horizontal D-Pad chain in fullscreen HUD
+        binding.btnExitFullscreen.nextFocusRightId = R.id.hudPrevious
+        binding.hudPrevious.nextFocusLeftId = R.id.btnExitFullscreen
+        binding.hudPrevious.nextFocusRightId = R.id.hudPlayPause
+        binding.hudPlayPause.nextFocusLeftId = R.id.hudPrevious
+        binding.hudPlayPause.nextFocusRightId = R.id.hudNext
+        binding.hudNext.nextFocusLeftId = R.id.hudPlayPause
+        binding.hudNext.nextFocusRightId = R.id.hudRepeat
+        binding.hudRepeat.nextFocusLeftId = R.id.hudNext
+
         binding.toggleModeGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (isChecked) {
                 when (checkedId) {
@@ -1414,6 +1447,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         }
 
         if (isSettingsModeActive) {
+            binding.btnModeSettings.nextFocusDownId = View.NO_ID
             binding.cardPlayerContainer.visibility = View.GONE
             binding.cardTrackInfo.visibility = View.GONE
             binding.cardArtistInfoContainer.visibility = View.GONE
@@ -1422,6 +1456,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
                 radioService?.player?.pause()
             }
         } else {
+            binding.btnModeSettings.nextFocusDownId = R.id.fabPlayPause
             binding.cardPlayerContainer.visibility = View.VISIBLE
             binding.cardTrackInfo.visibility = View.VISIBLE
             binding.cardSettingsContainer.visibility = View.GONE
@@ -1500,7 +1535,16 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
 
     private fun showHudTemporarily() {
         hudTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
+        val wasHidden = binding.layoutTouchHud.visibility != View.VISIBLE
+        binding.layoutTouchHud.clearAnimation()
         binding.layoutTouchHud.visibility = View.VISIBLE
+        if (wasHidden) {
+            binding.hudPlayPause.post {
+                if (isFullscreen && binding.layoutTouchHud.visibility == View.VISIBLE) {
+                    binding.hudPlayPause.requestFocus()
+                }
+            }
+        }
 
         val timeoutSec = SettingsManager.getOsdTimeoutSeconds(this)
         if (timeoutSec < 0) {
@@ -1509,6 +1553,9 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         }
 
         hudTimeoutRunnable = Runnable {
+            if (binding.layoutTouchHud.hasFocus()) {
+                binding.rootLayout.clearFocus()
+            }
             val fadeOut = AnimationUtils.loadAnimation(this@MainActivity, R.anim.fade_out)
             binding.layoutTouchHud.startAnimation(fadeOut)
             binding.layoutTouchHud.visibility = View.GONE
@@ -2026,6 +2073,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             hub.btnBackFromBroadcast, hub.btnBackFromCurator, hub.btnBackFromLexicon, hub.btnBackFromTvDisplay,
             hub.btnBackFromAudioVisualizer, hub.btnBackFromChronicles, hub.btnBackFromQueenTutorial, hub.btnBackFromSystemCache,
             hub.btnOpenCrateHub, hub.btnCreateNewPlaylist, hub.spinnerTvPlaylist, hub.spinnerRadioPlaylist, hub.spinnerCuratorPlaylistSelect,
+            hub.btnQualityAuto, hub.btnQuality360, hub.btnQuality480, hub.btnQuality720, hub.btnQuality1080, hub.btnQuality4K,
             hub.switchFftVisualizer, hub.switchBassPulse, hub.switchQueenQuotes, hub.switchNewTvBumper,
             hub.switchSlantedBauchbinden, hub.btnTabImported, hub.btnTabSaved, hub.btnLoadPlaylist,
             hub.btnChroniclesFullscreenInline, hub.btnPrevTrackInline, hub.btnTogglePlayAllInline, hub.btnNextTrackInline, hub.btnAutoScrollToggleInline, hub.btnOpenQueenTutorial,
@@ -2033,6 +2081,22 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             hub.btnTestInnerTube, hub.btnTestStationNorth, hub.btnTestYtdlpApi, hub.btnTestInvidious, hub.btnTestCobalt, hub.btnTestPiped, hub.btnHelpYtdlpApi
         )
         allFocusableElements.forEach { setupTvFocusHighlight(it) }
+
+        // Ensure D-Pad Up from top controls in each Settings sub-panel always hits its Back button
+        listOf(hub.spinnerTvPlaylist, hub.spinnerRadioPlaylist).forEach { it.nextFocusUpId = R.id.btnBackFromBroadcast }
+        hub.spinnerCuratorPlaylistSelect.nextFocusUpId = R.id.btnBackFromCurator
+        listOf(hub.etLexiconSearch, hub.btnRandomArtist).forEach { it.nextFocusUpId = R.id.btnBackFromLexicon }
+        listOf(
+            hub.btnQualityAuto, hub.btnQuality360, hub.btnQuality480,
+            hub.btnQuality720, hub.btnQuality1080, hub.btnQuality4K
+        ).forEach { it.nextFocusUpId = R.id.btnBackFromTvDisplay }
+        hub.switchFftVisualizer.nextFocusUpId = R.id.btnBackFromAudioVisualizer
+        hub.btnChroniclesFullscreenInline.nextFocusUpId = R.id.btnBackFromChronicles
+        listOf(hub.cbInnerTube, hub.btnTestInnerTube).forEach { it.nextFocusUpId = R.id.btnBackFromSystemCache }
+        listOf(
+            hub.btnBackFromBroadcast, hub.btnBackFromCurator, hub.btnBackFromLexicon, hub.btnBackFromTvDisplay,
+            hub.btnBackFromAudioVisualizer, hub.btnBackFromChronicles, hub.btnBackFromQueenTutorial, hub.btnBackFromSystemCache
+        ).forEach { it.nextFocusUpId = R.id.btnModeSettings }
 
         // 6. Module 6: Chronicles E-Book (Inline Native Reader)
         setupInlineChroniclesEngine()

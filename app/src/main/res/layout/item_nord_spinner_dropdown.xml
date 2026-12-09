@@ -3,7 +3,7 @@
     android:id="@android:id/text1"
     android:layout_width="match_parent"
     android:layout_height="44dp"
-    android:background="@color/nord1"
+    android:background="@drawable/bg_nord_spinner_dropdown_item"
     android:ellipsize="end"
     android:gravity="center_vertical"
     android:paddingHorizontal="14dp"

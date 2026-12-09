@@ -63,24 +63,64 @@ object PoTokenManager {
     private var isInitialized = false
     private var expirationMs: Long = 0L
     private var lastFailureMs: Long = 0L
-    private const val FAILURE_COOLDOWN_MS = 60_000L
+    private const val FAILURE_COOLDOWN_MS = 10_000L
 
     private var initDeferred: CompletableDeferred<Boolean>? = null
     private val pendingMints = ConcurrentHashMap<String, CompletableDeferred<String?>>()
     private val tokenCache = ConcurrentHashMap<String, String>()
 
+    private const val PREFS_NAME = "sn_potoken_cache"
+    private const val KEY_BINDING = "binding_id"
+    private const val KEY_TOKEN = "po_token"
+    private const val KEY_SAVED_AT = "saved_at"
+    private const val DISK_CACHE_TTL_MS = 2L * 3600L * 1000L
+
     fun init(context: Context) {
-        appContext = context.applicationContext
-        SmartTubeJsSolver.init(context)
+        val ctx = context.applicationContext
+        appContext = ctx
+        SmartTubeJsSolver.init(ctx)
+        loadPersistedToken(ctx)
+    }
+
+    private fun loadPersistedToken(context: Context) {
+        try {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val savedAt = prefs.getLong(KEY_SAVED_AT, 0L)
+            if (System.currentTimeMillis() - savedAt < DISK_CACHE_TTL_MS) {
+                val b = prefs.getString(KEY_BINDING, null)
+                val t = prefs.getString(KEY_TOKEN, null)
+                if (!b.isNullOrBlank() && !t.isNullOrBlank()) {
+                    tokenCache[b] = t
+                    AppLogger.d(TAG, "Restored cached PoToken (len=${t.length}) for fast startup")
+                }
+            }
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun persistToken(context: Context, bindingId: String, token: String) {
+        try {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+                .putString(KEY_BINDING, bindingId)
+                .putString(KEY_TOKEN, token)
+                .putLong(KEY_SAVED_AT, System.currentTimeMillis())
+                .apply()
+        } catch (_: Throwable) {
+        }
+    }
+
+    suspend fun prewarm(context: Context) {
+        val ctx = context.applicationContext
+        appContext = ctx
+        ensureInitialized(ctx)
     }
 
     suspend fun getPoToken(bindingId: String): String? {
         if (bindingId.isBlank()) return null
         val ctx = appContext ?: return null
 
-        val now = System.currentTimeMillis()
-        if (isInitialized && now < expirationMs) {
-            tokenCache[bindingId]?.let { return it }
+        tokenCache[bindingId]?.let { cached ->
+            return cached
         }
 
         val ready = ensureInitialized(ctx)
@@ -95,6 +135,7 @@ object PoTokenManager {
                 if (!pot.isNullOrEmpty()) {
                     if (pot.length <= MAX_TRUSTED_POT_LENGTH || attempt == 3) {
                         tokenCache[bindingId] = pot
+                        persistToken(ctx, bindingId, pot)
                         AppLogger.d(TAG, "Minted PoToken (len=${pot.length}, attempt=$attempt) for binding=${bindingId.take(16)}...")
                         return@withLock pot
                     } else {
@@ -116,41 +157,43 @@ object PoTokenManager {
             return false
         }
         return initMutex.withLock {
-            val lockNow = System.currentTimeMillis()
-            if (isInitialized && lockNow < expirationMs && webView != null) {
-                return@withLock true
-            }
-            if (lastFailureMs > 0L && (lockNow - lastFailureMs) < FAILURE_COOLDOWN_MS) {
-                return@withLock false
-            }
-            destroyWebView()
-            tokenCache.clear()
-
-            val deferred = CompletableDeferred<Boolean>()
-            initDeferred = deferred
-
-            try {
-                val html = context.assets.open("potoken/po_token2.html").bufferedReader().use { it.readText() }
-                withContext(Dispatchers.Main) {
-                    setupWebViewAndLoad(context, html)
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                val lockNow = System.currentTimeMillis()
+                if (isInitialized && lockNow < expirationMs && webView != null) {
+                    return@withContext true
                 }
-                val ok = withTimeoutOrNull(20_000L) { deferred.await() } ?: false
-                isInitialized = ok
-                if (!ok) {
-                    lastFailureMs = System.currentTimeMillis()
-                    AppLogger.w(TAG, "PoToken WebView initialization timed out or failed")
-                    destroyWebView()
-                } else {
-                    lastFailureMs = 0L
+                if (lastFailureMs > 0L && (lockNow - lastFailureMs) < FAILURE_COOLDOWN_MS) {
+                    return@withContext false
                 }
-                ok
-            } catch (e: Throwable) {
-                lastFailureMs = System.currentTimeMillis()
-                AppLogger.e(TAG, "Failed to initialize PoToken WebView: ${e.message}")
                 destroyWebView()
-                false
-            } finally {
-                initDeferred = null
+                tokenCache.clear()
+
+                val deferred = CompletableDeferred<Boolean>()
+                initDeferred = deferred
+
+                try {
+                    val html = context.assets.open("potoken/po_token2.html").bufferedReader().use { it.readText() }
+                    withContext(Dispatchers.Main) {
+                        setupWebViewAndLoad(context, html)
+                    }
+                    val ok = withTimeoutOrNull(6_000L) { deferred.await() } ?: false
+                    isInitialized = ok
+                    if (!ok) {
+                        lastFailureMs = System.currentTimeMillis()
+                        AppLogger.w(TAG, "PoToken WebView initialization timed out or failed")
+                        destroyWebView()
+                    } else {
+                        lastFailureMs = 0L
+                    }
+                    ok
+                } catch (e: Throwable) {
+                    lastFailureMs = System.currentTimeMillis()
+                    AppLogger.e(TAG, "Failed to initialize PoToken WebView: ${e.message}")
+                    destroyWebView()
+                    false
+                } finally {
+                    initDeferred = null
+                }
             }
         }
     }
@@ -186,6 +229,14 @@ object PoTokenManager {
         }
 
         wv.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                view?.evaluateJavascript(
+                    "if (!window.__bgStarted) { window.__bgStarted = true; $JS_INTERFACE.downloadAndRunBotguard(); }",
+                    null
+                )
+            }
+
             override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
                 AppLogger.e(TAG, "WebView renderer gone")
                 isInitialized = false
@@ -197,7 +248,7 @@ object PoTokenManager {
 
         val injectedHtml = html.replaceFirst(
             "</script>",
-            "\n$JS_INTERFACE.downloadAndRunBotguard();\n</script>"
+            "\nwindow.__bgStarted = true;\n$JS_INTERFACE.downloadAndRunBotguard();\n</script>"
         )
         wv.loadDataWithBaseURL("https://www.youtube.com", injectedHtml, "text/html", "utf-8", null)
     }

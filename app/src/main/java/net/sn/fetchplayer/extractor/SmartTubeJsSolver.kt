@@ -100,7 +100,9 @@ object SmartTubeJsSolver {
         val ctx = appContext ?: return null
 
         return solverMutex.withLock {
-            val ready = ensurePlayerLoaded(ctx, playerUrl, playerSource)
+            val ready = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                ensurePlayerLoaded(ctx, playerUrl, playerSource)
+            }
             if (!ready) return@withLock null
 
             val requests = mutableListOf<Map<String, Any>>()
