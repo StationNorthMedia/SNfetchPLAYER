@@ -2919,8 +2919,8 @@
       "filename": "main_top100.json",
       "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/main_top100.json",
       "fallback_url": "https://gitlab.com/station-north-net-group/snfetchplayer/-/raw/main/remote_assets/playlists/main_top100.json",
-      "size": 67222,
-      "sha256": "7e21b64df62ff7c5a16e355dcbf6c12983fb863394205ab717ae4176b6328da4",
+      "size": 71231,
+      "sha256": "8e677ecfca5dfcfaf0f23bb73ac08261c2b43c0d605382e7525727582f89bdd9",
       "id": "default_main_top100",
       "name": "Station North Main Mix"
     },
@@ -2937,8 +2937,8 @@
       "filename": "reggaeton_latin_urban_30.json",
       "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/playlists/reggaeton_latin_urban_30.json",
       "fallback_url": "https://gitlab.com/station-north-net-group/snfetchplayer/-/raw/main/remote_assets/playlists/reggaeton_latin_urban_30.json",
-      "size": 3039,
-      "sha256": "13e20e6c25baec8836b19b9ca85dbbbdd14c5886af86b848c08124979874dd97",
+      "size": 7048,
+      "sha256": "d7869ba95be975b98dc021794a60a71aed66b71a7f33cf13e09e7219acd3e7c5",
       "id": "preset_reggaeton_latin_30",
       "name": "Reggaeton & Latin Urban 30"
     },
