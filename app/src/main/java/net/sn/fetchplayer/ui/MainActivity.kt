@@ -77,6 +77,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     private var radioService: RadioService? = null
     private var isBound = false
     private var isFullscreen = false
+    private var isHudHiding = false
 
     private var audioVisualizerFx: Visualizer? = null
 
@@ -234,8 +235,14 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
 
             binding.playerView.player = srv.player
             srv.setServiceListener(this@MainActivity)
+            srv.player.addListener(object : androidx.media3.common.Player.Listener {
+                override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
+                    updateStreamDebugOverlay()
+                }
+            })
 
             updateUiMode(srv.currentMode)
+            updateStreamDebugOverlay()
             updateRepeatButtonState(srv.isRepeatOneActive)
             setupAudioSessionVisualizer()
 
@@ -952,6 +959,9 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             binding.layoutSplashOverlay.startAnimation(fadeOut)
             binding.layoutSplashOverlay.visibility = View.GONE
             AppLogger.d("MainActivity", "Kinetic Splash Screen intro completed")
+            if (!isFullscreen && !isSettingsModeActive) {
+                binding.fabPlayPause.post { binding.fabPlayPause.requestFocus() }
+            }
         }, 2200)
     }
 
@@ -1112,12 +1122,18 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
                         AppLogger.d("MainActivity", "Switched UI mode to SN-TV (16:9 HD)")
                         radioService?.loadModePlaylistAndPlay(PlaybackMode.SN_TV, curatedCatalogManager)
                         updateUiMode(PlaybackMode.SN_TV)
+                        binding.fabPlayPause.post {
+                            if (!isFullscreen && !isSettingsModeActive) binding.fabPlayPause.requestFocus()
+                        }
                     }
                     R.id.btnModeRadio -> {
                         isSettingsModeActive = false
                         AppLogger.d("MainActivity", "Switched UI mode to SN-RADIO")
                         radioService?.loadModePlaylistAndPlay(PlaybackMode.SN_RADIO, curatedCatalogManager)
                         updateUiMode(PlaybackMode.SN_RADIO)
+                        binding.fabPlayPause.post {
+                            if (!isFullscreen && !isSettingsModeActive) binding.fabPlayPause.requestFocus()
+                        }
                     }
                     R.id.btnModeSettings -> {
                         isSettingsModeActive = true
@@ -1214,6 +1230,17 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             if (isFullscreen) {
                 showHudTemporarily()
             }
+        }
+        // Keep touch-tap working while preventing D-Pad focus from getting trapped in video/radio overlays
+        listOf(
+            binding.playerView,
+            binding.settingsHub.curatorPlayerView,
+            binding.layoutRadioOverlay,
+            binding.audioVisualizer,
+            binding.cardRadioWikipediaPanel
+        ).forEach {
+            it.isFocusable = false
+            it.isFocusableInTouchMode = false
         }
 
         binding.audioVisualizer.setOnBassPulseListener(object : NordAudioVisualizerView.OnBassPulseListener {
@@ -1531,16 +1558,26 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
 
         binding.layoutSplashOverlay.visibility = View.GONE
         binding.btnFullscreenToggle.setIconResource(R.drawable.ic_fullscreen)
+        if (!isSettingsModeActive) {
+            binding.fabPlayPause.post {
+                if (!isFullscreen && !isSettingsModeActive) {
+                    binding.fabPlayPause.requestFocus()
+                }
+            }
+        }
     }
 
     private fun showHudTemporarily() {
         hudTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
-        val wasHidden = binding.layoutTouchHud.visibility != View.VISIBLE
+        isHudHiding = false
+        binding.layoutTouchHud.animate().cancel()
         binding.layoutTouchHud.clearAnimation()
+        binding.layoutTouchHud.alpha = 1f
+        val wasHidden = binding.layoutTouchHud.visibility != View.VISIBLE
         binding.layoutTouchHud.visibility = View.VISIBLE
         if (wasHidden) {
             binding.hudPlayPause.post {
-                if (isFullscreen && binding.layoutTouchHud.visibility == View.VISIBLE) {
+                if (isFullscreen && !isHudHiding && binding.layoutTouchHud.visibility == View.VISIBLE) {
                     binding.hudPlayPause.requestFocus()
                 }
             }
@@ -1553,12 +1590,21 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         }
 
         hudTimeoutRunnable = Runnable {
-            if (binding.layoutTouchHud.hasFocus()) {
-                binding.rootLayout.clearFocus()
-            }
-            val fadeOut = AnimationUtils.loadAnimation(this@MainActivity, R.anim.fade_out)
-            binding.layoutTouchHud.startAnimation(fadeOut)
-            binding.layoutTouchHud.visibility = View.GONE
+            isHudHiding = true
+            binding.layoutTouchHud.animate()
+                .alpha(0f)
+                .setDuration(400)
+                .withEndAction {
+                    if (isHudHiding) {
+                        binding.layoutTouchHud.visibility = View.GONE
+                        binding.layoutTouchHud.alpha = 1f
+                        if (binding.layoutTouchHud.hasFocus()) {
+                            binding.rootLayout.clearFocus()
+                        }
+                        isHudHiding = false
+                    }
+                }
+                .start()
         }
         val timeoutMs = if (timeoutSec > 0) timeoutSec * 1000L else 5000L
         mainHandler.postDelayed(hudTimeoutRunnable!!, timeoutMs)
@@ -2066,6 +2112,12 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             }
         }
 
+        hub.switchStreamDebugOverlay.isChecked = SettingsManager.isStreamDebugOverlayEnabled(this)
+        hub.switchStreamDebugOverlay.setOnCheckedChangeListener { _, isChecked ->
+            SettingsManager.setStreamDebugOverlayEnabled(this, isChecked)
+            updateStreamDebugOverlay()
+        }
+
         // Apply Focus Highlights for TV remote navigation
         val allFocusableElements = listOf(
             hub.cardTileBroadcast, hub.cardTileCurator, hub.cardTileLexicon, hub.cardTileTvDisplay,
@@ -2074,7 +2126,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             hub.btnBackFromAudioVisualizer, hub.btnBackFromChronicles, hub.btnBackFromQueenTutorial, hub.btnBackFromSystemCache,
             hub.btnOpenCrateHub, hub.btnCreateNewPlaylist, hub.spinnerTvPlaylist, hub.spinnerRadioPlaylist, hub.spinnerCuratorPlaylistSelect,
             hub.btnQualityAuto, hub.btnQuality360, hub.btnQuality480, hub.btnQuality720, hub.btnQuality1080, hub.btnQuality4K,
-            hub.switchFftVisualizer, hub.switchBassPulse, hub.switchQueenQuotes, hub.switchNewTvBumper,
+            hub.switchFftVisualizer, hub.switchBassPulse, hub.switchQueenQuotes, hub.switchNewTvBumper, hub.switchStreamDebugOverlay,
             hub.switchSlantedBauchbinden, hub.btnTabImported, hub.btnTabSaved, hub.btnLoadPlaylist,
             hub.btnChroniclesFullscreenInline, hub.btnPrevTrackInline, hub.btnTogglePlayAllInline, hub.btnNextTrackInline, hub.btnAutoScrollToggleInline, hub.btnOpenQueenTutorial,
             hub.cbInnerTube, hub.cbStationNorth, hub.cbYtdlpApi, hub.cbInvidious, hub.cbCobalt, hub.cbPiped,
@@ -2812,7 +2864,25 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
                 binding.settingsHub.tvCuratorPreviewArtist.text = "SNFETCH PLAYER // CURATOR STUDIO"
                 updateRadioWikipediaPanel("SN-RADIO", "LIVE AUDIO", "Station North Digital Radio Stream • Pure R&B & Urban Culture", null)
             }
+            updateStreamDebugOverlay()
         }
+    }
+
+    private fun updateStreamDebugOverlay() {
+        val srv = radioService
+        val show = SettingsManager.isStreamDebugOverlayEnabled(this) &&
+            srv?.currentMode == PlaybackMode.SN_TV &&
+            !isSettingsModeActive
+        if (!show) {
+            binding.tvStreamDebugOverlay?.visibility = View.GONE
+            return
+        }
+        val tier = srv?.currentTrack?.sourceClient ?: "unknown"
+        val vs = srv?.player?.videoSize
+        val resText = if (vs != null && vs.width > 0 && vs.height > 0) "${vs.width}×${vs.height}" else "loading..."
+        val codec = srv?.player?.videoFormat?.codecs?.substringBefore('.')?.takeIf { it.isNotBlank() }
+        binding.tvStreamDebugOverlay?.text = if (codec != null) "$tier • $resText ($codec)" else "$tier • $resText"
+        binding.tvStreamDebugOverlay?.visibility = View.VISIBLE
     }
 
     override fun onPlaybackStateChanged(isPlaying: Boolean, isBuffering: Boolean) {
@@ -3011,8 +3081,9 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
                         v.setBackgroundColor(nord2Color)
                     }
 
-                    if (v == binding.btnExitFullscreen || v == binding.hudPrevious ||
-                        v == binding.hudPlayPause || v == binding.hudNext || v == binding.hudRepeat) {
+                    if (!isHudHiding && binding.layoutTouchHud.visibility == View.VISIBLE &&
+                        (v == binding.btnExitFullscreen || v == binding.hudPrevious ||
+                        v == binding.hudPlayPause || v == binding.hudNext || v == binding.hudRepeat)) {
                         showHudTemporarily()
                     }
                 } else {

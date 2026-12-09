@@ -10,29 +10,38 @@
     tools:context=".ui.MainActivity">
 
     <!-- Top Header Section: Logo + App Header -->
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/layoutHeader"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
         app:layout_constraintEnd_toStartOf="@id/toggleModeGroup"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
             android:id="@+id/imgHeaderLogo"
-            android:layout_width="36dp"
-            android:layout_height="28dp"
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="2dp"
+            android:adjustViewBounds="true"
             android:contentDescription="@string/station_north"
             android:scaleType="fitCenter"
-            android:src="@drawable/sn_logo" />
+            android:src="@drawable/sn_logo_header"
+            app:layout_constraintBottom_toBottomOf="@id/llHeaderText"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/llHeaderText" />
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:id="@+id/llHeaderText"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:orientation="vertical">
+            android:layout_marginStart="10dp"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/imgHeaderLogo"
+            app:layout_constraintTop_toTopOf="parent">
 
             <TextView
                 android:id="@+id/tvAppHeader"
@@ -55,7 +64,7 @@
 
         </LinearLayout>
 
-    </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- Top Mode Selector Toggle Group -->
     <com.google.android.material.button.MaterialButtonToggleGroup
@@ -322,6 +331,26 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHeight_percent="0.16"
                 app:layout_constraintWidth_percent="0.20" />
+
+            <!-- Stream Debug Overlay (Top Left: Tier & Resolution) -->
+            <TextView
+                android:id="@+id/tvStreamDebugOverlay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="12dp"
+                android:background="#B82E3440"
+                android:elevation="22dp"
+                android:fontFamily="monospace"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
+                android:text="TV_DOWNGRADED • 1280×720"
+                android:textColor="@color/nord8"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
             <!-- NOW PLAYING Slanted TV Bauchbinde (Top Right) -->
             <LinearLayout
