@@ -313,7 +313,12 @@ class RadioService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_PLAY -> player.play()
+            ACTION_PLAY -> {
+                if (player.playbackState == Player.STATE_IDLE && player.mediaItemCount > 0) {
+                    player.prepare()
+                }
+                player.play()
+            }
             ACTION_PAUSE -> player.pause()
             ACTION_NEXT -> playNextTrack()
             ACTION_PREVIOUS -> playPreviousTrack()
@@ -373,6 +378,9 @@ class RadioService : Service() {
         if (player.isPlaying) {
             player.pause()
         } else {
+            if (player.playbackState == Player.STATE_IDLE && player.mediaItemCount > 0) {
+                player.prepare()
+            }
             player.play()
         }
     }
@@ -408,6 +416,10 @@ class RadioService : Service() {
             AppLogger.d("RadioService", "playNextTrack requested immediately")
             if (player.mediaItemCount > 1 && player.hasNextMediaItem()) {
                 player.seekToNextMediaItem()
+                if (player.playbackState == Player.STATE_IDLE || player.playbackState == Player.STATE_ENDED) {
+                    player.prepare()
+                }
+                player.playWhenReady = true
                 player.play()
             } else {
                 val nextTrack = playlistManager.getNextTrack(currentMode)
