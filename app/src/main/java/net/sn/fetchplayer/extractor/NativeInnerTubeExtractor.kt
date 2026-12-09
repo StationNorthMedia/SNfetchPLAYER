@@ -20,6 +20,7 @@ object NativeInnerTubeExtractor {
     private const val PLAYER_ENDPOINT = "https://www.youtube.com/youtubei/v1/player"
     private const val USER_AGENT_IOS = "com.google.ios.youtube/21.26.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)"
     const val USER_AGENT_ANDROID = "com.google.android.youtube/21.02.35 (Linux; U; Android 11) gzip"
+    const val USER_AGENT_ANDROID_20 = "com.google.android.youtube/20.10.38 (Linux; U; Android 11) gzip"
     private const val USER_AGENT_VR = "com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip"
     private const val USER_AGENT_MWEB = "Mozilla/5.0 (iPad; CPU OS 16_7_10 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1,gzip(gfe)"
     private const val USER_AGENT_SAFARI = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.5 Safari/605.1.15,gzip(gfe)"
@@ -76,6 +77,7 @@ object NativeInnerTubeExtractor {
         val dynamicUa = net.sn.fetchplayer.manager.RemoteConfigManager.androidUserAgent
         return listOf(
             ClientConfig("TVHTML5", "5.20260901", USER_AGENT_TV_DOWNGRADED, "TV_DOWNGRADED", "7", "https://www.youtube.com/tv"),
+            ClientConfig("ANDROID", "20.10.38", USER_AGENT_ANDROID_20, "ANDROID_20", "3"),
             ClientConfig("ANDROID", dynamicVer, dynamicUa, "ANDROID", "3"),
             ClientConfig("TVHTML5_SIMPLY", "1.0", USER_AGENT_TV_COBALT, "TVHTML5_SIMPLY", "74", "https://www.youtube.com/tv"),
             ClientConfig("TVHTML5", "5.20260707", USER_AGENT_TV_SAMSUNG, "TV_SAMSUNG", "7", "https://www.youtube.com/tv"),
@@ -462,17 +464,20 @@ object NativeInnerTubeExtractor {
                 } else {
                     var selectedVideoFmt: JsonObject? = null
 
-                    // Pass 1 for Video mode: Match requested targetQuality if set (prefer video/mp4)
+                    // Pass 1 for Video mode: Match requested targetQuality if set (prefer video/mp4, fallback to video/webm e.g. 4K VP9)
                     if (targetQuality != "auto") {
                         val searchToken = if (targetQuality == "4k") "2160" else targetQuality
-                        for (i in 0 until adaptiveFormats.size()) {
-                            val fmt = adaptiveFormats.get(i).asJsonObject
-                            val mimeType = fmt.get("mimeType")?.asString ?: ""
-                            val quality = fmt.get("qualityLabel")?.asString ?: ""
-                            if (hasPlayableSource(fmt) && mimeType.contains("video/mp4") && quality.contains(searchToken)) {
-                                selectedVideoFmt = fmt
-                                break
+                        for (mimePref in listOf("video/mp4", "video/webm")) {
+                            for (i in 0 until adaptiveFormats.size()) {
+                                val fmt = adaptiveFormats.get(i).asJsonObject
+                                val mimeType = fmt.get("mimeType")?.asString ?: ""
+                                val quality = fmt.get("qualityLabel")?.asString ?: ""
+                                if (hasPlayableSource(fmt) && mimeType.contains(mimePref) && quality.contains(searchToken)) {
+                                    selectedVideoFmt = fmt
+                                    break
+                                }
                             }
+                            if (selectedVideoFmt != null) break
                         }
                     }
 

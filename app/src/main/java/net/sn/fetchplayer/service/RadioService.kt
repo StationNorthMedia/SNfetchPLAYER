@@ -110,11 +110,14 @@ class RadioService : Service() {
             .setDefaultRequestProperties(headers)
             .setAllowCrossProtocolRedirects(true)
 
-        val defaultDataSourceFactory = androidx.media3.datasource.DefaultDataSource.Factory(this, httpDataSourceFactory)
+        val defaultDataSourceFactory = androidx.media3.datasource.DefaultDataSource.Factory(
+            this,
+            ChunkedYoutubeDataSource.Factory(httpDataSourceFactory)
+        )
         mediaSourceFactory = DefaultMediaSourceFactory(defaultDataSourceFactory)
 
         val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
-            .setBufferDurationsMs(15_000, 50_000, 500, 1_000)
+            .setBufferDurationsMs(25_000, 60_000, 500, 1_000)
             .build()
 
         player = ExoPlayer.Builder(this)
@@ -363,6 +366,7 @@ class RadioService : Service() {
         val client = track.sourceClient ?: ""
         val ua = when {
             client.startsWith("TV") -> net.sn.fetchplayer.extractor.NativeInnerTubeExtractor.USER_AGENT_TV_DOWNGRADED
+            client == "ANDROID_20" -> net.sn.fetchplayer.extractor.NativeInnerTubeExtractor.USER_AGENT_ANDROID_20
             client == "ANDROID" -> net.sn.fetchplayer.extractor.NativeInnerTubeExtractor.USER_AGENT_ANDROID
             else -> net.sn.fetchplayer.extractor.NativeInnerTubeExtractor.USER_AGENT_WEB
         }
@@ -372,7 +376,10 @@ class RadioService : Service() {
             .setDefaultRequestProperties(mapOf("Origin" to "https://www.youtube.com", "Referer" to referer))
             .setAllowCrossProtocolRedirects(true)
         val trackSourceFactory = DefaultMediaSourceFactory(
-            androidx.media3.datasource.DefaultDataSource.Factory(this, trackHttpFactory)
+            androidx.media3.datasource.DefaultDataSource.Factory(
+                this,
+                ChunkedYoutubeDataSource.Factory(trackHttpFactory)
+            )
         )
 
         val mediaMetadata = MediaMetadata.Builder()
