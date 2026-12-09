@@ -63,10 +63,18 @@ object RemoteAssetSyncManager {
         return state
     }
 
-    fun startRemoteAssetSync(context: Context, onProgressUpdate: ((SyncProgress) -> Unit)? = null) {
+    fun startRemoteAssetSync(
+        context: Context,
+        forceRestart: Boolean = false,
+        onProgressUpdate: ((SyncProgress) -> Unit)? = null
+    ) {
         if (syncJob?.isActive == true) {
-            AppLogger.d(TAG, "Sync already in progress.")
-            return
+            if (!forceRestart) {
+                AppLogger.d(TAG, "Sync already in progress.")
+                return
+            }
+            AppLogger.d(TAG, "Force-restarting asset sync for updated pack selection.")
+            syncJob?.cancel()
         }
 
         syncJob = CoroutineScope(Dispatchers.IO).launch {

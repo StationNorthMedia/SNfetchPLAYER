@@ -2895,16 +2895,19 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         hub.spinnerTvBumperPack.adapter = tvAdapter
         val tvIdx = tvPacks.indexOf(selectedTv).coerceAtLeast(0)
         hub.spinnerTvBumperPack.setSelection(tvIdx, false)
-        var tvInitDone = false
         hub.spinnerTvBumperPack.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (!tvInitDone) { tvInitDone = true; return }
                 val chosen = tvPacks.getOrNull(position) ?: return
                 if (chosen != SettingsManager.getSelectedTvPack(this@MainActivity)) {
                     SettingsManager.setSelectedTvPack(this@MainActivity, chosen)
                     radioService?.stationContentManager?.clearTvIdPool()
                     Toast.makeText(this@MainActivity, "TV Paket: $chosen — Sync läuft...", Toast.LENGTH_SHORT).show()
-                    net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this@MainActivity)
+                    net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this@MainActivity, forceRestart = true) { progress ->
+                        updateAssetSyncUi(progress)
+                        if (!progress.isSyncing) {
+                            radioService?.stationContentManager?.clearTvIdPool()
+                        }
+                    }
                 }
             }
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
@@ -2919,16 +2922,19 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         hub.spinnerJinglePack.adapter = jingleAdapter
         val jingleIdx = jinglePacks.indexOf(selectedJingle).coerceAtLeast(0)
         hub.spinnerJinglePack.setSelection(jingleIdx, false)
-        var jingleInitDone = false
         hub.spinnerJinglePack.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (!jingleInitDone) { jingleInitDone = true; return }
                 val chosen = jinglePacks.getOrNull(position) ?: return
                 if (chosen != SettingsManager.getSelectedJinglePack(this@MainActivity)) {
                     SettingsManager.setSelectedJinglePack(this@MainActivity, chosen)
                     radioService?.stationContentManager?.clearRadioJinglePool()
                     Toast.makeText(this@MainActivity, "Jingle Paket: $chosen — Sync läuft...", Toast.LENGTH_SHORT).show()
-                    net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this@MainActivity)
+                    net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this@MainActivity, forceRestart = true) { progress ->
+                        updateAssetSyncUi(progress)
+                        if (!progress.isSyncing) {
+                            radioService?.stationContentManager?.clearRadioJinglePool()
+                        }
+                    }
                 }
             }
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
