@@ -2100,17 +2100,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             applyVisualizerSettings()
         }
 
-        hub.switchNewTvBumper.isChecked = SettingsManager.isNewTvBumperEnabled(this)
-        hub.switchNewTvBumper.setOnCheckedChangeListener { _, isChecked ->
-            SettingsManager.setNewTvBumperEnabled(this, isChecked)
-            radioService?.stationContentManager?.clearTvIdPool()
-            if (isChecked) {
-                Toast.makeText(this, "New SNTV Bumper active — syncing tv_bumper from GitHub...", Toast.LENGTH_SHORT).show()
-                net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this)
-            } else {
-                Toast.makeText(this, "Reverted to Classic TV IDs", Toast.LENGTH_SHORT).show()
-            }
-        }
+        refreshPackSpinners()
 
         hub.switchStreamDebugOverlay.isChecked = SettingsManager.isStreamDebugOverlayEnabled(this)
         hub.switchStreamDebugOverlay.setOnCheckedChangeListener { _, isChecked ->
@@ -2126,7 +2116,8 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             hub.btnBackFromAudioVisualizer, hub.btnBackFromChronicles, hub.btnBackFromQueenTutorial, hub.btnBackFromSystemCache,
             hub.btnOpenCrateHub, hub.btnCreateNewPlaylist, hub.spinnerTvPlaylist, hub.spinnerRadioPlaylist, hub.spinnerCuratorPlaylistSelect,
             hub.btnQualityAuto, hub.btnQuality360, hub.btnQuality480, hub.btnQuality720, hub.btnQuality1080, hub.btnQuality4K,
-            hub.switchFftVisualizer, hub.switchBassPulse, hub.switchQueenQuotes, hub.switchNewTvBumper, hub.switchStreamDebugOverlay,
+            hub.spinnerTvBumperPack, hub.spinnerJinglePack,
+            hub.switchFftVisualizer, hub.switchBassPulse, hub.switchQueenQuotes, hub.switchStreamDebugOverlay,
             hub.switchSlantedBauchbinden, hub.btnTabImported, hub.btnTabSaved, hub.btnLoadPlaylist,
             hub.btnChroniclesFullscreenInline, hub.btnPrevTrackInline, hub.btnTogglePlayAllInline, hub.btnNextTrackInline, hub.btnAutoScrollToggleInline, hub.btnOpenQueenTutorial,
             hub.cbInnerTube, hub.cbStationNorth, hub.cbYtdlpApi, hub.cbInvidious, hub.cbCobalt, hub.cbPiped,
@@ -2750,11 +2741,63 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
                 binding.settingsHub.layoutChroniclesSyncProgress.visibility = View.GONE
 
                 // Final refresh when sync finishes
+                refreshPackSpinners()
                 if (lastReportedDownloadedCount != -1) {
                     lastReportedDownloadedCount = -1
                     chroniclesAdapter?.notifyDataSetChanged()
                 }
             }
+        }
+    }
+
+    private fun refreshPackSpinners() {
+        val hub = binding.settingsHub
+        val tvPacks = SettingsManager.getAvailableTvPacks(this)
+        val selectedTv = SettingsManager.getSelectedTvPack(this)
+        val tvAdapter = android.widget.ArrayAdapter(this, R.layout.item_nord_spinner, tvPacks).apply {
+            setDropDownViewResource(R.layout.item_nord_spinner_dropdown)
+        }
+        hub.spinnerTvBumperPack.onItemSelectedListener = null
+        hub.spinnerTvBumperPack.adapter = tvAdapter
+        val tvIdx = tvPacks.indexOf(selectedTv).coerceAtLeast(0)
+        hub.spinnerTvBumperPack.setSelection(tvIdx, false)
+        var tvInitDone = false
+        hub.spinnerTvBumperPack.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (!tvInitDone) { tvInitDone = true; return }
+                val chosen = tvPacks.getOrNull(position) ?: return
+                if (chosen != SettingsManager.getSelectedTvPack(this@MainActivity)) {
+                    SettingsManager.setSelectedTvPack(this@MainActivity, chosen)
+                    radioService?.stationContentManager?.clearTvIdPool()
+                    Toast.makeText(this@MainActivity, "TV Paket: $chosen — Sync läuft...", Toast.LENGTH_SHORT).show()
+                    net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this@MainActivity)
+                }
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        }
+
+        val jinglePacks = SettingsManager.getAvailableJinglePacks(this)
+        val selectedJingle = SettingsManager.getSelectedJinglePack(this)
+        val jingleAdapter = android.widget.ArrayAdapter(this, R.layout.item_nord_spinner, jinglePacks).apply {
+            setDropDownViewResource(R.layout.item_nord_spinner_dropdown)
+        }
+        hub.spinnerJinglePack.onItemSelectedListener = null
+        hub.spinnerJinglePack.adapter = jingleAdapter
+        val jingleIdx = jinglePacks.indexOf(selectedJingle).coerceAtLeast(0)
+        hub.spinnerJinglePack.setSelection(jingleIdx, false)
+        var jingleInitDone = false
+        hub.spinnerJinglePack.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (!jingleInitDone) { jingleInitDone = true; return }
+                val chosen = jinglePacks.getOrNull(position) ?: return
+                if (chosen != SettingsManager.getSelectedJinglePack(this@MainActivity)) {
+                    SettingsManager.setSelectedJinglePack(this@MainActivity, chosen)
+                    radioService?.stationContentManager?.clearRadioJinglePool()
+                    Toast.makeText(this@MainActivity, "Jingle Paket: $chosen — Sync läuft...", Toast.LENGTH_SHORT).show()
+                    net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this@MainActivity)
+                }
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
         }
     }
 

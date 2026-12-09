@@ -41,7 +41,7 @@ class CuratedCatalogManager(private val context: Context) {
             if (mainTracks.isNotEmpty()) {
                 val mainPlaylist = CustomPlaylist(
                     id = "default_main_top100",
-                    name = "Station North Main Mix (${mainTracks.size} Hits)",
+                    name = "Station North Main Mix",
                     tracks = mainTracks.toMutableList()
                 )
                 savePlaylistInternal(mainPlaylist)
@@ -53,7 +53,7 @@ class CuratedCatalogManager(private val context: Context) {
             if (existingMain != null && existingMain.tracks.size <= 100 && mainTracks.isNotEmpty()) {
                 val updatedMain = CustomPlaylist(
                     id = "default_main_top100",
-                    name = "Station North Main Mix (${mainTracks.size} Hits)",
+                    name = "Station North Main Mix",
                     tracks = mainTracks.toMutableList()
                 )
                 savePlaylistInternal(updatedMain)
@@ -303,6 +303,22 @@ class CuratedCatalogManager(private val context: Context) {
         val target = if (!playlistId.isNullOrBlank()) getPlaylistById(playlistId) else null
         val playlist = target ?: getActivePlaylist()
         return gson.toJson(playlist.tracks)
+    }
+
+    @Synchronized
+    fun syncPresetFromRemote(presetId: String, displayName: String, rawJson: String): Boolean {
+        return try {
+            val listType = object : TypeToken<List<RawPlaylistItem>>() {}.type
+            val tracks: List<RawPlaylistItem> = gson.fromJson(rawJson, listType) ?: emptyList()
+            if (tracks.isEmpty()) return false
+            val playlist = CustomPlaylist(presetId, displayName, tracks.toMutableList())
+            savePlaylistInternal(playlist)
+            AppLogger.d("CuratedCatalogManager", "OTA synced playlist '$displayName' (${tracks.size} tracks)")
+            true
+        } catch (e: Exception) {
+            AppLogger.e("CuratedCatalogManager", "Failed to OTA sync playlist '$presetId'", e)
+            false
+        }
     }
 
     fun getFilePath(): String {

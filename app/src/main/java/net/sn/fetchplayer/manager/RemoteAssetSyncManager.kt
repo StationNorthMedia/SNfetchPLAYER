@@ -85,85 +85,80 @@ object RemoteAssetSyncManager {
                 }
 
                 val json = JSONObject(manifestJsonStr)
-                val jinglesArray = json.optJSONArray("jingles")
-                val tvIdsArray = json.optJSONArray("tv_ids")
-                val tvBumperArray = if (SettingsManager.isNewTvBumperEnabled(context)) json.optJSONArray("tv_bumper") else null
+
+                // Discover dynamic TV & Jingle packs from manifest
+                val tvPacksObj = json.optJSONObject("tv_packs")
+                val jinglePacksObj = json.optJSONObject("jingle_packs")
+
+                val discoveredTvPacks = mutableListOf<String>()
+                if (tvPacksObj != null) {
+                    tvPacksObj.keys().forEach { discoveredTvPacks.add(it) }
+                } else {
+                    if (json.has("tv_ids")) discoveredTvPacks.add("tv_ids")
+                    if (json.has("tv_bumper")) discoveredTvPacks.add("tv_bumper")
+                }
+                if (discoveredTvPacks.isNotEmpty()) {
+                    SettingsManager.setAvailableTvPacks(context, discoveredTvPacks.sorted())
+                }
+
+                val discoveredJinglePacks = mutableListOf<String>()
+                if (jinglePacksObj != null) {
+                    jinglePacksObj.keys().forEach { discoveredJinglePacks.add(it) }
+                } else if (json.has("jingles")) {
+                    discoveredJinglePacks.add("jingles")
+                }
+                if (discoveredJinglePacks.isNotEmpty()) {
+                    SettingsManager.setAvailableJinglePacks(context, discoveredJinglePacks.sorted())
+                }
+
+                val selectedTvPack = SettingsManager.getSelectedTvPack(context)
+                val selectedJinglePack = SettingsManager.getSelectedJinglePack(context)
+
+                val jinglesArray = jinglePacksObj?.optJSONArray(selectedJinglePack) ?: json.optJSONArray("jingles")
+                val tvPackArray = tvPacksObj?.optJSONArray(selectedTvPack) ?: json.optJSONArray(selectedTvPack) ?: json.optJSONArray("tv_ids")
                 val comicArray = json.optJSONArray("comic")
+                val playlistsArray = json.optJSONArray("playlists")
 
                 val downloadList = mutableListOf<Pair<String, File>>() // Primary URL to Local Target File
 
-                val jinglesDir = File(context.filesDir, "remote_assets/jingles").apply { mkdirs() }
-                val tvIdsDir = File(context.filesDir, "remote_assets/tv_ids").apply { mkdirs() }
-                val tvBumperDir = File(context.filesDir, "remote_assets/tv_bumper").apply { mkdirs() }
+                val jinglesDir = File(context.filesDir, "remote_assets/$selectedJinglePack").apply { mkdirs() }
+                val tvPackDir = File(context.filesDir, "remote_assets/$selectedTvPack").apply { mkdirs() }
                 val comicDir = File(context.filesDir, "remote_assets/comic").apply { mkdirs() }
 
-                if (jinglesArray != null) {
-                    for (i in 0 until jinglesArray.length()) {
-                        val item = jinglesArray.getJSONObject(i)
-                        val fileUrl = item.optString("url")
-                        val fileName = fileUrl.substringAfterLast("/")
-                        if (fileName.isNotEmpty()) {
-                            val targetFile = File(jinglesDir, fileName)
-                            if (!targetFile.exists() || targetFile.length() < 5 * 1024) {
-                                downloadList.add(Pair(fileUrl, targetFile))
-                            }
-                        }
-                    }
-                }
-
-                if (tvIdsArray != null) {
-                    for (i in 0 until tvIdsArray.length()) {
-                        val item = tvIdsArray.getJSONObject(i)
-                        val fileUrl = item.optString("url")
-                        val fileName = fileUrl.substringAfterLast("/")
-                        if (fileName.isNotEmpty()) {
-                            val targetFile = File(tvIdsDir, fileName)
-                            if (!targetFile.exists() || targetFile.length() < 5 * 1024) {
-                                downloadList.add(Pair(fileUrl, targetFile))
-                            }
-                        }
-                    }
-                }
-
-                if (tvBumperArray != null) {
-                    for (i in 0 until tvBumperArray.length()) {
-                        val item = tvBumperArray.getJSONObject(i)
-                        val fileUrl = item.optString("url")
-                        val fileName = fileUrl.substringAfterLast("/")
-                        if (fileName.isNotEmpty()) {
-                            val targetFile = File(tvBumperDir, fileName)
-                            if (!targetFile.exists() || targetFile.length() < 5 * 1024) {
-                                downloadList.add(Pair(fileUrl, targetFile))
-                            }
-                        }
-                    }
-                }
+                val jinglesCount = collectDeltaDownloads(jinglesArray, jinglesDir, 5 * 1024L, deleteStale = true, downloadList)
+                val tvPackCount = collectDeltaDownloads(tvPackArray, tvPackDir, 5 * 1024L, deleteStale = true, downloadList)
 
                 if (comicArray != null) {
                     for (i in 0 until comicArray.length()) {
                         val item = comicArray.getJSONObject(i)
                         val fileUrl = item.optString("url")
-                        val relPath = item.optString("id") // e.g. "Kapitel_01_1.webp" or "audio/p_001.mp3"
+                        val relPath = item.optString("id").ifEmpty { item.optString("filename") }
                         if (relPath.isNotEmpty()) {
                             val targetFile = File(comicDir, relPath).apply { parentFile?.mkdirs() }
                             val minSize = if (relPath.endsWith(".json")) 100L else 1 * 1024L
-                            if (!targetFile.exists() || targetFile.length() < minSize) {
+                            val expectedSize = item.optLong("size", -1L)
+                            val expectedSha = item.optString("sha256", "")
+                            if (needsDownload(targetFile, expectedSize, expectedSha, minSize)) {
                                 downloadList.add(Pair(fileUrl, targetFile))
                             }
                         }
                     }
                 }
 
-                val totalCount = (jinglesArray?.length() ?: 0) + (tvIdsArray?.length() ?: 0) + (comicArray?.length() ?: 0)
+                // Sync playlists OTA by sha256 without overwriting user-created custom playlists
+                val playlistsSyncedCount = syncPlaylistsDelta(context, playlistsArray)
+
+                val totalCount = jinglesCount + tvPackCount + (comicArray?.length() ?: 0)
                 val alreadyDownloaded = totalCount - downloadList.size
 
                 if (downloadList.isEmpty()) {
+                    val plNote = if (playlistsSyncedCount > 0) " ($playlistsSyncedCount playlists updated)" else ""
                     updateProgress(
                         SyncProgress(
                             totalCount = totalCount,
                             downloadedCount = totalCount,
                             progressPercent = 100,
-                            statusMessage = "All $totalCount Remote Assets (Jingles, TV IDs & Chronicles) are downloaded & 100% up to date!",
+                            statusMessage = "All $totalCount Remote Assets ($selectedJinglePack, $selectedTvPack & Chronicles) up to date!$plNote",
                             isSyncing = false
                         ),
                         onProgressUpdate
@@ -208,6 +203,96 @@ object RemoteAssetSyncManager {
                 updateProgress(SyncProgress(statusMessage = "Sync Error: ${e.message}", isSyncing = false), onProgressUpdate)
             }
         }
+    }
+
+    private fun collectDeltaDownloads(
+        items: org.json.JSONArray?,
+        targetDir: File,
+        minSizeFallback: Long,
+        deleteStale: Boolean,
+        downloadList: MutableList<Pair<String, File>>
+    ): Int {
+        if (items == null) return 0
+        val validNames = HashSet<String>()
+        for (i in 0 until items.length()) {
+            val item = items.getJSONObject(i)
+            val fileUrl = item.optString("url")
+            val fileName = item.optString("filename").ifEmpty { fileUrl.substringAfterLast("/") }
+            if (fileName.isNotEmpty()) {
+                validNames.add(fileName)
+                val targetFile = File(targetDir, fileName)
+                val expectedSize = item.optLong("size", -1L)
+                val expectedSha = item.optString("sha256", "")
+                if (needsDownload(targetFile, expectedSize, expectedSha, minSizeFallback)) {
+                    downloadList.add(Pair(fileUrl, targetFile))
+                }
+            }
+        }
+        if (deleteStale && validNames.isNotEmpty()) {
+            targetDir.listFiles()?.forEach { local ->
+                if (local.isFile && !validNames.contains(local.name)) {
+                    if (local.delete()) {
+                        AppLogger.d(TAG, "Removed stale remote asset: ${local.name}")
+                    }
+                }
+            }
+        }
+        return items.length()
+    }
+
+    private fun needsDownload(file: File, expectedSize: Long, expectedSha: String, minSizeFallback: Long): Boolean {
+        if (!file.exists() || file.length() < minSizeFallback) return true
+        if (expectedSize > 0L && file.length() != expectedSize) return true
+        if (expectedSha.isNotEmpty()) {
+            val localSha = sha256File(file)
+            if (!localSha.equals(expectedSha, ignoreCase = true)) return true
+        }
+        return false
+    }
+
+    private fun sha256File(file: File): String {
+        return try {
+            val digest = java.security.MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { input ->
+                val buf = ByteArray(16384)
+                var read: Int
+                while (input.read(buf).also { read = it } != -1) {
+                    digest.update(buf, 0, read)
+                }
+            }
+            digest.digest().joinToString("") { "%02x".format(it) }
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    private fun syncPlaylistsDelta(context: Context, playlistsArray: org.json.JSONArray?): Int {
+        if (playlistsArray == null || playlistsArray.length() == 0) return 0
+        val prefs = context.getSharedPreferences("sn_playlist_sync_hashes", Context.MODE_PRIVATE)
+        val catalogManager = CuratedCatalogManager(context)
+        var updatedCount = 0
+        for (i in 0 until playlistsArray.length()) {
+            val item = playlistsArray.optJSONObject(i) ?: continue
+            val id = item.optString("id")
+            val name = item.optString("name")
+            val url = item.optString("url")
+            val fallbackUrl = item.optString("fallback_url")
+            val expectedSha = item.optString("sha256", "")
+            if (id.isBlank() || name.isBlank() || url.isBlank()) continue
+
+            val storedSha = prefs.getString("sha_$id", "") ?: ""
+            val localFile = File(context.filesDir, "playlists/$id.json")
+            if (localFile.exists() && expectedSha.isNotEmpty() && storedSha == expectedSha) {
+                continue
+            }
+
+            val rawJson = downloadString(url) ?: if (fallbackUrl.isNotBlank()) downloadString(fallbackUrl) else null
+            if (!rawJson.isNullOrBlank() && catalogManager.syncPresetFromRemote(id, name, rawJson)) {
+                prefs.edit().putString("sha_$id", expectedSha).apply()
+                updatedCount++
+            }
+        }
+        return updatedCount
     }
 
     private suspend fun updateProgress(progress: SyncProgress, onProgressUpdate: ((SyncProgress) -> Unit)?) = withContext(Dispatchers.Main) {

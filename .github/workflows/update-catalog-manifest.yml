@@ -1,0 +1,40 @@
+name: Update Catalog Manifest
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'remote_assets/**'
+      - '!remote_assets/catalog_manifest.json'
+      - '!remote_assets/extractor_rules.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate catalog_manifest.json
+        run: python3 .github/scripts/generate_catalog_manifest.py
+
+      - name: Commit and push manifest if changed
+        run: |
+          if [ -n "$(git status --porcelain remote_assets/catalog_manifest.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add remote_assets/catalog_manifest.json
+            git commit -m "chore(ota): auto-update catalog_manifest.json [skip ci]"
+            git push
+          else
+            echo "catalog_manifest.json is already up to date."
+          fi

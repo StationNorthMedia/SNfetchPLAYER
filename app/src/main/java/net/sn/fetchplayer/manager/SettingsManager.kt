@@ -14,6 +14,10 @@ object SettingsManager {
     private const val KEY_BASS_PULSE_ENABLED = "bass_pulse_enabled"
     private const val KEY_QUEEN_QUOTES_ENABLED = "queen_quotes_enabled"
     private const val KEY_NEW_TV_BUMPER_ENABLED = "new_tv_bumper_enabled"
+    private const val KEY_SELECTED_TV_PACK = "selected_tv_pack"
+    private const val KEY_SELECTED_JINGLE_PACK = "selected_jingle_pack"
+    private const val KEY_AVAILABLE_TV_PACKS = "available_tv_packs"
+    private const val KEY_AVAILABLE_JINGLE_PACKS = "available_jingle_packs"
     private const val KEY_STREAM_DEBUG_OVERLAY_ENABLED = "stream_debug_overlay_enabled"
     private const val KEY_TV_CHANNEL_SOURCE = "tv_channel_source"
     private const val KEY_RADIO_CHANNEL_SOURCE = "radio_channel_source"
@@ -91,11 +95,53 @@ object SettingsManager {
     }
 
     fun isNewTvBumperEnabled(context: Context): Boolean {
-        return getPrefs(context).getBoolean(KEY_NEW_TV_BUMPER_ENABLED, false)
+        return getSelectedTvPack(context) == "tv_bumper"
     }
 
     fun setNewTvBumperEnabled(context: Context, enabled: Boolean) {
-        getPrefs(context).edit().putBoolean(KEY_NEW_TV_BUMPER_ENABLED, enabled).apply()
+        setSelectedTvPack(context, if (enabled) "tv_bumper" else "tv_ids")
+    }
+
+    fun getSelectedTvPack(context: Context): String {
+        val prefs = getPrefs(context)
+        val saved = prefs.getString(KEY_SELECTED_TV_PACK, null)
+        if (!saved.isNullOrBlank()) return saved
+        return if (prefs.getBoolean(KEY_NEW_TV_BUMPER_ENABLED, false)) "tv_bumper" else "tv_ids"
+    }
+
+    fun setSelectedTvPack(context: Context, packName: String) {
+        getPrefs(context).edit()
+            .putString(KEY_SELECTED_TV_PACK, packName)
+            .putBoolean(KEY_NEW_TV_BUMPER_ENABLED, packName == "tv_bumper")
+            .apply()
+    }
+
+    fun getSelectedJinglePack(context: Context): String {
+        return getPrefs(context).getString(KEY_SELECTED_JINGLE_PACK, "jingles") ?: "jingles"
+    }
+
+    fun setSelectedJinglePack(context: Context, packName: String) {
+        getPrefs(context).edit().putString(KEY_SELECTED_JINGLE_PACK, packName).apply()
+    }
+
+    fun getAvailableTvPacks(context: Context): List<String> {
+        val raw = getPrefs(context).getString(KEY_AVAILABLE_TV_PACKS, "tv_ids,tv_bumper") ?: "tv_ids,tv_bumper"
+        return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("tv_ids", "tv_bumper") }
+    }
+
+    fun setAvailableTvPacks(context: Context, packs: List<String>) {
+        if (packs.isEmpty()) return
+        getPrefs(context).edit().putString(KEY_AVAILABLE_TV_PACKS, packs.joinToString(",")).apply()
+    }
+
+    fun getAvailableJinglePacks(context: Context): List<String> {
+        val raw = getPrefs(context).getString(KEY_AVAILABLE_JINGLE_PACKS, "jingles") ?: "jingles"
+        return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("jingles") }
+    }
+
+    fun setAvailableJinglePacks(context: Context, packs: List<String>) {
+        if (packs.isEmpty()) return
+        getPrefs(context).edit().putString(KEY_AVAILABLE_JINGLE_PACKS, packs.joinToString(",")).apply()
     }
 
     fun isStreamDebugOverlayEnabled(context: Context): Boolean {

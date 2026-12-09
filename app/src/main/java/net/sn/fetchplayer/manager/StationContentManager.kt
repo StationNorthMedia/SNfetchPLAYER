@@ -27,6 +27,12 @@ class StationContentManager(private val context: Context) {
     }
 
     @Synchronized
+    fun clearRadioJinglePool() {
+        radioJingleShufflePool.clear()
+        AppLogger.d("StationContentManager", "Cleared Radio Jingle shuffle pool")
+    }
+
+    @Synchronized
     fun getStationContentForMode(mode: PlaybackMode): Track? {
         return if (mode == PlaybackMode.SN_TV) {
             if (tvIdShufflePool.isEmpty()) {
@@ -54,14 +60,20 @@ class StationContentManager(private val context: Context) {
             )
         } else {
             if (radioJingleShufflePool.isEmpty()) {
-                val allJingles = getEmbeddedRadioJingles() + getExternalRadioJingles()
+                val selectedJinglePack = SettingsManager.getSelectedJinglePack(context)
+                val customJingles = getExternalRadioJinglesForPack(selectedJinglePack)
+                val allJingles = if (selectedJinglePack != "jingles" && customJingles.isNotEmpty()) {
+                    customJingles
+                } else {
+                    getEmbeddedRadioJingles() + getExternalRadioJingles()
+                }
                 if (allJingles.isEmpty()) {
                     AppLogger.d("StationContentManager", "No Radio Jingles found.")
                     return null
                 }
                 radioJingleShufflePool.addAll(allJingles)
                 radioJingleShufflePool.shuffle()
-                AppLogger.d("StationContentManager", "Refreshed & Shuffled Radio Jingle pool (${radioJingleShufflePool.size} items)")
+                AppLogger.d("StationContentManager", "Refreshed & Shuffled Radio Jingle pool (${radioJingleShufflePool.size} items, pack=$selectedJinglePack)")
             }
 
             val jingle = radioJingleShufflePool.removeAt(0)
@@ -103,6 +115,30 @@ class StationContentManager(private val context: Context) {
         return list
     }
 
+    private fun getExternalRadioJinglesForPack(packName: String): List<RadioJingleSource> {
+        val list = mutableListOf<RadioJingleSource>()
+        val candidateDirs = listOf(
+            File(context.filesDir, "remote_assets/$packName"),
+            File(context.getExternalFilesDir(null), "remote_assets/$packName")
+        )
+        for (dir in candidateDirs) {
+            if (dir.exists() && dir.isDirectory) {
+                val files = dir.listFiles { _, name ->
+                    val lower = name.lowercase()
+                    lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".ogg") || lower.endsWith(".m4a")
+                }?.sortedBy { it.name } ?: emptyList()
+
+                for (file in files.filter { it.length() >= MIN_MEDIA_FILE_SIZE_BYTES }) {
+                    val nameWithoutExt = file.nameWithoutExtension
+                    if (list.none { it.jingleName.equals(nameWithoutExt, ignoreCase = true) }) {
+                        list.add(RadioJingleSource(nameWithoutExt, Uri.fromFile(file).toString()))
+                    }
+                }
+            }
+        }
+        return list
+    }
+
     private fun getExternalRadioJingles(): List<RadioJingleSource> {
         val list = mutableListOf<RadioJingleSource>()
         val candidateDirs = listOf(
@@ -134,17 +170,18 @@ class StationContentManager(private val context: Context) {
     private fun getTvStationIdSources(): List<StationIdSource> {
         val sources = mutableListOf<StationIdSource>()
 
-        // 0. If New SNTV Bumper Style is enabled, prefer remote_assets/tv_bumper exclusively when populated
-        if (SettingsManager.isNewTvBumperEnabled(context)) {
-            val newBumperDirs = listOf(
-                File(context.filesDir, "remote_assets/tv_bumper"),
-                File(context.getExternalFilesDir(null), "remote_assets/tv_bumper")
+        // 0. If a custom TV pack (e.g. tv_bumper or any user-created tv_* pack) is selected, prefer it exclusively when populated
+        val selectedTvPack = SettingsManager.getSelectedTvPack(context)
+        if (selectedTvPack != "tv_ids") {
+            val packDirs = listOf(
+                File(context.filesDir, "remote_assets/$selectedTvPack"),
+                File(context.getExternalFilesDir(null), "remote_assets/$selectedTvPack")
             )
-            for (dir in newBumperDirs) {
+            for (dir in packDirs) {
                 if (dir.exists() && dir.isDirectory) {
                     val files = dir.listFiles { _, name ->
                         val lower = name.lowercase()
-                        (lower.startsWith("sn_tv") || lower.startsWith("sn_id")) && (lower.endsWith(".mp4") || lower.endsWith(".mkv"))
+                        lower.endsWith(".mp4") || lower.endsWith(".mkv") || lower.endsWith(".webm")
                     }?.sortedBy { it.name } ?: emptyList()
                     for (file in files.filter { it.length() >= MIN_MEDIA_FILE_SIZE_BYTES }) {
                         val nameWithoutExt = file.nameWithoutExtension
@@ -155,7 +192,7 @@ class StationContentManager(private val context: Context) {
                 }
             }
             if (sources.isNotEmpty()) {
-                AppLogger.d("StationContentManager", "Using New TV Bumper style (${sources.size} clips)")
+                AppLogger.d("StationContentManager", "Using selected TV pack '$selectedTvPack' (${sources.size} clips)")
                 return sources
             }
         }
