@@ -1612,24 +1612,6 @@
                             android:focusable="true"
                             android:popupBackground="@color/nord1" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:text="🎙️ Radio Jingle Paket (GitHub OTA)"
-                            android:textColor="@color/nord12"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <Spinner
-                            android:id="@+id/spinnerJinglePack"
-                            android:layout_width="match_parent"
-                            android:layout_height="40dp"
-                            android:layout_marginTop="6dp"
-                            android:background="@color/nord0"
-                            android:focusable="true"
-                            android:popupBackground="@color/nord1" />
-
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -1888,6 +1870,50 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
+
+                <!-- 0. Radio Jingle Pack Selector Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/nord1"
+                    app:cardCornerRadius="8dp"
+                    app:strokeColor="@color/nord8"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🎙️ Radio Jingle Paket (GitHub OTA)"
+                            android:textColor="@color/nord8"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Wähle das aktive Radio-Jingle-Paket. Neue Ordner auf GitHub (jingles*) erscheinen nach Sync automatisch hier."
+                            android:textColor="@color/nord4"
+                            android:textSize="10sp" />
+
+                        <Spinner
+                            android:id="@+id/spinnerJinglePack"
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:layout_marginTop="6dp"
+                            android:background="@color/nord0"
+                            android:focusable="true"
+                            android:popupBackground="@color/nord1" />
+
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- 1. 60 FPS FFT Spectrum Card -->
                 <com.google.android.material.card.MaterialCardView

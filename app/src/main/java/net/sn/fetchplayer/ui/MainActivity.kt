@@ -2116,12 +2116,14 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             hub.btnBackFromAudioVisualizer, hub.btnBackFromChronicles, hub.btnBackFromQueenTutorial, hub.btnBackFromSystemCache,
             hub.btnOpenCrateHub, hub.btnCreateNewPlaylist, hub.spinnerTvPlaylist, hub.spinnerRadioPlaylist, hub.spinnerCuratorPlaylistSelect,
             hub.btnQualityAuto, hub.btnQuality360, hub.btnQuality480, hub.btnQuality720, hub.btnQuality1080, hub.btnQuality4K,
+            hub.btnOsd3s, hub.btnOsd5s, hub.btnOsd10s, hub.btnOsdAlways,
             hub.spinnerTvBumperPack, hub.spinnerJinglePack,
             hub.switchFftVisualizer, hub.switchBassPulse, hub.switchQueenQuotes, hub.switchStreamDebugOverlay,
             hub.switchSlantedBauchbinden, hub.btnTabImported, hub.btnTabSaved, hub.btnLoadPlaylist,
             hub.btnChroniclesFullscreenInline, hub.btnPrevTrackInline, hub.btnTogglePlayAllInline, hub.btnNextTrackInline, hub.btnAutoScrollToggleInline, hub.btnOpenQueenTutorial,
             hub.cbInnerTube, hub.cbStationNorth, hub.cbYtdlpApi, hub.cbInvidious, hub.cbCobalt, hub.cbPiped,
-            hub.btnTestInnerTube, hub.btnTestStationNorth, hub.btnTestYtdlpApi, hub.btnTestInvidious, hub.btnTestCobalt, hub.btnTestPiped, hub.btnHelpYtdlpApi
+            hub.btnTestInnerTube, hub.btnTestStationNorth, hub.btnTestYtdlpApi, hub.btnTestInvidious, hub.btnTestCobalt, hub.btnTestPiped, hub.btnHelpYtdlpApi,
+            hub.btnSyncAssetsNow
         )
         allFocusableElements.forEach { setupTvFocusHighlight(it) }
 
@@ -2133,7 +2135,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             hub.btnQualityAuto, hub.btnQuality360, hub.btnQuality480,
             hub.btnQuality720, hub.btnQuality1080, hub.btnQuality4K
         ).forEach { it.nextFocusUpId = R.id.btnBackFromTvDisplay }
-        hub.switchFftVisualizer.nextFocusUpId = R.id.btnBackFromAudioVisualizer
+        listOf(hub.spinnerJinglePack, hub.switchFftVisualizer).forEach { it.nextFocusUpId = R.id.btnBackFromAudioVisualizer }
         hub.btnChroniclesFullscreenInline.nextFocusUpId = R.id.btnBackFromChronicles
         listOf(hub.cbInnerTube, hub.btnTestInnerTube).forEach { it.nextFocusUpId = R.id.btnBackFromSystemCache }
         listOf(
