@@ -13,6 +13,7 @@ object SettingsManager {
     private const val KEY_FFT_VISUALIZER_ENABLED = "fft_visualizer_enabled"
     private const val KEY_BASS_PULSE_ENABLED = "bass_pulse_enabled"
     private const val KEY_QUEEN_QUOTES_ENABLED = "queen_quotes_enabled"
+    private const val KEY_NEW_TV_BUMPER_ENABLED = "new_tv_bumper_enabled"
     private const val KEY_TV_CHANNEL_SOURCE = "tv_channel_source"
     private const val KEY_RADIO_CHANNEL_SOURCE = "radio_channel_source"
     private const val KEY_TV_CUSTOM_URL = "tv_custom_url"
@@ -86,6 +87,14 @@ object SettingsManager {
 
     fun setQueenQuotesEnabled(context: Context, enabled: Boolean) {
         getPrefs(context).edit().putBoolean(KEY_QUEEN_QUOTES_ENABLED, enabled).apply()
+    }
+
+    fun isNewTvBumperEnabled(context: Context): Boolean {
+        return getPrefs(context).getBoolean(KEY_NEW_TV_BUMPER_ENABLED, false)
+    }
+
+    fun setNewTvBumperEnabled(context: Context, enabled: Boolean) {
+        getPrefs(context).edit().putBoolean(KEY_NEW_TV_BUMPER_ENABLED, enabled).apply()
     }
 
     // Channel Routing

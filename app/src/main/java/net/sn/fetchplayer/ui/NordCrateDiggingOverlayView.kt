@@ -101,24 +101,24 @@ class NordCrateDiggingOverlayView @JvmOverloads constructor(
         // 2. Offscreen Layer for SCREEN Blending of the 3 90deg vertical bar layers
         val saveLayer = canvas.saveLayer(0f, 0f, w, h, null)
 
-        // Layer 1: 90deg vertical bars moving horizontally (2.2s loop)
-        val offset1 = ((elapsed % 2.2f) / 2.2f) * w * 0.30f
+        // Layer 1: Smooth horizontal sway (right/left, no hard sawtooth reset)
+        val offset1 = (sin(elapsed * 1.4) * w * 0.14).toFloat()
         drawVerticalStripeLayer(canvas, w, h, offset1, layerPaint1, listOf(
             0.0f to 0.40f,
             0.50f to 0.90f
         ))
 
-        // Layer 2: 90deg vertical bars moving horizontally (2.8s loop)
-        val offset2 = ((elapsed % 2.8f) / 2.8f) * w * 0.35f
-        drawVerticalStripeLayer(canvas, w, h, offset2 - w * 0.15f, layerPaint2, listOf(
+        // Layer 2: Counter-moving horizontal sway (opposite phase)
+        val offset2 = (-sin(elapsed * 1.05 + 1.1) * w * 0.16).toFloat()
+        drawVerticalStripeLayer(canvas, w, h, offset2 - w * 0.08f, layerPaint2, listOf(
             0.0f to 0.25f,
             0.35f to 0.65f,
             0.75f to 1.0f
         ))
 
-        // Layer 3: 90deg vertical bars moving horizontally (3.5s loop)
-        val offset3 = ((elapsed % 3.5f) / 3.5f) * w * 0.25f
-        drawVerticalStripeLayer(canvas, w, h, offset3 - w * 0.10f, layerPaint3, listOf(
+        // Layer 3: Slow organic drift across the center
+        val offset3 = (sin(elapsed * 0.75 + 2.4) * w * 0.12).toFloat()
+        drawVerticalStripeLayer(canvas, w, h, offset3 - w * 0.05f, layerPaint3, listOf(
             0.0f to 0.30f,
             0.40f to 0.80f,
             0.90f to 1.0f

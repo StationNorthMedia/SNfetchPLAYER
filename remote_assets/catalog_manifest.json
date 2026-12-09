@@ -1628,5 +1628,787 @@
       "id": "audio/p_098.mp3",
       "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/comic/audio/p_098.mp3"
     }
+  ],
+  "tv_bumper": [
+    {
+      "name": "SN_tv_mob_000001.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000001.mp4",
+      "size": 1823205
+    },
+    {
+      "name": "SN_tv_mob_000002.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000002.mp4",
+      "size": 1294169
+    },
+    {
+      "name": "SN_tv_mob_000004.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000004.mp4",
+      "size": 2157931
+    },
+    {
+      "name": "SN_tv_mob_000005.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000005.mp4",
+      "size": 2173305
+    },
+    {
+      "name": "SN_tv_mob_000006.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000006.mp4",
+      "size": 1399274
+    },
+    {
+      "name": "SN_tv_mob_000008.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000008.mp4",
+      "size": 2583790
+    },
+    {
+      "name": "SN_tv_mob_000009.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000009.mp4",
+      "size": 1650081
+    },
+    {
+      "name": "SN_tv_mob_000010.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000010.mp4",
+      "size": 1234349
+    },
+    {
+      "name": "SN_tv_mob_000011.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000011.mp4",
+      "size": 1635884
+    },
+    {
+      "name": "SN_tv_mob_000012.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000012.mp4",
+      "size": 2292702
+    },
+    {
+      "name": "SN_tv_mob_000013.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000013.mp4",
+      "size": 1036052
+    },
+    {
+      "name": "SN_tv_mob_000014.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000014.mp4",
+      "size": 2029232
+    },
+    {
+      "name": "SN_tv_mob_000015.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000015.mp4",
+      "size": 1615693
+    },
+    {
+      "name": "SN_tv_mob_000016.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000016.mp4",
+      "size": 2001889
+    },
+    {
+      "name": "SN_tv_mob_000017.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000017.mp4",
+      "size": 1120212
+    },
+    {
+      "name": "SN_tv_mob_000018.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000018.mp4",
+      "size": 2533008
+    },
+    {
+      "name": "SN_tv_mob_000019.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000019.mp4",
+      "size": 1284914
+    },
+    {
+      "name": "SN_tv_mob_000020.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000020.mp4",
+      "size": 1332647
+    },
+    {
+      "name": "SN_tv_mob_000021.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000021.mp4",
+      "size": 1783474
+    },
+    {
+      "name": "SN_tv_mob_000022.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000022.mp4",
+      "size": 1162866
+    },
+    {
+      "name": "SN_tv_mob_000023.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000023.mp4",
+      "size": 1185253
+    },
+    {
+      "name": "SN_tv_mob_000024.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000024.mp4",
+      "size": 2068981
+    },
+    {
+      "name": "SN_tv_mob_000025.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000025.mp4",
+      "size": 1370464
+    },
+    {
+      "name": "SN_tv_mob_000026.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000026.mp4",
+      "size": 2909500
+    },
+    {
+      "name": "SN_tv_mob_000027.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000027.mp4",
+      "size": 1488863
+    },
+    {
+      "name": "SN_tv_mob_000029.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000029.mp4",
+      "size": 1683355
+    },
+    {
+      "name": "SN_tv_mob_000031.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000031.mp4",
+      "size": 2131037
+    },
+    {
+      "name": "SN_tv_mob_000032.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000032.mp4",
+      "size": 1051912
+    },
+    {
+      "name": "SN_tv_mob_000033.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000033.mp4",
+      "size": 1768596
+    },
+    {
+      "name": "SN_tv_mob_000034.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000034.mp4",
+      "size": 1822301
+    },
+    {
+      "name": "SN_tv_mob_000036.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000036.mp4",
+      "size": 1358335
+    },
+    {
+      "name": "SN_tv_mob_000037.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000037.mp4",
+      "size": 2038775
+    },
+    {
+      "name": "SN_tv_mob_000038.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000038.mp4",
+      "size": 1745910
+    },
+    {
+      "name": "SN_tv_mob_000039.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000039.mp4",
+      "size": 2026321
+    },
+    {
+      "name": "SN_tv_mob_000040.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000040.mp4",
+      "size": 1122620
+    },
+    {
+      "name": "SN_tv_mob_000041.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000041.mp4",
+      "size": 1899292
+    },
+    {
+      "name": "SN_tv_mob_000042.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000042.mp4",
+      "size": 1568458
+    },
+    {
+      "name": "SN_tv_mob_000043.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000043.mp4",
+      "size": 1313609
+    },
+    {
+      "name": "SN_tv_mob_000044.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000044.mp4",
+      "size": 1761845
+    },
+    {
+      "name": "SN_tv_mob_000045.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000045.mp4",
+      "size": 1164850
+    },
+    {
+      "name": "SN_tv_mob_000046.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000046.mp4",
+      "size": 1050623
+    },
+    {
+      "name": "SN_tv_mob_000048.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000048.mp4",
+      "size": 1341887
+    },
+    {
+      "name": "SN_tv_mob_000049.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000049.mp4",
+      "size": 1878044
+    },
+    {
+      "name": "SN_tv_mob_000050.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000050.mp4",
+      "size": 1390284
+    },
+    {
+      "name": "SN_tv_mob_000051.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000051.mp4",
+      "size": 1702020
+    },
+    {
+      "name": "SN_tv_mob_000052.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000052.mp4",
+      "size": 954479
+    },
+    {
+      "name": "SN_tv_mob_000053.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000053.mp4",
+      "size": 1539525
+    },
+    {
+      "name": "SN_tv_mob_000054.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000054.mp4",
+      "size": 1899728
+    },
+    {
+      "name": "SN_tv_mob_000056.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000056.mp4",
+      "size": 1710463
+    },
+    {
+      "name": "SN_tv_mob_000057.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000057.mp4",
+      "size": 2596778
+    },
+    {
+      "name": "SN_tv_mob_000059.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000059.mp4",
+      "size": 882460
+    },
+    {
+      "name": "SN_tv_mob_000060.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000060.mp4",
+      "size": 2629973
+    },
+    {
+      "name": "SN_tv_mob_000061.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000061.mp4",
+      "size": 1254418
+    },
+    {
+      "name": "SN_tv_mob_000062.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000062.mp4",
+      "size": 2156406
+    },
+    {
+      "name": "SN_tv_mob_000063.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000063.mp4",
+      "size": 1677844
+    },
+    {
+      "name": "SN_tv_mob_000064.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000064.mp4",
+      "size": 1807740
+    },
+    {
+      "name": "SN_tv_mob_000065.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000065.mp4",
+      "size": 2343829
+    },
+    {
+      "name": "SN_tv_mob_000066.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000066.mp4",
+      "size": 1393871
+    },
+    {
+      "name": "SN_tv_mob_000067.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000067.mp4",
+      "size": 1446461
+    },
+    {
+      "name": "SN_tv_mob_000069.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000069.mp4",
+      "size": 1385186
+    },
+    {
+      "name": "SN_tv_mob_000070.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000070.mp4",
+      "size": 1748874
+    },
+    {
+      "name": "SN_tv_mob_000071.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000071.mp4",
+      "size": 1201396
+    },
+    {
+      "name": "SN_tv_mob_000072.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000072.mp4",
+      "size": 2378520
+    },
+    {
+      "name": "SN_tv_mob_000073.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000073.mp4",
+      "size": 1730099
+    },
+    {
+      "name": "SN_tv_mob_000074.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000074.mp4",
+      "size": 1588626
+    },
+    {
+      "name": "SN_tv_mob_000075.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000075.mp4",
+      "size": 2162585
+    },
+    {
+      "name": "SN_tv_mob_000076.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000076.mp4",
+      "size": 998107
+    },
+    {
+      "name": "SN_tv_mob_000077.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000077.mp4",
+      "size": 1008094
+    },
+    {
+      "name": "SN_tv_mob_000078.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000078.mp4",
+      "size": 1630149
+    },
+    {
+      "name": "SN_tv_mob_000079.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000079.mp4",
+      "size": 1904574
+    },
+    {
+      "name": "SN_tv_mob_000080.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000080.mp4",
+      "size": 1857646
+    },
+    {
+      "name": "SN_tv_mob_000081.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000081.mp4",
+      "size": 1162183
+    },
+    {
+      "name": "SN_tv_mob_000082.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000082.mp4",
+      "size": 1527973
+    },
+    {
+      "name": "SN_tv_mob_000083.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000083.mp4",
+      "size": 1403598
+    },
+    {
+      "name": "SN_tv_mob_000084.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000084.mp4",
+      "size": 1931876
+    },
+    {
+      "name": "SN_tv_mob_000085.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000085.mp4",
+      "size": 1093211
+    },
+    {
+      "name": "SN_tv_mob_000086.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000086.mp4",
+      "size": 1434621
+    },
+    {
+      "name": "SN_tv_mob_000087.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000087.mp4",
+      "size": 1183116
+    },
+    {
+      "name": "SN_tv_mob_000088.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000088.mp4",
+      "size": 1777845
+    },
+    {
+      "name": "SN_tv_mob_000089.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000089.mp4",
+      "size": 1654276
+    },
+    {
+      "name": "SN_tv_mob_000090.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000090.mp4",
+      "size": 1278851
+    },
+    {
+      "name": "SN_tv_mob_000091.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000091.mp4",
+      "size": 1366257
+    },
+    {
+      "name": "SN_tv_mob_000092.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000092.mp4",
+      "size": 2558149
+    },
+    {
+      "name": "SN_tv_mob_000093.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000093.mp4",
+      "size": 913206
+    },
+    {
+      "name": "SN_tv_mob_000094.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000094.mp4",
+      "size": 1716795
+    },
+    {
+      "name": "SN_tv_mob_000095.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000095.mp4",
+      "size": 2103962
+    },
+    {
+      "name": "SN_tv_mob_000096.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000096.mp4",
+      "size": 1339200
+    },
+    {
+      "name": "SN_tv_mob_000097.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000097.mp4",
+      "size": 2309090
+    },
+    {
+      "name": "SN_tv_mob_000098.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000098.mp4",
+      "size": 1250460
+    },
+    {
+      "name": "SN_tv_mob_000099.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000099.mp4",
+      "size": 1595079
+    },
+    {
+      "name": "SN_tv_mob_000100.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000100.mp4",
+      "size": 2645253
+    },
+    {
+      "name": "SN_tv_mob_000101.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000101.mp4",
+      "size": 1259340
+    },
+    {
+      "name": "SN_tv_mob_000102.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000102.mp4",
+      "size": 1163071
+    },
+    {
+      "name": "SN_tv_mob_000103.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000103.mp4",
+      "size": 1834293
+    },
+    {
+      "name": "SN_tv_mob_000104.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000104.mp4",
+      "size": 2635147
+    },
+    {
+      "name": "SN_tv_mob_000105.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000105.mp4",
+      "size": 678841
+    },
+    {
+      "name": "SN_tv_mob_000106.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000106.mp4",
+      "size": 1218391
+    },
+    {
+      "name": "SN_tv_mob_000107.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000107.mp4",
+      "size": 1110444
+    },
+    {
+      "name": "SN_tv_mob_000108.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000108.mp4",
+      "size": 2087601
+    },
+    {
+      "name": "SN_tv_mob_000109.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000109.mp4",
+      "size": 1782806
+    },
+    {
+      "name": "SN_tv_mob_000110.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000110.mp4",
+      "size": 2403442
+    },
+    {
+      "name": "SN_tv_mob_000111.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000111.mp4",
+      "size": 1173780
+    },
+    {
+      "name": "SN_tv_mob_000112.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000112.mp4",
+      "size": 1390899
+    },
+    {
+      "name": "SN_tv_mob_000113.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000113.mp4",
+      "size": 1154918
+    },
+    {
+      "name": "SN_tv_mob_000114.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000114.mp4",
+      "size": 2576773
+    },
+    {
+      "name": "SN_tv_mob_000115.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000115.mp4",
+      "size": 2621527
+    },
+    {
+      "name": "SN_tv_mob_000116.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000116.mp4",
+      "size": 1353438
+    },
+    {
+      "name": "SN_tv_mob_000117.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000117.mp4",
+      "size": 1821461
+    },
+    {
+      "name": "SN_tv_mob_000118.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000118.mp4",
+      "size": 1976510
+    },
+    {
+      "name": "SN_tv_mob_000119.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000119.mp4",
+      "size": 1278094
+    },
+    {
+      "name": "SN_tv_mob_000120.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000120.mp4",
+      "size": 1581626
+    },
+    {
+      "name": "SN_tv_mob_000121.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000121.mp4",
+      "size": 1045863
+    },
+    {
+      "name": "SN_tv_mob_000122.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000122.mp4",
+      "size": 1720632
+    },
+    {
+      "name": "SN_tv_mob_000123.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_mob_000123.mp4",
+      "size": 2259386
+    },
+    {
+      "name": "SN_tv_rem_000001.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000001.mp4",
+      "size": 1749884
+    },
+    {
+      "name": "SN_tv_rem_000002.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000002.mp4",
+      "size": 2675857
+    },
+    {
+      "name": "SN_tv_rem_000003.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000003.mp4",
+      "size": 2688237
+    },
+    {
+      "name": "SN_tv_rem_000004.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000004.mp4",
+      "size": 1727024
+    },
+    {
+      "name": "SN_tv_rem_000005.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000005.mp4",
+      "size": 1640788
+    },
+    {
+      "name": "SN_tv_rem_000006.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000006.mp4",
+      "size": 1926927
+    },
+    {
+      "name": "SN_tv_rem_000007.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000007.mp4",
+      "size": 1050450
+    },
+    {
+      "name": "SN_tv_rem_000008.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000008.mp4",
+      "size": 1750542
+    },
+    {
+      "name": "SN_tv_rem_000009.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000009.mp4",
+      "size": 1238965
+    },
+    {
+      "name": "SN_tv_rem_000010.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000010.mp4",
+      "size": 2354010
+    },
+    {
+      "name": "SN_tv_rem_000011.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000011.mp4",
+      "size": 1956081
+    },
+    {
+      "name": "SN_tv_rem_000012.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000012.mp4",
+      "size": 1398038
+    },
+    {
+      "name": "SN_tv_rem_000013.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000013.mp4",
+      "size": 1447059
+    },
+    {
+      "name": "SN_tv_rem_000014.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000014.mp4",
+      "size": 1181896
+    },
+    {
+      "name": "SN_tv_rem_000015.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000015.mp4",
+      "size": 2234785
+    },
+    {
+      "name": "SN_tv_rem_000016.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000016.mp4",
+      "size": 1442329
+    },
+    {
+      "name": "SN_tv_rem_000017.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000017.mp4",
+      "size": 2026920
+    },
+    {
+      "name": "SN_tv_rem_000018.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000018.mp4",
+      "size": 1577329
+    },
+    {
+      "name": "SN_tv_rem_000019.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000019.mp4",
+      "size": 2969962
+    },
+    {
+      "name": "SN_tv_rem_000020.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000020.mp4",
+      "size": 2605441
+    },
+    {
+      "name": "SN_tv_rem_000021.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000021.mp4",
+      "size": 1396945
+    },
+    {
+      "name": "SN_tv_rem_000022.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000022.mp4",
+      "size": 1544236
+    },
+    {
+      "name": "SN_tv_rem_000023.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000023.mp4",
+      "size": 1120966
+    },
+    {
+      "name": "SN_tv_rem_000024.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000024.mp4",
+      "size": 1409728
+    },
+    {
+      "name": "SN_tv_rem_000025.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000025.mp4",
+      "size": 1480454
+    },
+    {
+      "name": "SN_tv_rem_000026.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000026.mp4",
+      "size": 2273363
+    },
+    {
+      "name": "SN_tv_rem_000027.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000027.mp4",
+      "size": 1388137
+    },
+    {
+      "name": "SN_tv_rem_000028.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000028.mp4",
+      "size": 1537494
+    },
+    {
+      "name": "SN_tv_rem_000029.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000029.mp4",
+      "size": 2269476
+    },
+    {
+      "name": "SN_tv_rem_000030.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000030.mp4",
+      "size": 1637323
+    },
+    {
+      "name": "SN_tv_rem_000031.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000031.mp4",
+      "size": 1020390
+    },
+    {
+      "name": "SN_tv_rem_000032.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000032.mp4",
+      "size": 2895474
+    },
+    {
+      "name": "SN_tv_rem_000033.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000033.mp4",
+      "size": 1078827
+    },
+    {
+      "name": "SN_tv_rem_000034.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000034.mp4",
+      "size": 1534492
+    },
+    {
+      "name": "SN_tv_rem_000035.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000035.mp4",
+      "size": 2106150
+    },
+    {
+      "name": "SN_tv_rem_000036.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000036.mp4",
+      "size": 2602018
+    },
+    {
+      "name": "SN_tv_rem_000037.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000037.mp4",
+      "size": 1864643
+    },
+    {
+      "name": "SN_tv_rem_000038.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000038.mp4",
+      "size": 1628957
+    },
+    {
+      "name": "SN_tv_rem_000039.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000039.mp4",
+      "size": 1209996
+    },
+    {
+      "name": "SN_tv_rem_000040.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000040.mp4",
+      "size": 2088806
+    },
+    {
+      "name": "SN_tv_rem_000041.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000041.mp4",
+      "size": 2211906
+    },
+    {
+      "name": "SN_tv_rem_000042.mp4",
+      "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_bumper/SN_tv_rem_000042.mp4",
+      "size": 1296462
+    }
   ]
 }

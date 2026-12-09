@@ -54,6 +54,8 @@ class RadioService : Service() {
     lateinit var player: ExoPlayer
         private set
 
+    private lateinit var httpDataSourceFactory: androidx.media3.datasource.DefaultHttpDataSource.Factory
+
     lateinit var playlistManager: PlaylistManager
         private set
 
@@ -103,16 +105,21 @@ class RadioService : Service() {
             "Referer" to "https://www.youtube.com/"
         )
 
-        val httpDataSourceFactory = androidx.media3.datasource.DefaultHttpDataSource.Factory()
-            .setUserAgent("com.google.android.youtube/21.02.35 (Linux; U; Android 11) gzip")
+        httpDataSourceFactory = androidx.media3.datasource.DefaultHttpDataSource.Factory()
+            .setUserAgent(net.sn.fetchplayer.extractor.NativeInnerTubeExtractor.USER_AGENT_TV_DOWNGRADED)
             .setDefaultRequestProperties(headers)
             .setAllowCrossProtocolRedirects(true)
 
         val defaultDataSourceFactory = androidx.media3.datasource.DefaultDataSource.Factory(this, httpDataSourceFactory)
         mediaSourceFactory = DefaultMediaSourceFactory(defaultDataSourceFactory)
 
+        val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
+            .setBufferDurationsMs(15_000, 50_000, 1_500, 3_000)
+            .build()
+
         player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(mediaSourceFactory)
+            .setLoadControl(loadControl)
             .build()
         player.repeatMode = Player.REPEAT_MODE_OFF
 
@@ -352,6 +359,17 @@ class RadioService : Service() {
     private fun buildMediaSource(track: Track): MediaSource? {
         val streamUrl = track.resolvedStreamUrl
         if (streamUrl.isNullOrEmpty()) return null
+
+        val client = track.sourceClient ?: ""
+        val ua = when {
+            client.startsWith("TV") -> net.sn.fetchplayer.extractor.NativeInnerTubeExtractor.USER_AGENT_TV_DOWNGRADED
+            client == "ANDROID" -> net.sn.fetchplayer.extractor.NativeInnerTubeExtractor.USER_AGENT_ANDROID
+            else -> net.sn.fetchplayer.extractor.NativeInnerTubeExtractor.USER_AGENT_WEB
+        }
+        val referer = if (client.startsWith("TV")) "https://www.youtube.com/tv" else "https://www.youtube.com/"
+        httpDataSourceFactory
+            .setUserAgent(ua)
+            .setDefaultRequestProperties(mapOf("Origin" to "https://www.youtube.com", "Referer" to referer))
 
         val mediaMetadata = MediaMetadata.Builder()
             .setTitle(track.title)

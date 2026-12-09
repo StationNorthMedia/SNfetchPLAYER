@@ -19,14 +19,14 @@ object NativeInnerTubeExtractor {
     private const val VISITOR_ID_ENDPOINT = "https://www.youtube.com/youtubei/v1/visitor_id"
     private const val PLAYER_ENDPOINT = "https://www.youtube.com/youtubei/v1/player"
     private const val USER_AGENT_IOS = "com.google.ios.youtube/21.26.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)"
-    private const val USER_AGENT_ANDROID = "com.google.android.youtube/21.02.35 (Linux; U; Android 11) gzip"
+    const val USER_AGENT_ANDROID = "com.google.android.youtube/21.02.35 (Linux; U; Android 11) gzip"
     private const val USER_AGENT_VR = "com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip"
     private const val USER_AGENT_MWEB = "Mozilla/5.0 (iPad; CPU OS 16_7_10 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1,gzip(gfe)"
     private const val USER_AGENT_SAFARI = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.5 Safari/605.1.15,gzip(gfe)"
-    private const val USER_AGENT_TV_DOWNGRADED = "Mozilla/5.0 (DirectFB; Linux x86_64) Cobalt/4.13031-qa (unlike Gecko) Starboard/1"
+    const val USER_AGENT_TV_DOWNGRADED = "Mozilla/5.0 (DirectFB; Linux x86_64) Cobalt/4.13031-qa (unlike Gecko) Starboard/1"
     private const val USER_AGENT_TV_COBALT = "Mozilla/5.0 (Linux armeabi-v7a; Android 7.1.2; Fire OS 6.0) Cobalt/22.lts.3.306369-gold (unlike Gecko) v8/8.8.278.8-jit gles Starboard/13, Amazon_ATV_mediatek8695_2019/NS6294 (Amazon, AFTMM, Wireless) com.amazon.firetv.youtube/22.3.r2.v66.0"
     private const val USER_AGENT_TV_SAMSUNG = "Mozilla/5.0 (SMART-TV; Linux; Tizen 2.4.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/2.4.0 TV Safari/538.1"
-    private const val USER_AGENT_WEB = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    const val USER_AGENT_WEB = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 
     data class ExtractedStream(
         val url: String,
@@ -204,8 +204,8 @@ object NativeInnerTubeExtractor {
 
         for (config in cascade) {
             AppLogger.d(TAG, "Attempting extraction via client [${config.displayName}] for [$youtubeId]...")
-            val poToken = if (config.displayName in setOf("MWEB", "WEB_SAFARI", "TV_SAMSUNG")) {
-                PoTokenManager.getPoToken(if (config.displayName == "TV_SAMSUNG") (visitorData ?: youtubeId) else youtubeId)
+            val poToken = if (config.displayName in setOf("TV_DOWNGRADED", "TV_SAMSUNG", "MWEB", "WEB_SAFARI")) {
+                PoTokenManager.getPoToken(if (config.displayName.startsWith("TV")) (visitorData ?: youtubeId) else youtubeId)
             } else null
 
             val result = queryInnerTubePlayer(
@@ -391,6 +391,9 @@ object NativeInnerTubeExtractor {
             if (status != "OK") {
                 val reason = playability?.get("reason")?.asString ?: "Unknown reason"
                 AppLogger.d(TAG, "Client $clientName playability status: $status ($reason) for [$youtubeId]")
+                if (status == "LOGIN_REQUIRED") {
+                    cachedVisitorData = null
+                }
                 return null
             }
 

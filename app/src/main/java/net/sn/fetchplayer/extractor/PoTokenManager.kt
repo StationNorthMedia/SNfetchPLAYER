@@ -43,7 +43,7 @@ object PoTokenManager {
         "https://jnn-pa.googleapis.com/\$rpc/google.internal.waa.v1.Waa/GenerateIT"
     private const val WEB_USER_AGENT =
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-    private const val MAX_TRUSTED_POT_LENGTH = 120
+    private const val MAX_TRUSTED_POT_LENGTH = 256
 
     private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
     private val PROTOBUF_MEDIA_TYPE = "application/json+protobuf; charset=utf-8".toMediaType()

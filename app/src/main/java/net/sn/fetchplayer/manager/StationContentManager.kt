@@ -21,6 +21,12 @@ class StationContentManager(private val context: Context) {
     private val radioJingleShufflePool = mutableListOf<RadioJingleSource>()
 
     @Synchronized
+    fun clearTvIdPool() {
+        tvIdShufflePool.clear()
+        AppLogger.d("StationContentManager", "Cleared TV ID/Bumper shuffle pool")
+    }
+
+    @Synchronized
     fun getStationContentForMode(mode: PlaybackMode): Track? {
         return if (mode == PlaybackMode.SN_TV) {
             if (tvIdShufflePool.isEmpty()) {
@@ -127,6 +133,32 @@ class StationContentManager(private val context: Context) {
 
     private fun getTvStationIdSources(): List<StationIdSource> {
         val sources = mutableListOf<StationIdSource>()
+
+        // 0. If New SNTV Bumper Style is enabled, prefer remote_assets/tv_bumper exclusively when populated
+        if (SettingsManager.isNewTvBumperEnabled(context)) {
+            val newBumperDirs = listOf(
+                File(context.filesDir, "remote_assets/tv_bumper"),
+                File(context.getExternalFilesDir(null), "remote_assets/tv_bumper")
+            )
+            for (dir in newBumperDirs) {
+                if (dir.exists() && dir.isDirectory) {
+                    val files = dir.listFiles { _, name ->
+                        val lower = name.lowercase()
+                        (lower.startsWith("sn_tv") || lower.startsWith("sn_id")) && (lower.endsWith(".mp4") || lower.endsWith(".mkv"))
+                    }?.sortedBy { it.name } ?: emptyList()
+                    for (file in files.filter { it.length() >= MIN_MEDIA_FILE_SIZE_BYTES }) {
+                        val nameWithoutExt = file.nameWithoutExtension
+                        if (sources.none { it.idName.equals(nameWithoutExt, ignoreCase = true) }) {
+                            sources.add(StationIdSource(nameWithoutExt, Uri.fromFile(file).toString()))
+                        }
+                    }
+                }
+            }
+            if (sources.isNotEmpty()) {
+                AppLogger.d("StationContentManager", "Using New TV Bumper style (${sources.size} clips)")
+                return sources
+            }
+        }
 
         // 1. Check downloaded/local files on internal/external storage
         val candidateDirs = listOf(

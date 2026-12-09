@@ -45,6 +45,7 @@ class NordAudioVisualizerView @JvmOverloads constructor(
     private var isPlaying = false
     private var phase = 0f
     private var lastFftTime = 0L
+    private var lastReportedBass = -1f
 
     private val barRect = RectF()
     private val peakRect = RectF()
@@ -225,7 +226,7 @@ class NordAudioVisualizerView @JvmOverloads constructor(
      */
     fun updateFft(fft: ByteArray) {
         if (!isPlaying || fft.size < 8) return
-        lastFftTime = System.currentTimeMillis()
+        lastFftTime = android.os.SystemClock.uptimeMillis()
 
         val n = fft.size
         val sampleRate = 44100 // Standard Audio sampling rate
@@ -296,8 +297,8 @@ class NordAudioVisualizerView @JvmOverloads constructor(
         val totalGaps = (numBars - 1) * gap
         val barWidth = (width - totalGaps) / numBars
 
-        val now = System.currentTimeMillis()
-        val dtMs = if (lastFrameTimeMs > 0L) (now - lastFrameTimeMs).coerceIn(0L, 100L) else 16L
+        val now = android.os.SystemClock.uptimeMillis()
+        val dtMs = if (lastFrameTimeMs > 0L) (now - lastFrameTimeMs).coerceIn(0L, 50L) else 16L
         lastFrameTimeMs = now
 
         if (isPlaying) {
@@ -312,21 +313,13 @@ class NordAudioVisualizerView @JvmOverloads constructor(
             val discTop = vinylCenterY - vinylRadius
             canvas.drawBitmap(discBmp, discLeft, discTop, vinylPaint)
 
-            // Gliding 2-o'clock light sheen with gentle +/- 8 deg sway
-            val radT = Math.toRadians(vinylAngleDeg.toDouble())
-            val wobbleAngle = sin(radT) * 8.0
-            val theta = Math.toRadians(325.0 + wobbleAngle)
+            // Soft 2-o'clock radial sheen (subtle static highlight on grooves, no jarring distortion)
+            val theta = Math.toRadians(325.0)
             val rMid = vinylRadius * 0.675f
             val spotX = vinylCenterX + (cos(theta) * rMid).toFloat()
             val spotY = vinylCenterY + (sin(theta) * rMid).toFloat()
-            val wobbleAlpha = (255 * (0.88 + 0.12 * cos(radT * 2.0))).toInt().coerceIn(0, 255)
-            sheenPaint.alpha = wobbleAlpha
-            canvas.save()
-            canvas.translate(spotX, spotY)
-            canvas.rotate((-55.0 - wobbleAngle).toFloat())
-            canvas.scale(0.65f, 1.05f)
-            canvas.drawCircle(0f, 0f, sheenRadius, sheenPaint)
-            canvas.restore()
+            sheenPaint.alpha = 210
+            canvas.drawCircle(spotX, spotY, sheenRadius * 0.85f, sheenPaint)
 
             // Rotating Nord8 center label
             canvas.save()
@@ -340,7 +333,7 @@ class NordAudioVisualizerView @JvmOverloads constructor(
             canvas.restore()
         }
 
-        val useSyntheticWave = isPlaying && (now - lastFftTime > 600)
+        val useSyntheticWave = isPlaying && (now - lastFftTime > 1500L)
 
         if (useSyntheticWave) {
             phase += 0.12f
@@ -409,7 +402,10 @@ class NordAudioVisualizerView @JvmOverloads constructor(
 
         if (isPlaying) {
             val bassEnergy = ((barHeights[0] + barHeights[1] + barHeights[2] + barHeights[3]) / 4f).coerceIn(0f, 1f)
-            bassPulseListener?.onBassPulse(bassEnergy)
+            if (kotlin.math.abs(bassEnergy - lastReportedBass) > 0.015f) {
+                lastReportedBass = bassEnergy
+                bassPulseListener?.onBassPulse(bassEnergy)
+            }
         }
 
         if (isPlaying || barHeights.any { it > 0.08f }) {

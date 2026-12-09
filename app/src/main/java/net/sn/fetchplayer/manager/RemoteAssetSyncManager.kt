@@ -87,12 +87,14 @@ object RemoteAssetSyncManager {
                 val json = JSONObject(manifestJsonStr)
                 val jinglesArray = json.optJSONArray("jingles")
                 val tvIdsArray = json.optJSONArray("tv_ids")
+                val tvBumperArray = if (SettingsManager.isNewTvBumperEnabled(context)) json.optJSONArray("tv_bumper") else null
                 val comicArray = json.optJSONArray("comic")
 
                 val downloadList = mutableListOf<Pair<String, File>>() // Primary URL to Local Target File
 
                 val jinglesDir = File(context.filesDir, "remote_assets/jingles").apply { mkdirs() }
                 val tvIdsDir = File(context.filesDir, "remote_assets/tv_ids").apply { mkdirs() }
+                val tvBumperDir = File(context.filesDir, "remote_assets/tv_bumper").apply { mkdirs() }
                 val comicDir = File(context.filesDir, "remote_assets/comic").apply { mkdirs() }
 
                 if (jinglesArray != null) {
@@ -116,6 +118,20 @@ object RemoteAssetSyncManager {
                         val fileName = fileUrl.substringAfterLast("/")
                         if (fileName.isNotEmpty()) {
                             val targetFile = File(tvIdsDir, fileName)
+                            if (!targetFile.exists() || targetFile.length() < 5 * 1024) {
+                                downloadList.add(Pair(fileUrl, targetFile))
+                            }
+                        }
+                    }
+                }
+
+                if (tvBumperArray != null) {
+                    for (i in 0 until tvBumperArray.length()) {
+                        val item = tvBumperArray.getJSONObject(i)
+                        val fileUrl = item.optString("url")
+                        val fileName = fileUrl.substringAfterLast("/")
+                        if (fileName.isNotEmpty()) {
+                            val targetFile = File(tvBumperDir, fileName)
                             if (!targetFile.exists() || targetFile.length() < 5 * 1024) {
                                 downloadList.add(Pair(fileUrl, targetFile))
                             }

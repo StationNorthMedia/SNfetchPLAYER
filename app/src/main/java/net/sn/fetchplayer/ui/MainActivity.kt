@@ -2007,6 +2007,18 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             applyVisualizerSettings()
         }
 
+        hub.switchNewTvBumper.isChecked = SettingsManager.isNewTvBumperEnabled(this)
+        hub.switchNewTvBumper.setOnCheckedChangeListener { _, isChecked ->
+            SettingsManager.setNewTvBumperEnabled(this, isChecked)
+            radioService?.stationContentManager?.clearTvIdPool()
+            if (isChecked) {
+                Toast.makeText(this, "New SNTV Bumper active — syncing tv_bumper from GitHub...", Toast.LENGTH_SHORT).show()
+                net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this)
+            } else {
+                Toast.makeText(this, "Reverted to Classic TV IDs", Toast.LENGTH_SHORT).show()
+            }
+        }
+
         // Apply Focus Highlights for TV remote navigation
         val allFocusableElements = listOf(
             hub.cardTileBroadcast, hub.cardTileCurator, hub.cardTileLexicon, hub.cardTileTvDisplay,
@@ -2014,7 +2026,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             hub.btnBackFromBroadcast, hub.btnBackFromCurator, hub.btnBackFromLexicon, hub.btnBackFromTvDisplay,
             hub.btnBackFromAudioVisualizer, hub.btnBackFromChronicles, hub.btnBackFromQueenTutorial, hub.btnBackFromSystemCache,
             hub.btnOpenCrateHub, hub.btnCreateNewPlaylist, hub.spinnerTvPlaylist, hub.spinnerRadioPlaylist, hub.spinnerCuratorPlaylistSelect,
-            hub.switchFftVisualizer, hub.switchBassPulse, hub.switchQueenQuotes,
+            hub.switchFftVisualizer, hub.switchBassPulse, hub.switchQueenQuotes, hub.switchNewTvBumper,
             hub.switchSlantedBauchbinden, hub.btnTabImported, hub.btnTabSaved, hub.btnLoadPlaylist,
             hub.btnChroniclesFullscreenInline, hub.btnPrevTrackInline, hub.btnTogglePlayAllInline, hub.btnNextTrackInline, hub.btnAutoScrollToggleInline, hub.btnOpenQueenTutorial,
             hub.cbInnerTube, hub.cbStationNorth, hub.cbYtdlpApi, hub.cbInvidious, hub.cbCobalt, hub.cbPiped,
