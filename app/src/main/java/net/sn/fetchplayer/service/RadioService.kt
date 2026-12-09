@@ -114,7 +114,7 @@ class RadioService : Service() {
         mediaSourceFactory = DefaultMediaSourceFactory(defaultDataSourceFactory)
 
         val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
-            .setBufferDurationsMs(15_000, 50_000, 1_500, 3_000)
+            .setBufferDurationsMs(15_000, 50_000, 500, 1_000)
             .build()
 
         player = ExoPlayer.Builder(this)
@@ -367,9 +367,13 @@ class RadioService : Service() {
             else -> net.sn.fetchplayer.extractor.NativeInnerTubeExtractor.USER_AGENT_WEB
         }
         val referer = if (client.startsWith("TV")) "https://www.youtube.com/tv" else "https://www.youtube.com/"
-        httpDataSourceFactory
+        val trackHttpFactory = androidx.media3.datasource.DefaultHttpDataSource.Factory()
             .setUserAgent(ua)
             .setDefaultRequestProperties(mapOf("Origin" to "https://www.youtube.com", "Referer" to referer))
+            .setAllowCrossProtocolRedirects(true)
+        val trackSourceFactory = DefaultMediaSourceFactory(
+            androidx.media3.datasource.DefaultDataSource.Factory(this, trackHttpFactory)
+        )
 
         val mediaMetadata = MediaMetadata.Builder()
             .setTitle(track.title)
@@ -382,13 +386,13 @@ class RadioService : Service() {
             .setTag(track)
             .build()
 
-        val primarySource = mediaSourceFactory.createMediaSource(primaryItem)
+        val primarySource = trackSourceFactory.createMediaSource(primaryItem)
         val companionAudioUrl = track.resolvedAudioUrl
         return if (!companionAudioUrl.isNullOrEmpty()) {
             val audioItem = MediaItem.Builder()
                 .setUri(Uri.parse(companionAudioUrl))
                 .build()
-            val audioSource = mediaSourceFactory.createMediaSource(audioItem)
+            val audioSource = trackSourceFactory.createMediaSource(audioItem)
             MergingMediaSource(primarySource, audioSource)
         } else {
             primarySource

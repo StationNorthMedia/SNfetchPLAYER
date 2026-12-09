@@ -476,9 +476,9 @@ object NativeInnerTubeExtractor {
                         }
                     }
 
-                    // Pass 2 for Video mode: Prefer 1080p first, then 720p adaptive video/mp4 format
+                    // Pass 2 for Video mode: Prefer 720p HD first for instant zapping, then 1080p adaptive video/mp4 format
                     if (selectedVideoFmt == null) {
-                        for (preferredQuality in listOf("1080", "720")) {
+                        for (preferredQuality in listOf("720", "1080")) {
                             for (i in 0 until adaptiveFormats.size()) {
                                 val fmt = adaptiveFormats.get(i).asJsonObject
                                 val mimeType = fmt.get("mimeType")?.asString ?: ""
