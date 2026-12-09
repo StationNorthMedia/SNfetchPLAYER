@@ -45,7 +45,90 @@ class RadioService : Service() {
         const val ACTION_NEXT = "action_next"
         const val ACTION_PREVIOUS = "action_previous"
         const val ACTION_STOP = "action_stop"
+
+        @Volatile
+        private var activeInstance: RadioService? = null
+        @Volatile
+        private var isPlayingCached: Boolean = false
+        @Volatile
+        private var isBufferingCached: Boolean = false
+        @Volatile
+        private var currentTrackCached: Track? = null
+        @Volatile
+        private var currentModeCached: PlaybackMode = PlaybackMode.SN_TV
+        @Volatile
+        private var currentResolutionCached: String = ""
+        @Volatile
+        private var currentRepeatOneCached: Boolean = false
+
+        fun isServiceAlive(): Boolean = activeInstance != null
+
+        fun isCurrentlyPlaying(): Boolean = activeInstance != null && isPlayingCached
+
+        fun isBufferingSnapshot(): Boolean = activeInstance != null && isBufferingCached
+
+        fun isRepeatOneSnapshot(): Boolean = activeInstance != null && currentRepeatOneCached
+
+        fun getCurrentTrackSnapshot(): Track? = if (activeInstance != null) currentTrackCached else null
+
+        fun getCurrentModeSnapshot(): PlaybackMode = currentModeCached
+
+        fun getCurrentResolutionSnapshot(): String = if (activeInstance != null) currentResolutionCached else ""
+
+        fun getNowPlayingSummary(): String? {
+            if (activeInstance == null) return null
+            val track = currentTrackCached ?: return null
+            val modeLabel = if (currentModeCached == PlaybackMode.SN_RADIO) "SN-RADIO" else "SN-TV"
+            val stateLabel = if (isPlayingCached) "läuft gerade" else "pausiert"
+            return "${track.artist} – ${track.title} ($modeLabel, $stateLabel)"
+        }
+
+        fun getCurrentRawTrack(): PlaylistManager.RawPlaylistItem? {
+            val track = currentTrackCached ?: return null
+            val ytId = track.youtubeId ?: return null
+            if (track.isStationContent || ytId.startsWith("SN_")) return null
+            return PlaylistManager.RawPlaylistItem(ytId, track.title, track.artist)
+        }
+
+        fun setRepeatOne(enabled: Boolean) {
+            val svc = activeInstance ?: return
+            svc.mainHandler.post {
+                if (svc.isRepeatOneActive != enabled) {
+                    svc.toggleRepeatOne()
+                }
+            }
+        }
+
+        fun setDucking(active: Boolean) {
+            activeInstance?.let { svc ->
+                svc.mainHandler.post {
+                    runCatching { svc.player.volume = if (active) 0.22f else 1.0f }
+                }
+            }
+        }
+
+        fun pauseIfPlaying(): Boolean {
+            val svc = activeInstance ?: return false
+            if (!isPlayingCached) return false
+            svc.mainHandler.post {
+                runCatching { svc.player.pause() }
+            }
+            return true
+        }
+
+        fun resumeIfAlive() {
+            val svc = activeInstance ?: return
+            svc.mainHandler.post {
+                runCatching {
+                    if (!svc.player.isPlaying && svc.player.mediaItemCount > 0) {
+                        svc.player.play()
+                    }
+                }
+            }
+        }
     }
+
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
     private val binder = RadioBinder()
     private val serviceJob = Job()
@@ -91,6 +174,8 @@ class RadioService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        activeInstance = this
+        currentModeCached = currentMode
         createNotificationChannel()
         net.sn.fetchplayer.extractor.PoTokenManager.init(this)
         serviceScope.launch(Dispatchers.IO) {
@@ -144,6 +229,9 @@ class RadioService : Service() {
                 mediaItem?.localConfiguration?.tag?.let { tag ->
                     if (tag is Track) {
                         currentTrack = tag
+                        currentTrackCached = tag
+                        currentModeCached = currentMode
+                        currentResolutionCached = ""
                         failedClientsForCurrentTrack.clear()
                         recoveryAttemptsForCurrentTrack = 0
                         bufferingDetector.reset()
@@ -155,8 +243,17 @@ class RadioService : Service() {
                 }
             }
 
+            override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
+                currentResolutionCached = if (videoSize.width > 0 && videoSize.height > 0) {
+                    "${videoSize.width}x${videoSize.height}"
+                } else {
+                    ""
+                }
+            }
+
             override fun onPlaybackStateChanged(playbackState: Int) {
                 val isBuffering = playbackState == Player.STATE_BUFFERING
+                isBufferingCached = isBuffering
                 val stateName = when (playbackState) {
                     Player.STATE_IDLE -> "IDLE"
                     Player.STATE_BUFFERING -> "BUFFERING"
@@ -199,6 +296,7 @@ class RadioService : Service() {
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                isPlayingCached = isPlaying
                 AppLogger.d("RadioService", "IsPlayingChanged -> $isPlaying")
                 listener?.onPlaybackStateChanged(isPlaying, player.playbackState == Player.STATE_BUFFERING)
                 updateNotification()
@@ -247,6 +345,7 @@ class RadioService : Service() {
 
     fun loadModePlaylistAndPlay(mode: PlaybackMode, catalogManager: CuratedCatalogManager) {
         currentMode = mode
+        currentModeCached = mode
         val playlistId = if (mode == PlaybackMode.SN_TV) {
             SettingsManager.getTvPlaylistId(this)
         } else {
@@ -263,6 +362,7 @@ class RadioService : Service() {
     fun setPlaybackMode(newMode: PlaybackMode) {
         if (currentMode == newMode) return
         currentMode = newMode
+        currentModeCached = newMode
         AppLogger.d("RadioService", "Switched playback mode to: $newMode")
 
         player.clearMediaItems()
@@ -279,6 +379,7 @@ class RadioService : Service() {
 
     fun toggleRepeatOne() {
         isRepeatOneActive = !isRepeatOneActive
+        currentRepeatOneCached = isRepeatOneActive
         player.repeatMode = if (isRepeatOneActive) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
         AppLogger.d("RadioService", "Repeat One toggled -> Active: $isRepeatOneActive")
         listener?.onRepeatStateChanged(isRepeatOneActive)
@@ -514,6 +615,14 @@ class RadioService : Service() {
     }
 
     override fun onDestroy() {
+        if (activeInstance === this) {
+            activeInstance = null
+            isPlayingCached = false
+            isBufferingCached = false
+            currentTrackCached = null
+            currentResolutionCached = ""
+            currentRepeatOneCached = false
+        }
         bufferingDetector.release()
         serviceJob.cancel()
         player.release()

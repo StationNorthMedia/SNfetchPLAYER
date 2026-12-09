@@ -93,6 +93,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     private var isSettingsModeActive = false
     private var activeSettingsModuleId = 0
     private var isShowingSavedCatalogTab = false
+    private var pendingBridgeIntent: Intent? = null
 
     private var chroniclesMediaPlayer: android.media.MediaPlayer? = null
     private var chroniclesItems: List<net.sn.fetchplayer.model.ChronicleCardItem> = emptyList()
@@ -246,6 +247,11 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             updateRepeatButtonState(srv.isRepeatOneActive)
             setupAudioSessionVisualizer()
 
+            pendingBridgeIntent?.let { pending ->
+                pendingBridgeIntent = null
+                applyTargetModeFromIntent(pending)
+            }
+
             AppLogger.d("MainActivity", "Service connected and bound successfully")
         }
 
@@ -321,6 +327,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         if (intent?.action == Intent.ACTION_VIEW && intent?.data != null) {
             handleCrateImportFromUri(intent.data!!)
         }
+        applyTargetModeFromIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -328,6 +335,131 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         setIntent(intent)
         if (intent.action == Intent.ACTION_VIEW && intent.data != null) {
             handleCrateImportFromUri(intent.data!!)
+        }
+        applyTargetModeFromIntent(intent)
+    }
+
+    private fun applyTargetModeFromIntent(intent: Intent?) {
+        if (intent == null) return
+
+        val prefs = getSharedPreferences("sn_fetchplayer_ui", MODE_PRIVATE)
+        val fromExtraComp = intent.getStringExtra("EXTRA_COMPANION_ID")?.takeIf { it.isNotBlank() }
+        val fromExtraScene = intent.getStringExtra("EXTRA_SCENE_KEY")?.takeIf { it.isNotBlank() }
+        if (fromExtraComp != null || fromExtraScene != null) {
+            prefs.edit().apply {
+                if (fromExtraComp != null) putString("last_companion_id", fromExtraComp)
+                if (fromExtraScene != null) putString("last_scene_key", fromExtraScene)
+            }.apply()
+        }
+
+        val tvBumperPack = intent.getStringExtra("EXTRA_TV_BUMPER_PACK")?.takeIf { it.isNotBlank() }
+        if (tvBumperPack != null) {
+            SettingsManager.setSelectedTvPack(this, tvBumperPack)
+            refreshPackSpinners()
+        }
+        val jinglePack = intent.getStringExtra("EXTRA_RADIO_JINGLE_PACK")?.takeIf { it.isNotBlank() }
+        if (jinglePack != null) {
+            SettingsManager.setSelectedJinglePack(this, jinglePack)
+            refreshPackSpinners()
+        }
+        if (intent.getBooleanExtra("EXTRA_SYNC_ASSETS", false)) {
+            net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this) { progress ->
+                updateAssetSyncUi(progress)
+            }
+        }
+
+        val playYtId = intent.getStringExtra("EXTRA_PLAY_YT_ID")
+        val playTitle = intent.getStringExtra("EXTRA_PLAY_TITLE") ?: "Track"
+        val playArtist = intent.getStringExtra("EXTRA_PLAY_ARTIST") ?: "Station North"
+        val settingsModule = intent.getIntExtra("EXTRA_SETTINGS_MODULE", -1)
+        val reloadPlaylist = intent.getBooleanExtra("EXTRA_RELOAD_PLAYLIST", false)
+        val targetMode = intent.getStringExtra("EXTRA_TARGET_MODE")
+        val autoPlay = intent.getBooleanExtra("EXTRA_AUTO_PLAY", true)
+        val hasFullscreen = intent.hasExtra("EXTRA_FULLSCREEN")
+        val wantsFullscreen = intent.getBooleanExtra("EXTRA_FULLSCREEN", false)
+
+        val needsService = !playYtId.isNullOrBlank() || reloadPlaylist || targetMode == "SN_RADIO" || targetMode == "SN_TV"
+        if (needsService && radioService == null) {
+            pendingBridgeIntent = Intent(intent)
+            return
+        }
+
+        intent.removeExtra("EXTRA_TV_BUMPER_PACK")
+        intent.removeExtra("EXTRA_RADIO_JINGLE_PACK")
+        intent.removeExtra("EXTRA_SYNC_ASSETS")
+        intent.removeExtra("EXTRA_PLAY_YT_ID")
+        intent.removeExtra("EXTRA_PLAY_TITLE")
+        intent.removeExtra("EXTRA_PLAY_ARTIST")
+        intent.removeExtra("EXTRA_SETTINGS_MODULE")
+        intent.removeExtra("EXTRA_RELOAD_PLAYLIST")
+        intent.removeExtra("EXTRA_TARGET_MODE")
+        intent.removeExtra("EXTRA_AUTO_PLAY")
+        intent.removeExtra("EXTRA_FULLSCREEN")
+
+        if (!playYtId.isNullOrBlank()) {
+            val svc = radioService
+            if (svc != null) {
+                isSettingsModeActive = false
+                if (targetMode == "SN_RADIO") {
+                    if (binding.toggleModeGroup.checkedButtonId != R.id.btnModeRadio) {
+                        binding.toggleModeGroup.check(R.id.btnModeRadio)
+                    }
+                    svc.setPlaybackMode(PlaybackMode.SN_RADIO)
+                    updateUiMode(PlaybackMode.SN_RADIO)
+                } else {
+                    if (binding.toggleModeGroup.checkedButtonId != R.id.btnModeTv) {
+                        binding.toggleModeGroup.check(R.id.btnModeTv)
+                    }
+                    svc.setPlaybackMode(PlaybackMode.SN_TV)
+                    updateUiMode(PlaybackMode.SN_TV)
+                }
+                svc.playCuratorTrack(RawPlaylistItem(playYtId, playTitle, playArtist))
+            }
+            return
+        }
+
+        when (targetMode) {
+            "SN_RADIO" -> {
+                val alreadyActive = binding.toggleModeGroup.checkedButtonId == R.id.btnModeRadio && !isSettingsModeActive
+                if (!alreadyActive) {
+                    binding.toggleModeGroup.check(R.id.btnModeRadio)
+                } else if (reloadPlaylist) {
+                    radioService?.loadModePlaylistAndPlay(PlaybackMode.SN_RADIO, curatedCatalogManager)
+                } else if (autoPlay) {
+                    radioService?.let { svc ->
+                        if (!svc.player.isPlaying) {
+                            if (svc.player.mediaItemCount > 0) svc.player.play()
+                            else svc.loadModePlaylistAndPlay(PlaybackMode.SN_RADIO, curatedCatalogManager)
+                        }
+                    }
+                }
+            }
+            "SN_TV" -> {
+                val alreadyActive = binding.toggleModeGroup.checkedButtonId == R.id.btnModeTv && !isSettingsModeActive
+                if (!alreadyActive) {
+                    binding.toggleModeGroup.check(R.id.btnModeTv)
+                } else if (reloadPlaylist) {
+                    radioService?.loadModePlaylistAndPlay(PlaybackMode.SN_TV, curatedCatalogManager)
+                } else if (autoPlay) {
+                    radioService?.let { svc ->
+                        if (!svc.player.isPlaying) {
+                            if (svc.player.mediaItemCount > 0) svc.player.play()
+                            else svc.loadModePlaylistAndPlay(PlaybackMode.SN_TV, curatedCatalogManager)
+                        }
+                    }
+                }
+            }
+            "SN_SETTINGS" -> {
+                binding.toggleModeGroup.check(R.id.btnModeSettings)
+                if (settingsModule >= 0) {
+                    showSettingsModule(settingsModule)
+                }
+            }
+        }
+
+        if (hasFullscreen) {
+            if (wantsFullscreen && !isFullscreen) enterTrueFullscreen()
+            else if (!wantsFullscreen && isFullscreen) exitTrueFullscreen()
         }
     }
 
