@@ -17,8 +17,32 @@ class StationContentManager(private val context: Context) {
     private data class StationIdSource(val idName: String, val uriString: String)
     private data class RadioJingleSource(val jingleName: String, val uriString: String)
 
+    private val historyPrefs = context.getSharedPreferences("sn_station_shuffle_history", Context.MODE_PRIVATE)
     private val tvIdShufflePool = mutableListOf<StationIdSource>()
     private val radioJingleShufflePool = mutableListOf<RadioJingleSource>()
+
+    private fun <T> shuffleWithHistory(items: List<T>, prefKey: String, idSelector: (T) -> String): List<T> {
+        val raw = historyPrefs.getString(prefKey, null) ?: ""
+        val recentAll = raw.split(",").filter { it.isNotBlank() }
+        val effectiveWindow = (items.size / 2).coerceAtMost(recentAll.size)
+        val recentSet = if (effectiveWindow > 0) recentAll.takeLast(effectiveWindow).toSet() else emptySet()
+
+        val fresh = items.filter { idSelector(it) !in recentSet }.toMutableList()
+        val recent = items.filter { idSelector(it) in recentSet }.toMutableList()
+        fresh.shuffle()
+        recent.shuffle()
+        return fresh + recent
+    }
+
+    private fun recordStationHistory(prefKey: String, itemId: String) {
+        if (itemId.isBlank()) return
+        val raw = historyPrefs.getString(prefKey, null) ?: ""
+        val recent = raw.split(",").filter { it.isNotBlank() }.toMutableList()
+        recent.remove(itemId)
+        recent.add(itemId)
+        val trimmed = if (recent.size > 80) recent.takeLast(80) else recent
+        historyPrefs.edit().putString(prefKey, trimmed.joinToString(",")).apply()
+    }
 
     @Synchronized
     fun clearTvIdPool() {
@@ -41,12 +65,12 @@ class StationContentManager(private val context: Context) {
                     AppLogger.d("StationContentManager", "No Station TV IDs found.")
                     return null
                 }
-                tvIdShufflePool.addAll(allTvSources)
-                tvIdShufflePool.shuffle()
+                tvIdShufflePool.addAll(shuffleWithHistory(allTvSources, "recent_tv_ids") { it.idName })
                 AppLogger.d("StationContentManager", "Refreshed & Shuffled TV ID pool (${tvIdShufflePool.size} items)")
             }
 
             val source = tvIdShufflePool.removeAt(0)
+            recordStationHistory("recent_tv_ids", source.idName)
             AppLogger.d("StationContentManager", "Selected Shuffled TV ID: ${source.idName} (${tvIdShufflePool.size} remaining in pool)")
 
             Track(
@@ -71,12 +95,12 @@ class StationContentManager(private val context: Context) {
                     AppLogger.d("StationContentManager", "No Radio Jingles found.")
                     return null
                 }
-                radioJingleShufflePool.addAll(allJingles)
-                radioJingleShufflePool.shuffle()
+                radioJingleShufflePool.addAll(shuffleWithHistory(allJingles, "recent_jingles") { it.jingleName })
                 AppLogger.d("StationContentManager", "Refreshed & Shuffled Radio Jingle pool (${radioJingleShufflePool.size} items, pack=$selectedJinglePack)")
             }
 
             val jingle = radioJingleShufflePool.removeAt(0)
+            recordStationHistory("recent_jingles", jingle.jingleName)
             AppLogger.d("StationContentManager", "Selected Shuffled Radio Jingle: ${jingle.jingleName} (${radioJingleShufflePool.size} remaining in pool)")
 
             Track(

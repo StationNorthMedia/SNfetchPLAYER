@@ -324,7 +324,7 @@ class RadioService : Service() {
             ACTION_PREVIOUS -> playPreviousTrack()
             ACTION_STOP -> stopForegroundAndService()
         }
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     override fun onBind(intent: Intent?): IBinder {
@@ -510,16 +510,21 @@ class RadioService : Service() {
             .setTag(track)
             .build()
 
-        val primarySource = trackSourceFactory.createMediaSource(primaryItem)
-        val companionAudioUrl = track.resolvedAudioUrl
-        return if (!companionAudioUrl.isNullOrEmpty()) {
-            val audioItem = MediaItem.Builder()
-                .setUri(Uri.parse(companionAudioUrl))
-                .build()
-            val audioSource = trackSourceFactory.createMediaSource(audioItem)
-            MergingMediaSource(primarySource, audioSource)
-        } else {
-            primarySource
+        return try {
+            val primarySource = trackSourceFactory.createMediaSource(primaryItem)
+            val companionAudioUrl = track.resolvedAudioUrl
+            if (!companionAudioUrl.isNullOrEmpty()) {
+                val audioItem = MediaItem.Builder()
+                    .setUri(Uri.parse(companionAudioUrl))
+                    .build()
+                val audioSource = trackSourceFactory.createMediaSource(audioItem)
+                MergingMediaSource(primarySource, audioSource)
+            } else {
+                primarySource
+            }
+        } catch (e: Throwable) {
+            AppLogger.e("RadioService", "Failed to create MediaSource for '${track.title}' [${track.sourceClient}]: ${e.message}", e)
+            null
         }
     }
 
@@ -532,7 +537,10 @@ class RadioService : Service() {
                 player.playWhenReady = true
             }
         } else {
-            AppLogger.e("RadioService", "Cannot play track [${track.title}], stream URL is null or empty")
+            AppLogger.e("RadioService", "Cannot play track [${track.title}], skipping to next track")
+            withContext(Dispatchers.Main) {
+                playNextTrack()
+            }
         }
 
         playlistManager.prefetchNextTracks(currentMode, 2)

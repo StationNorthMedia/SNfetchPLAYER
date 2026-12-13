@@ -307,6 +307,7 @@
                 android:alpha="0.65"
                 android:contentDescription="@string/station_north"
                 android:elevation="20dp"
+                android:outlineProvider="none"
                 android:scaleType="fitEnd"
                 android:src="@drawable/sn_logo"
                 app:layout_constraintBottom_toBottomOf="parent"

@@ -35,6 +35,7 @@ class PlaylistManager(
     )
 
     private val gson = Gson()
+    private val shufflePrefs = context.getSharedPreferences("sn_shuffle_history", Context.MODE_PRIVATE)
     private val resolvedCache = ConcurrentHashMap<String, ResolvedMedia>()
     private val mutex = Mutex()
     private val historyStack = ArrayDeque<Track>()
@@ -99,12 +100,35 @@ class PlaylistManager(
         }
     }
 
+    private fun getRecentIds(): MutableList<String> {
+        val raw = shufflePrefs.getString("recent_youtube_ids", null) ?: return mutableListOf()
+        return raw.split(",").filter { it.isNotBlank() }.toMutableList()
+    }
+
+    private fun recordRecentlyPlayed(youtubeId: String) {
+        if (youtubeId.isBlank()) return
+        val recent = getRecentIds()
+        recent.remove(youtubeId)
+        recent.add(youtubeId)
+        val trimmed = if (recent.size > 150) recent.takeLast(150) else recent
+        shufflePrefs.edit().putString("recent_youtube_ids", trimmed.joinToString(",")).apply()
+    }
+
     private fun reshuffleCatalog() {
         currentShuffleList.clear()
-        currentShuffleList.addAll(masterCatalog)
-        currentShuffleList.shuffle()
+        val recentAll = getRecentIds()
+        val effectiveWindow = (masterCatalog.size / 2).coerceAtMost(recentAll.size)
+        val recentSet = if (effectiveWindow > 0) recentAll.takeLast(effectiveWindow).toSet() else emptySet()
+
+        val fresh = masterCatalog.filter { it.youtubeId !in recentSet }.toMutableList()
+        val recent = masterCatalog.filter { it.youtubeId in recentSet }.toMutableList()
+        fresh.shuffle()
+        recent.shuffle()
+
+        currentShuffleList.addAll(fresh)
+        currentShuffleList.addAll(recent)
         shuffleIndex = 0
-        AppLogger.d("PlaylistManager", "Reshuffled playlist catalog (${currentShuffleList.size} tracks)")
+        AppLogger.d("PlaylistManager", "Reshuffled playlist catalog (${currentShuffleList.size} tracks: ${fresh.size} fresh, ${recent.size} recent deferred)")
     }
 
     suspend fun getPreviousTrack(): Track? = withContext(Dispatchers.IO) {
@@ -177,6 +201,7 @@ class PlaylistManager(
                         localResourceUri = null
                     )
                     historyStack.push(track)
+                    recordRecentlyPlayed(rawItem.youtubeId)
                     return@withContext track
                 } else {
                     AppLogger.d("PlaylistManager", "Failed to resolve stream for [${rawItem.youtubeId}]")
