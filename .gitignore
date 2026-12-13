@@ -37,3 +37,8 @@ app/build/outputs/apk/
 /faith_voice_backup/
 website_reader
 /website_reader/
+
+# Release Signing Keystore & Secrets (NEVER commit!)
+*.jks
+*.keystore
+keystore.properties
