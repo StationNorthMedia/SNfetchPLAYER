@@ -33,6 +33,9 @@ object SmartTubeJsSolver {
 
     private const val TAG = "SmartTubeJsSolver"
     private const val JS_INTERFACE = "SNJsSolverBridge"
+    private const val FAILURE_COOLDOWN_MS = 120_000L
+    @Volatile
+    private var lastFailureMs: Long = 0L
 
     private const val SOLVE_FUNCTION_SCRIPT = """
         self.webSolverFactory = null;
@@ -177,6 +180,10 @@ object SmartTubeJsSolver {
         if (webView != null && loadedPlayerUrl == playerUrl) {
             return true
         }
+        val now = System.currentTimeMillis()
+        if (lastFailureMs > 0L && (now - lastFailureMs) < FAILURE_COOLDOWN_MS) {
+            return false
+        }
 
         destroyWebView()
         val cachedPreprocessed = loadCachedPreprocessed(context, playerUrl)
@@ -279,13 +286,16 @@ window.startSolverWorker = function(workerCode, initMsg) {
             val ok = withTimeoutOrNull(timeoutMs) { deferred.await() } ?: false
             if (ok) {
                 loadedPlayerUrl = playerUrl
+                lastFailureMs = 0L
                 android.util.Log.i(TAG, "SmartTube EJS solver ready for player: $playerUrl")
             } else {
+                lastFailureMs = System.currentTimeMillis()
                 android.util.Log.w(TAG, "SmartTube EJS solver failed/timed out after ${timeoutMs}ms for player: $playerUrl")
                 destroyWebView()
             }
             ok
         } catch (e: Throwable) {
+            lastFailureMs = System.currentTimeMillis()
             AppLogger.e(TAG, "Failed to initialize SmartTubeJsSolver: ${e.message}")
             destroyWebView()
             false

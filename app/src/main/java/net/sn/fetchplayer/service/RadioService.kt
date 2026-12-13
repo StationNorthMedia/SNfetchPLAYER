@@ -270,7 +270,8 @@ class RadioService : Service() {
                 if (playbackState == Player.STATE_READY) {
                     consecutiveErrorCount = 0
                 }
-                listener?.onPlaybackStateChanged(player.isPlaying, isBuffering)
+                val nextWillAutoAdvance = playbackState == Player.STATE_ENDED && !isRepeatOneActive
+                listener?.onPlaybackStateChanged(player.isPlaying, isBuffering || nextWillAutoAdvance)
 
                 if (playbackState == Player.STATE_ENDED) {
                     if (isRepeatOneActive) {
@@ -529,6 +530,10 @@ class RadioService : Service() {
     }
 
     private suspend fun loadAndPlayTrack(track: Track) {
+        withContext(Dispatchers.Main) {
+            isBufferingCached = true
+            listener?.onPlaybackStateChanged(false, true)
+        }
         val source = buildMediaSource(track)
         if (source != null) {
             withContext(Dispatchers.Main) {
