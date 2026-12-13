@@ -4375,15 +4375,15 @@
         "filename": "outro_amp_01_1651.mp4",
         "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_outros/outro_amp_01_1651.mp4",
         "fallback_url": "https://gitlab.com/station-north-net-group/snfetchplayer/-/raw/main/remote_assets/tv_outros/outro_amp_01_1651.mp4",
-        "size": 2025799,
-        "sha256": "2c1b7182e061be9ac2b74564dcfc4d997a3c9bf531f0adccdbe3d8986baf04d5"
+        "size": 1855249,
+        "sha256": "655a06f2f8399f0be05f57461543ce888c4395aa86c50f6878e733a0247f4b8e"
       },
       {
         "filename": "outro_cassette_01_118787.mp4",
         "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_outros/outro_cassette_01_118787.mp4",
         "fallback_url": "https://gitlab.com/station-north-net-group/snfetchplayer/-/raw/main/remote_assets/tv_outros/outro_cassette_01_118787.mp4",
-        "size": 1536248,
-        "sha256": "51c213999e20db475af62b649c8c26c3eb0e16426b354910f4f7e58f2fee4c35"
+        "size": 1528247,
+        "sha256": "8c35a2f85317a6b06e9c04cb1042c7080b2569193899626fa4bf9f679347d29c"
       },
       {
         "filename": "outro_cassette_02_118790.mp4",
@@ -4466,8 +4466,8 @@
         "filename": "outro_headphones_04_161062.mp4",
         "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_outros/outro_headphones_04_161062.mp4",
         "fallback_url": "https://gitlab.com/station-north-net-group/snfetchplayer/-/raw/main/remote_assets/tv_outros/outro_headphones_04_161062.mp4",
-        "size": 2461577,
-        "sha256": "daf497241db3083deaa21728883da6ca2a37ab8122bc5431423b1213a31ce378"
+        "size": 2392946,
+        "sha256": "0203592d44a70506c1a83792ebd1a985ff17e6ff32d8153aa3473ebdfe19c156"
       },
       {
         "filename": "outro_mixer_01_33517.mp4",
@@ -4494,8 +4494,8 @@
         "filename": "outro_mixer_04_122737.mp4",
         "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_outros/outro_mixer_04_122737.mp4",
         "fallback_url": "https://gitlab.com/station-north-net-group/snfetchplayer/-/raw/main/remote_assets/tv_outros/outro_mixer_04_122737.mp4",
-        "size": 1149936,
-        "sha256": "0c58715ba4114cded5d0aaa99cbd4d1f2d74ffe032b0abec5d5dc27027284011"
+        "size": 1536866,
+        "sha256": "655f0997630d6d30fb5e688f8e90f04e6204684a7d60061e6fd79d4bfeeb298f"
       },
       {
         "filename": "outro_mixer_05_27465.mp4",
@@ -4529,8 +4529,8 @@
         "filename": "outro_neon_04_32299.mp4",
         "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_outros/outro_neon_04_32299.mp4",
         "fallback_url": "https://gitlab.com/station-north-net-group/snfetchplayer/-/raw/main/remote_assets/tv_outros/outro_neon_04_32299.mp4",
-        "size": 506126,
-        "sha256": "184de708a9d77a71ef7bd96c77abaade7e51dcacf6645669651d8240c80d5742"
+        "size": 541944,
+        "sha256": "b35849029bdc20c462606a1fa2a88d048f3d75318a7358c3668fa21dc868376d"
       },
       {
         "filename": "outro_neon_05_35889.mp4",
@@ -4592,15 +4592,15 @@
         "filename": "outro_studio_04_122750.mp4",
         "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_outros/outro_studio_04_122750.mp4",
         "fallback_url": "https://gitlab.com/station-north-net-group/snfetchplayer/-/raw/main/remote_assets/tv_outros/outro_studio_04_122750.mp4",
-        "size": 1992199,
-        "sha256": "84e6c674b00e799fb98deb2d855314098a7bf5f1bcd761ad3b30bd1debb4a81d"
+        "size": 2649127,
+        "sha256": "269c80a1b5ff654963f926d5e1024822439701674fdfb618cda1def5f44912b7"
       },
       {
         "filename": "outro_synth_01_3239.mp4",
         "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_outros/outro_synth_01_3239.mp4",
         "fallback_url": "https://gitlab.com/station-north-net-group/snfetchplayer/-/raw/main/remote_assets/tv_outros/outro_synth_01_3239.mp4",
-        "size": 1788459,
-        "sha256": "ecc470a40ab77a34168a992b44cbd914bf0c5cc0af3cec7f5f8a1cfef40ed9d6"
+        "size": 2177580,
+        "sha256": "fedb13bd7c24b444fcbc8612045eba0683d480a83538e40710f5bbf00c4c27fd"
       },
       {
         "filename": "outro_synth_02_5470.mp4",
@@ -4627,8 +4627,8 @@
         "filename": "outro_turntable_01_148746.mp4",
         "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_outros/outro_turntable_01_148746.mp4",
         "fallback_url": "https://gitlab.com/station-north-net-group/snfetchplayer/-/raw/main/remote_assets/tv_outros/outro_turntable_01_148746.mp4",
-        "size": 1123641,
-        "sha256": "77a1e8dae91b4275129793e028627eb5bd6e4ab38d69ecc85610cad8360612d6"
+        "size": 1128217,
+        "sha256": "c0627634aa7fbaa5897af0544b0328d426caa140de4ecd65415fb78a5420fe1c"
       },
       {
         "filename": "outro_turntable_01_65390.mp4",
@@ -4641,8 +4641,8 @@
         "filename": "outro_turntable_02_218905.mp4",
         "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_outros/outro_turntable_02_218905.mp4",
         "fallback_url": "https://gitlab.com/station-north-net-group/snfetchplayer/-/raw/main/remote_assets/tv_outros/outro_turntable_02_218905.mp4",
-        "size": 3053715,
-        "sha256": "af1aa2d0d467c3064d27e19c29637df77953269bc08fdc350809ce75e779d2d9"
+        "size": 2443518,
+        "sha256": "38b4896d4779b0c629feb7afc2a5b3ec9ab49b0029a9c6e19e9498930dd78d5c"
       },
       {
         "filename": "outro_turntable_02_57307.mp4",
@@ -4662,8 +4662,8 @@
         "filename": "outro_turntable_03_38388.mp4",
         "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_outros/outro_turntable_03_38388.mp4",
         "fallback_url": "https://gitlab.com/station-north-net-group/snfetchplayer/-/raw/main/remote_assets/tv_outros/outro_turntable_03_38388.mp4",
-        "size": 736297,
-        "sha256": "373a3a662b41033ba6e1a9b91fd01dd19d30cf51a5ce9aa61ea30ac83691ca7d"
+        "size": 719324,
+        "sha256": "4cf52a87b4ee0508752bae44e496453455b7ea8eff7996d00552490ffa03f831"
       },
       {
         "filename": "outro_turntable_04_8437.mp4",
@@ -4697,15 +4697,15 @@
         "filename": "outro_vinyl_02_8453.mp4",
         "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_outros/outro_vinyl_02_8453.mp4",
         "fallback_url": "https://gitlab.com/station-north-net-group/snfetchplayer/-/raw/main/remote_assets/tv_outros/outro_vinyl_02_8453.mp4",
-        "size": 670114,
-        "sha256": "471b88a1ed1d6fb38d2b0378f548f8d3f2a828f032fb587a8b2ca4caf6b6b28e"
+        "size": 597805,
+        "sha256": "02d54a44370c9e15e5ada72c28f4c49eab99419ec480b9f070967eb69a02d1d9"
       },
       {
         "filename": "outro_vinyl_03_48044.mp4",
         "url": "https://raw.githubusercontent.com/StationNorthMedia/SNfetchPLAYER/main/remote_assets/tv_outros/outro_vinyl_03_48044.mp4",
         "fallback_url": "https://gitlab.com/station-north-net-group/snfetchplayer/-/raw/main/remote_assets/tv_outros/outro_vinyl_03_48044.mp4",
-        "size": 1571886,
-        "sha256": "b6254a18a3000c3ef321152efd9589338bd963e36b86de8f4e3609c10499d990"
+        "size": 1128995,
+        "sha256": "f0a95fc50ca6387245f1dd4eb518ec52330d68f043d7e816d75950502bb2361e"
       },
       {
         "filename": "outro_vinyl_03_5180.mp4",
