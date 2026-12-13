@@ -128,6 +128,19 @@
 
 ---
 
+## 🤝 Acknowledgements & Code-Based Friendship
+
+**SNfetchPLAYER** stands on the shoulders of giants. Without the tireless research, reverse-engineering, and generosity of the open-source media community, this broadcast engine simply would not exist. We owe a sincere debt of gratitude to:
+
+- **[SmartTube (`yuliskov/SmartTube`) & MediaServiceCore](https://github.com/yuliskov/SmartTube)** — for pioneering Android TV InnerTube resilience, BotGuard/PoToken workflows, and the EJS challenge solver architecture (`meriyah`, `astring`, `yt.solver.core.js`).
+- **[NewPipe & NewPipeExtractor (`TeamNewPipe/NewPipeExtractor`)](https://github.com/TeamNewPipe/NewPipeExtractor)** — for maintaining one of the cleanest open-source extraction libraries on Android, powering our Tier 1.5 fallback cascade.
+- **[yt-dlp (`yt-dlp/yt-dlp`) & `yt-dlp-ejs`](https://github.com/yt-dlp/yt-dlp)** — for continuous protocol research and powering our optional self-hosted Docker/Portainer extraction pipeline.
+- **[AndroidX Media3 / ExoPlayer (`androidx/media`)](https://github.com/androidx/media)** — for the rock-solid playback engine driving every transition and frame.
+
+To the maintainers and contributors of these projects: **thank you for keeping open media alive.** If anything we built here — from curated linear broadcast rotation to our mobile/TV hybrid UX — sparks your curiosity, consider this an open invitation to a **code-based friendship**. Issues, ideas, and pull requests are always warmly welcome.
+
+---
+
 ## 📄 License & Credits
 
 Built with ❤️ by [**StationNorthMedia**](https://station-north.net). Distributed under the [MIT License](LICENSE).
