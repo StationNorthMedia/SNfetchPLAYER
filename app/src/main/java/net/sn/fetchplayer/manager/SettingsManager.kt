@@ -195,7 +195,7 @@ object SettingsManager {
     }
 
     fun getRadioPlaylistId(context: Context): String {
-        return getPrefs(context).getString("radio_playlist_id", "default_main_top100") ?: "default_main_top100"
+        return getPrefs(context).getString("radio_playlist_id", "preset_rnb_top50") ?: "preset_rnb_top50"
     }
 
     fun setRadioPlaylistId(context: Context, playlistId: String) {
