@@ -172,6 +172,10 @@ object PoTokenManager {
                 initDeferred = deferred
 
                 try {
+                    net.sn.fetchplayer.util.BootStatusTracker.report(
+                        "BOTGUARD MINT",
+                        "Minting royal PoToken credentials..."
+                    )
                     val html = context.assets.open("potoken/po_token2.html").bufferedReader().use { it.readText() }
                     withContext(Dispatchers.Main) {
                         setupWebViewAndLoad(context, html)
@@ -181,6 +185,11 @@ object PoTokenManager {
                     if (!ok) {
                         lastFailureMs = System.currentTimeMillis()
                         AppLogger.w(TAG, "PoToken WebView initialization timed out or failed")
+                        net.sn.fetchplayer.util.BootStatusTracker.report(
+                            "BOTGUARD TIMEOUT",
+                            "PoToken WebView took too long — proceeding without...",
+                            isWarning = true
+                        )
                         destroyWebView()
                     } else {
                         lastFailureMs = 0L

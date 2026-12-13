@@ -257,6 +257,10 @@ window.startSolverWorker = function(workerCode, initMsg) {
 
             val setupScript = if (cachedPreprocessed != null) {
                 android.util.Log.i(TAG, "Loading cached preprocessed EJS player for $playerUrl")
+                net.sn.fetchplayer.util.BootStatusTracker.report(
+                    "CIPHER LAB",
+                    "Warming cached royal JS cipher..."
+                )
                 val polyfill = context.assets.open("nsigsolver/polyfill.js").bufferedReader().use { it.readText() }
                 val workerCode = "$polyfill\n$workerBaseScript"
                 """
@@ -266,6 +270,10 @@ window.startSolverWorker = function(workerCode, initMsg) {
                 """.trimIndent()
             } else {
                 android.util.Log.i(TAG, "Cold-preprocessing EJS player (${playerSource.length} bytes) for $playerUrl...")
+                net.sn.fetchplayer.util.BootStatusTracker.report(
+                    "CIPHER LAB • FIRST LAUNCH",
+                    "Forging the royal JS cipher (one-time setup — patience, darling)..."
+                )
                 val polyfill = context.assets.open("nsigsolver/polyfill.js").bufferedReader().use { it.readText() }
                 val meriyah = context.assets.open("nsigsolver/meriyah-6.1.4.min.js").bufferedReader().use { it.readText() }
                 val astring = context.assets.open("nsigsolver/astring-1.9.0.min.js").bufferedReader().use { it.readText() }
@@ -291,6 +299,11 @@ window.startSolverWorker = function(workerCode, initMsg) {
             } else {
                 lastFailureMs = System.currentTimeMillis()
                 android.util.Log.w(TAG, "SmartTube EJS solver failed/timed out after ${timeoutMs}ms for player: $playerUrl")
+                net.sn.fetchplayer.util.BootStatusTracker.report(
+                    "CIPHER BYPASS",
+                    "WebView cipher stalled — pivoting to fallback route...",
+                    isWarning = true
+                )
                 destroyWebView()
             }
             ok

@@ -244,6 +244,10 @@ object NativeInnerTubeExtractor {
 
         for (config in cascade) {
             AppLogger.d(TAG, "Attempting extraction via client [${config.displayName}] for [$youtubeId]...")
+            net.sn.fetchplayer.util.BootStatusTracker.report(
+                "CLIENT CASCADE • ${config.displayName}",
+                "Knocking on ${config.displayName} for [$youtubeId]..."
+            )
             val poToken = if (config.displayName in setOf("TV_DOWNGRADED", "TV_SAMSUNG", "MWEB", "WEB_SAFARI")) {
                 PoTokenManager.getPoToken(if (config.displayName.startsWith("TV")) (visitorData ?: youtubeId) else youtubeId)
             } else null

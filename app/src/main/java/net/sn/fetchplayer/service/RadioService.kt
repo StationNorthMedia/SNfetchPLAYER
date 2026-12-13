@@ -263,6 +263,10 @@ class RadioService : Service() {
                 }
                 AppLogger.d("RadioService", "ExoPlayer State -> $stateName (IsPlaying=${player.isPlaying})")
                 if (playbackState == Player.STATE_BUFFERING) {
+                    net.sn.fetchplayer.util.BootStatusTracker.report(
+                        "BUFFERING STREAM",
+                        "Polishing the opening frames for '${currentTrack?.title ?: "broadcast"}'..."
+                    )
                     bufferingDetector.onBufferingStart()
                 } else {
                     bufferingDetector.onBufferingEnd()
@@ -530,6 +534,10 @@ class RadioService : Service() {
     }
 
     private suspend fun loadAndPlayTrack(track: Track) {
+        net.sn.fetchplayer.util.BootStatusTracker.report(
+            "OPENING BROADCAST",
+            "Summoning '${track.title}'..."
+        )
         withContext(Dispatchers.Main) {
             isBufferingCached = true
             listener?.onPlaybackStateChanged(false, true)

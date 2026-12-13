@@ -1098,7 +1098,20 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         isSplashActive = true
         splashMinElapsed = false
         firstPlaybackReady = false
+        net.sn.fetchplayer.util.BootStatusTracker.reset()
         binding.layoutSplashOverlay.visibility = View.VISIBLE
+
+        lifecycleScope.launch {
+            net.sn.fetchplayer.util.BootStatusTracker.status.collect { st ->
+                if (!isSplashActive) return@collect
+                binding.tvSplashBootStatus?.text = st.headline
+                binding.tvSplashBootDetail?.text = st.detail
+                val colorRes = if (st.isWarning) R.color.nord12 else R.color.nord8
+                binding.tvSplashBootStatus?.setTextColor(
+                    androidx.core.content.ContextCompat.getColor(this@MainActivity, colorRes)
+                )
+            }
+        }
 
         mainHandler.postDelayed({
             splashMinElapsed = true
@@ -1109,6 +1122,11 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         }, 2200)
 
         val fallback = Runnable {
+            net.sn.fetchplayer.util.BootStatusTracker.report(
+                "ROYAL BOOT • PROCEEDING",
+                "Taking the stage while the stream finishes buffering...",
+                isWarning = true
+            )
             dismissSplashScreen("Warm-up timeout")
         }
         splashFallbackRunnable = fallback
@@ -1122,6 +1140,10 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             (srv.player.videoSize.width > 0 && srv.player.videoSize.height > 0)
         if (playing && hasVideoFrame) {
             firstPlaybackReady = true
+            net.sn.fetchplayer.util.BootStatusTracker.report(
+                "ON AIR",
+                "The curtain rises. Enjoy the broadcast."
+            )
             if (isSplashActive && splashMinElapsed) {
                 dismissSplashScreen("First stream playing")
             }

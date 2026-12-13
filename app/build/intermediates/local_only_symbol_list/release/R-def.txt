@@ -230,6 +230,7 @@ id layoutRelatedContainer
 id layoutSectionAirBeam
 id layoutSectionMessenger
 id layoutSettingsDashboardGrid
+id layoutSplashBootInfo
 id layoutSplashOverlay
 id layoutSystemCacheUpdateSettings
 id layoutTouchHud
@@ -332,6 +333,8 @@ id tvResultBio
 id tvResultSubtitle
 id tvResultTitle
 id tvSavedStatusBadge
+id tvSplashBootDetail
+id tvSplashBootStatus
 id tvStreamDebugOverlay
 id tvTimeItem
 id tvTitle

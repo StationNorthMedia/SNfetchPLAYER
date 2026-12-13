@@ -64,15 +64,15 @@
         "source": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-main-40:/layout/dialog_lexicon_browser.xml"
     },
     {
+        "merged": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-mergeReleaseResources-38:/layout/activity_main.xml",
+        "source": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-main-40:/layout/activity_main.xml"
+    },
+    {
         "merged": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-mergeReleaseResources-38:/layout/item_lexicon_studio_result.xml",
         "source": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-main-40:/layout/item_lexicon_studio_result.xml"
     },
     {
         "merged": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-mergeReleaseResources-38:/layout/item_nord_spinner.xml",
         "source": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-main-40:/layout/item_nord_spinner.xml"
-    },
-    {
-        "merged": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-mergeReleaseResources-38:/layout/activity_main.xml",
-        "source": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-main-40:/layout/activity_main.xml"
     }
 ]
