@@ -126,6 +126,9 @@
 1. Download the APK file on your Android device or TV box.
 2. Install the APK and launch **SNfetchPLAYER**!
 
+### 🎨 Baltimore Street Kit (Spray Stencil & Printable Stickers)
+Want to bring **Station North** into the physical world? Check out [`docs/street_kit/`](docs/street_kit/README.md) for printable A4 **spray stencils** (with built-in bridges), **sticker sheets**, and the **Baltimore POV Gallery**.
+
 ---
 
 ## 🤝 Acknowledgements & Code-Based Friendship
