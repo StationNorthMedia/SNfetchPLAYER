@@ -94,6 +94,10 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     private var activeSettingsModuleId = 0
     private var isShowingSavedCatalogTab = false
     private var pendingBridgeIntent: Intent? = null
+    private var isSplashActive = false
+    private var splashMinElapsed = false
+    private var firstPlaybackReady = false
+    private var splashFallbackRunnable: Runnable? = null
 
     private var chroniclesMediaPlayer: android.media.MediaPlayer? = null
     private var chroniclesItems: List<net.sn.fetchplayer.model.ChronicleCardItem> = emptyList()
@@ -1085,16 +1089,37 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     }
 
     private fun setupKineticSplashScreen() {
+        isSplashActive = true
+        splashMinElapsed = false
+        firstPlaybackReady = radioService?.player?.isPlaying == true
         binding.layoutSplashOverlay.visibility = View.VISIBLE
+
         mainHandler.postDelayed({
-            val fadeOut = AnimationUtils.loadAnimation(this, R.anim.fade_out)
-            binding.layoutSplashOverlay.startAnimation(fadeOut)
-            binding.layoutSplashOverlay.visibility = View.GONE
-            AppLogger.d("MainActivity", "Kinetic Splash Screen intro completed")
-            if (!isFullscreen && !isSettingsModeActive) {
-                binding.fabPlayPause.post { binding.fabPlayPause.requestFocus() }
+            splashMinElapsed = true
+            if (firstPlaybackReady || isSettingsModeActive) {
+                dismissSplashScreen("Warm-up ready")
             }
         }, 2200)
+
+        val fallback = Runnable {
+            dismissSplashScreen("Warm-up timeout")
+        }
+        splashFallbackRunnable = fallback
+        mainHandler.postDelayed(fallback, 18_000)
+    }
+
+    private fun dismissSplashScreen(reason: String = "Completed") {
+        if (!isSplashActive) return
+        isSplashActive = false
+        splashFallbackRunnable?.let { mainHandler.removeCallbacks(it) }
+        splashFallbackRunnable = null
+        val fadeOut = AnimationUtils.loadAnimation(this, R.anim.fade_out)
+        binding.layoutSplashOverlay.startAnimation(fadeOut)
+        binding.layoutSplashOverlay.visibility = View.GONE
+        AppLogger.d("MainActivity", "Kinetic Splash Screen dismissed ($reason)")
+        if (!isFullscreen && !isSettingsModeActive) {
+            binding.fabPlayPause.post { binding.fabPlayPause.requestFocus() }
+        }
     }
 
     private fun setupTerminalLogger() {
@@ -3104,6 +3129,10 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     override fun onPlaybackStateChanged(isPlaying: Boolean, isBuffering: Boolean) {
         runOnUiThread {
             if (isPlaying) {
+                firstPlaybackReady = true
+                if (isSplashActive && splashMinElapsed) {
+                    dismissSplashScreen("First stream playing")
+                }
                 binding.fabPlayPause.setIconResource(R.drawable.ic_pause)
                 binding.hudPlayPause.setIconResource(R.drawable.ic_pause)
                 binding.settingsHub.btnCuratorPlayPause.setIconResource(R.drawable.ic_pause)

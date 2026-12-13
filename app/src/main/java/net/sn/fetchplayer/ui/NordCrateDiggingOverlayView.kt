@@ -78,7 +78,13 @@ class NordCrateDiggingOverlayView @JvmOverloads constructor(
 
     private val logoBitmap: Bitmap? by lazy {
         try {
-            BitmapFactory.decodeResource(resources, R.drawable.sn_logo)
+            val drawable = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.sn_logo)
+                ?: return@lazy null
+            val bmp = Bitmap.createBitmap(800, 500, Bitmap.Config.ARGB_8888)
+            val c = Canvas(bmp)
+            drawable.setBounds(0, 0, c.width, c.height)
+            drawable.draw(c)
+            bmp
         } catch (e: Exception) {
             null
         }
