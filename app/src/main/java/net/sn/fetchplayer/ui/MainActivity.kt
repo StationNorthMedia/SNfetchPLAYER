@@ -1810,7 +1810,9 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     private fun triggerLowerThirdsBauchbinde(track: Track) {
         bauchbindeRunnable?.let { mainHandler.removeCallbacks(it) }
 
-        if (!SettingsManager.isSlantedBauchbindenEnabled(this)) {
+        if (!SettingsManager.isSlantedBauchbindenEnabled(this) ||
+            (track.isStationContent && !SettingsManager.isBauchbindeOnStationContentEnabled(this))
+        ) {
             binding.cardLowerThirds.visibility = View.GONE
             return
         }
@@ -2187,7 +2189,21 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
                 bauchbindeRunnable?.let { mainHandler.removeCallbacks(it) }
                 binding.cardLowerThirds.visibility = View.GONE
             }
-            Toast.makeText(this, if (isChecked) "Bauchbinden Enabled" else "Bauchbinden Disabled", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, if (isChecked) "Lower-Thirds Enabled" else "Lower-Thirds Disabled", Toast.LENGTH_SHORT).show()
+        }
+
+        hub.switchBauchbindeOnStationContent.isChecked = SettingsManager.isBauchbindeOnStationContentEnabled(this)
+        hub.switchBauchbindeOnStationContent.setOnCheckedChangeListener { _, isChecked ->
+            SettingsManager.setBauchbindeOnStationContentEnabled(this, isChecked)
+            if (!isChecked && radioService?.currentTrack?.isStationContent == true) {
+                bauchbindeRunnable?.let { mainHandler.removeCallbacks(it) }
+                binding.cardLowerThirds.visibility = View.GONE
+            }
+            Toast.makeText(
+                this,
+                if (isChecked) "Lower-Thirds on Bumpers/IDs Enabled" else "Lower-Thirds on Bumpers/IDs Disabled",
+                Toast.LENGTH_SHORT
+            ).show()
         }
 
         val currentTimeout = SettingsManager.getOsdTimeoutSeconds(this)
@@ -2249,9 +2265,9 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             hub.btnOpenCrateHub, hub.btnCreateNewPlaylist, hub.spinnerTvPlaylist, hub.spinnerRadioPlaylist, hub.spinnerCuratorPlaylistSelect,
             hub.btnQualityAuto, hub.btnQuality360, hub.btnQuality480, hub.btnQuality720, hub.btnQuality1080, hub.btnQuality4K,
             hub.btnOsd3s, hub.btnOsd5s, hub.btnOsd10s, hub.btnOsdAlways,
-            hub.spinnerTvBumperPack, hub.spinnerJinglePack,
+            hub.spinnerJinglePack,
             hub.switchFftVisualizer, hub.switchBassPulse, hub.switchQueenQuotes, hub.switchStreamDebugOverlay,
-            hub.switchSlantedBauchbinden, hub.btnTabImported, hub.btnTabSaved, hub.btnLoadPlaylist,
+            hub.switchSlantedBauchbinden, hub.switchBauchbindeOnStationContent, hub.btnTabImported, hub.btnTabSaved, hub.btnLoadPlaylist,
             hub.btnChroniclesFullscreenInline, hub.btnPrevTrackInline, hub.btnTogglePlayAllInline, hub.btnNextTrackInline, hub.btnAutoScrollToggleInline, hub.btnOpenQueenTutorial,
             hub.cbInnerTube, hub.cbStationNorth, hub.cbYtdlpApi, hub.cbInvidious, hub.cbCobalt, hub.cbPiped,
             hub.btnTestInnerTube, hub.btnTestStationNorth, hub.btnTestYtdlpApi, hub.btnTestInvidious, hub.btnTestCobalt, hub.btnTestPiped, hub.btnHelpYtdlpApi,
@@ -2887,30 +2903,47 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     private fun refreshPackSpinners() {
         val hub = binding.settingsHub
         val tvPacks = SettingsManager.getAvailableTvPacks(this)
-        val selectedTv = SettingsManager.getSelectedTvPack(this)
-        val tvAdapter = android.widget.ArrayAdapter(this, R.layout.item_nord_spinner, tvPacks).apply {
-            setDropDownViewResource(R.layout.item_nord_spinner_dropdown)
-        }
-        hub.spinnerTvBumperPack.onItemSelectedListener = null
-        hub.spinnerTvBumperPack.adapter = tvAdapter
-        val tvIdx = tvPacks.indexOf(selectedTv).coerceAtLeast(0)
-        hub.spinnerTvBumperPack.setSelection(tvIdx, false)
-        hub.spinnerTvBumperPack.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                val chosen = tvPacks.getOrNull(position) ?: return
-                if (chosen != SettingsManager.getSelectedTvPack(this@MainActivity)) {
-                    SettingsManager.setSelectedTvPack(this@MainActivity, chosen)
-                    radioService?.stationContentManager?.clearTvIdPool()
-                    Toast.makeText(this@MainActivity, "TV Paket: $chosen — Sync läuft...", Toast.LENGTH_SHORT).show()
-                    net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this@MainActivity, forceRestart = true) { progress ->
-                        updateAssetSyncUi(progress)
-                        if (!progress.isSyncing) {
-                            radioService?.stationContentManager?.clearTvIdPool()
-                        }
+        val selectedTvPacks = SettingsManager.getSelectedTvPacks(this).toMutableSet()
+        hub.layoutTvBumperPacksContainer.removeAllViews()
+        val nordTextColor = androidx.core.content.ContextCompat.getColor(this, R.color.nord6)
+        val nordTint = android.content.res.ColorStateList.valueOf(
+            androidx.core.content.ContextCompat.getColor(this, R.color.nord12)
+        )
+        for (packName in tvPacks) {
+            val cb = com.google.android.material.checkbox.MaterialCheckBox(this).apply {
+                text = packName
+                isChecked = packName in selectedTvPacks
+                setTextColor(nordTextColor)
+                textSize = 12f
+                buttonTintList = nordTint
+                isFocusable = true
+                setPadding(8, 6, 8, 6)
+            }
+            setupTvFocusHighlight(cb)
+            cb.setOnCheckedChangeListener { _, isChecked ->
+                val current = SettingsManager.getSelectedTvPacks(this@MainActivity).toMutableSet()
+                if (isChecked) {
+                    current.add(packName)
+                } else {
+                    if (current.size <= 1) {
+                        cb.isChecked = true
+                        Toast.makeText(this@MainActivity, "At least one TV pack must remain active.", Toast.LENGTH_SHORT).show()
+                        return@setOnCheckedChangeListener
+                    }
+                    current.remove(packName)
+                }
+                SettingsManager.setSelectedTvPacks(this@MainActivity, current)
+                radioService?.stationContentManager?.clearTvIdPool()
+                val label = current.sorted().joinToString(" + ")
+                Toast.makeText(this@MainActivity, "TV Packs: $label — Syncing...", Toast.LENGTH_SHORT).show()
+                net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this@MainActivity, forceRestart = true) { progress ->
+                    updateAssetSyncUi(progress)
+                    if (!progress.isSyncing) {
+                        radioService?.stationContentManager?.clearTvIdPool()
                     }
                 }
             }
-            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+            hub.layoutTvBumperPacksContainer.addView(cb)
         }
 
         val jinglePacks = SettingsManager.getAvailableJinglePacks(this)
@@ -2928,7 +2961,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
                 if (chosen != SettingsManager.getSelectedJinglePack(this@MainActivity)) {
                     SettingsManager.setSelectedJinglePack(this@MainActivity, chosen)
                     radioService?.stationContentManager?.clearRadioJinglePool()
-                    Toast.makeText(this@MainActivity, "Jingle Paket: $chosen — Sync läuft...", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, "Radio Jingle Pack: $chosen — Syncing...", Toast.LENGTH_SHORT).show()
                     net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this@MainActivity, forceRestart = true) { progress ->
                         updateAssetSyncUi(progress)
                         if (!progress.isSyncing) {

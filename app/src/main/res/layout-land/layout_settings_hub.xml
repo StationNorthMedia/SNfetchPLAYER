@@ -1590,7 +1590,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="🎬 TV Bumper / ID Paket (GitHub OTA)"
+                            android:text="🎬 TV Bumper &amp; ID Packs (GitHub OTA)"
                             android:textColor="@color/nord12"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -1599,18 +1599,16 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Wähle das aktive TV-ID-/Bumper-Paket. Neue Ordner auf GitHub (tv_*) erscheinen nach Sync automatisch hier."
+                            android:text="Select one or more TV bumper / ID packs to mix into rotation. New GitHub folders (tv_*) appear after Sync."
                             android:textColor="@color/nord4"
                             android:textSize="10sp" />
 
-                        <Spinner
-                            android:id="@+id/spinnerTvBumperPack"
+                        <LinearLayout
+                            android:id="@+id/layoutTvBumperPacksContainer"
                             android:layout_width="match_parent"
-                            android:layout_height="40dp"
+                            android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
-                            android:background="@color/nord0"
-                            android:focusable="true"
-                            android:popupBackground="@color/nord1" />
+                            android:orientation="vertical" />
 
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -1639,7 +1637,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_centerVertical="true"
-                                android:text="🔍 Stream Debug Overlay (Tier &amp; Auflösung)"
+                                android:text="🔍 Stream Debug Overlay (Tier &amp; Resolution)"
                                 android:textColor="@color/nord12"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
@@ -1690,7 +1688,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_centerVertical="true"
-                                android:text="🎨 Slanted Bauchbinden OSD Banner"
+                                android:text="🎨 Slanted Lower-Thirds OSD Banner"
                                 android:textColor="@color/nord12"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
@@ -1711,6 +1709,45 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:text="Display dynamic lower-third title card with artist &amp; song metadata during video playback."
+                            android:textColor="@color/nord4"
+                            android:textSize="10sp" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="10dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="@color/nord2" />
+
+                        <RelativeLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_centerVertical="true"
+                                android:text="🏷️ Lower-Thirds on Bumpers &amp; IDs"
+                                android:textColor="@color/nord12"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <com.google.android.material.switchmaterial.SwitchMaterial
+                                android:id="@+id/switchBauchbindeOnStationContent"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_alignParentEnd="true"
+                                android:checked="true"
+                                android:text="ON"
+                                android:textColor="@color/nord4"
+                                android:textSize="11sp" />
+                        </RelativeLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Show lower-third info banner during TV station IDs, bumpers, and outros."
                             android:textColor="@color/nord4"
                             android:textSize="10sp" />
 
@@ -1890,7 +1927,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="🎙️ Radio Jingle Paket (GitHub OTA)"
+                            android:text="🎙️ Radio Jingle Pack (GitHub OTA)"
                             android:textColor="@color/nord8"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -1899,7 +1936,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Wähle das aktive Radio-Jingle-Paket. Neue Ordner auf GitHub (jingles*) erscheinen nach Sync automatisch hier."
+                            android:text="Select the active Radio Jingle pack. New GitHub folders (jingles*) appear automatically after Sync."
                             android:textColor="@color/nord4"
                             android:textSize="10sp" />
 
@@ -2126,7 +2163,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Vol. 01 // Native Audio &amp; Comic Engine (98 Absätze • 44 Artworks)"
+                    android:text="Vol. 01 // Native Audio &amp; Comic Engine (98 Paragraphs • 44 Artworks)"
                     android:textColor="@color/nord13"
                     android:textSize="11sp"
                     android:textStyle="bold" />

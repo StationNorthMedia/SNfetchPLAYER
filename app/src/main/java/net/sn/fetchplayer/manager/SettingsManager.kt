@@ -110,10 +110,31 @@ object SettingsManager {
     }
 
     fun setSelectedTvPack(context: Context, packName: String) {
+        setSelectedTvPacks(context, setOf(packName))
+    }
+
+    fun getSelectedTvPacks(context: Context): Set<String> {
+        val saved = getPrefs(context).getStringSet("selected_tv_packs", null)
+        if (!saved.isNullOrEmpty()) return saved.toSet()
+        return setOf(getSelectedTvPack(context))
+    }
+
+    fun setSelectedTvPacks(context: Context, packs: Set<String>) {
+        val clean = packs.map { it.trim() }.filter { it.isNotEmpty() }.toSet().ifEmpty { setOf("tv_ids") }
+        val primary = clean.first()
         getPrefs(context).edit()
-            .putString(KEY_SELECTED_TV_PACK, packName)
-            .putBoolean(KEY_NEW_TV_BUMPER_ENABLED, packName == "tv_bumper")
+            .putStringSet("selected_tv_packs", clean)
+            .putString(KEY_SELECTED_TV_PACK, primary)
+            .putBoolean(KEY_NEW_TV_BUMPER_ENABLED, "tv_bumper" in clean)
             .apply()
+    }
+
+    fun isBauchbindeOnStationContentEnabled(context: Context): Boolean {
+        return getPrefs(context).getBoolean("bauchbinde_on_station_content", true)
+    }
+
+    fun setBauchbindeOnStationContentEnabled(context: Context, enabled: Boolean) {
+        getPrefs(context).edit().putBoolean("bauchbinde_on_station_content", enabled).apply()
     }
 
     fun getSelectedJinglePack(context: Context): String {
@@ -125,8 +146,8 @@ object SettingsManager {
     }
 
     fun getAvailableTvPacks(context: Context): List<String> {
-        val raw = getPrefs(context).getString(KEY_AVAILABLE_TV_PACKS, "tv_ids,tv_bumper") ?: "tv_ids,tv_bumper"
-        return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("tv_ids", "tv_bumper") }
+        val raw = getPrefs(context).getString(KEY_AVAILABLE_TV_PACKS, "tv_ids,tv_bumper,tv_outros") ?: "tv_ids,tv_bumper,tv_outros"
+        return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("tv_ids", "tv_bumper", "tv_outros") }
     }
 
     fun setAvailableTvPacks(context: Context, packs: List<String>) {

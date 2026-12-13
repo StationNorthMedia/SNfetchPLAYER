@@ -193,13 +193,14 @@ class StationContentManager(private val context: Context) {
 
     private fun getTvStationIdSources(): List<StationIdSource> {
         val sources = mutableListOf<StationIdSource>()
+        val selectedTvPacks = SettingsManager.getSelectedTvPacks(context)
 
-        // 0. If a custom TV pack (e.g. tv_bumper or any user-created tv_* pack) is selected, prefer it exclusively when populated
-        val selectedTvPack = SettingsManager.getSelectedTvPack(context)
-        if (selectedTvPack != "tv_ids") {
+        // 0. Collect clips from every selected custom TV pack (e.g. tv_bumper, tv_outros, etc.)
+        for (packName in selectedTvPacks) {
+            if (packName == "tv_ids") continue
             val packDirs = listOf(
-                File(context.filesDir, "remote_assets/$selectedTvPack"),
-                File(context.getExternalFilesDir(null), "remote_assets/$selectedTvPack")
+                File(context.filesDir, "remote_assets/$packName"),
+                File(context.getExternalFilesDir(null), "remote_assets/$packName")
             )
             for (dir in packDirs) {
                 if (dir.exists() && dir.isDirectory) {
@@ -215,10 +216,12 @@ class StationContentManager(private val context: Context) {
                     }
                 }
             }
-            if (sources.isNotEmpty()) {
-                AppLogger.d("StationContentManager", "Using selected TV pack '$selectedTvPack' (${sources.size} clips)")
-                return sources
-            }
+        }
+
+        // If tv_ids is not selected and we already found clips from the selected pack(s), return them
+        if ("tv_ids" !in selectedTvPacks && sources.isNotEmpty()) {
+            AppLogger.d("StationContentManager", "Using selected TV packs $selectedTvPacks (${sources.size} clips)")
+            return sources
         }
 
         // 1. Check downloaded/local files on internal/external storage
