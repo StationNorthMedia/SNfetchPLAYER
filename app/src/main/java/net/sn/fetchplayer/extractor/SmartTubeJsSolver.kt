@@ -275,7 +275,7 @@ window.startSolverWorker = function(workerCode, initMsg) {
                 setupWebViewAndLoad(context, html, playerUrl, setupScript)
             }
 
-            val timeoutMs = if (cachedPreprocessed != null) 10_000L else 40_000L
+            val timeoutMs = if (cachedPreprocessed != null) 15_000L else 40_000L
             val ok = withTimeoutOrNull(timeoutMs) { deferred.await() } ?: false
             if (ok) {
                 loadedPlayerUrl = playerUrl

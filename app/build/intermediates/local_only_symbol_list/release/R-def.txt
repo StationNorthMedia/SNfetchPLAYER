@@ -33,6 +33,7 @@ color teal_200
 color teal_700
 color white
 drawable badge_update_bg
+drawable bg_nord_spinner_dropdown_item
 drawable bg_rounded_edittext
 drawable bg_spinner_nord
 drawable ic_arrow_back
@@ -58,6 +59,7 @@ drawable ic_share
 drawable ic_storage
 drawable ic_tv
 drawable sn_logo
+drawable sn_logo_header
 drawable tv_banner
 id audioVisualizer
 id btnArtistYoutube
@@ -233,7 +235,9 @@ id layoutSystemCacheUpdateSettings
 id layoutTouchHud
 id layoutTrackItems
 id layoutTracklistContainer
+id layoutTvBumperPacksContainer
 id layoutTvDisplaySettings
+id llHeaderText
 id pbAirBeamScanning
 id pbChroniclesSync
 id pbDownloadProgress
@@ -253,14 +257,17 @@ id scrollArtistDetail
 id settingsHub
 id spinnerAirBeamPlaylist
 id spinnerCuratorPlaylistSelect
+id spinnerJinglePack
 id spinnerMessengerPlaylist
 id spinnerRadioPlaylist
 id spinnerTvPlaylist
 id switchBassPulse
+id switchBauchbindeOnStationContent
 id switchEnableCache
 id switchFftVisualizer
 id switchQueenQuotes
 id switchSlantedBauchbinden
+id switchStreamDebugOverlay
 id toggleChapterGroup
 id toggleCrateModeGroup
 id toggleCuratorTabGroup
@@ -325,6 +332,7 @@ id tvResultBio
 id tvResultSubtitle
 id tvResultTitle
 id tvSavedStatusBadge
+id tvStreamDebugOverlay
 id tvTimeItem
 id tvTitle
 id tvTrackArtist

@@ -35,22 +35,26 @@ object RemoteAssetSyncManager {
     private var syncJob: Job? = null
 
     fun checkLocalAssetsStatus(context: Context): SyncProgress {
-        val jinglesDir = File(context.filesDir, "remote_assets/jingles").apply { mkdirs() }
-        val tvIdsDir = File(context.filesDir, "remote_assets/tv_ids").apply { mkdirs() }
+        val selectedJinglePack = SettingsManager.getSelectedJinglePack(context)
+        val selectedTvPacks = SettingsManager.getSelectedTvPacks(context)
+        val jinglesDir = File(context.filesDir, "remote_assets/$selectedJinglePack").apply { mkdirs() }
         val comicDir = File(context.filesDir, "remote_assets/comic").apply { mkdirs() }
         val comicAudioDir = File(comicDir, "audio").apply { mkdirs() }
 
-        val localJingles = jinglesDir.listFiles()?.count { it.length() > 5 * 1024 } ?: 0
-        val localTvIds = tvIdsDir.listFiles()?.count { it.length() > 5 * 1024 } ?: 0
+        val localJingles = jinglesDir.listFiles()?.count { it.isFile && it.length() > 5 * 1024 } ?: 0
+        val localTvIds = selectedTvPacks.sumOf { packName ->
+            val dir = File(context.filesDir, "remote_assets/$packName").apply { mkdirs() }
+            dir.listFiles()?.count { it.isFile && it.length() > 5 * 1024 } ?: 0
+        }
         val localComicImages = comicDir.listFiles()?.count { it.isFile && it.length() > 1 * 1024 } ?: 0
         val localComicAudio = comicAudioDir.listFiles()?.count { it.isFile && it.length() > 5 * 1024 } ?: 0
         val localComicTotal = localComicImages + localComicAudio
 
         val currentCount = localJingles + localTvIds + localComicTotal
-        val knownTotal = 335 // 163 Jingles + 42 TV IDs + 130 Comic Assets
+        val knownTotal = 335 // Baseline count
 
         val percent = if (knownTotal > 0) ((currentCount.toFloat() / knownTotal) * 100).toInt().coerceIn(0, 100) else 0
-        val statusMsg = "Local Storage: $localJingles/163 Jingles • $localTvIds/42 TV IDs • $localComicTotal/130 Chronicles ($percent% ready)"
+        val statusMsg = "Local Storage: $localJingles Jingles • $localTvIds TV Bumpers/IDs • $localComicTotal Chronicles ($percent% ready)"
 
         val state = SyncProgress(
             totalCount = knownTotal,
@@ -119,22 +123,25 @@ object RemoteAssetSyncManager {
                     SettingsManager.setAvailableJinglePacks(context, discoveredJinglePacks.sorted())
                 }
 
-                val selectedTvPack = SettingsManager.getSelectedTvPack(context)
+                val selectedTvPacks = SettingsManager.getSelectedTvPacks(context)
                 val selectedJinglePack = SettingsManager.getSelectedJinglePack(context)
 
                 val jinglesArray = jinglePacksObj?.optJSONArray(selectedJinglePack) ?: json.optJSONArray("jingles")
-                val tvPackArray = tvPacksObj?.optJSONArray(selectedTvPack) ?: json.optJSONArray(selectedTvPack) ?: json.optJSONArray("tv_ids")
                 val comicArray = json.optJSONArray("comic")
                 val playlistsArray = json.optJSONArray("playlists")
 
                 val downloadList = mutableListOf<Pair<String, File>>() // Primary URL to Local Target File
 
                 val jinglesDir = File(context.filesDir, "remote_assets/$selectedJinglePack").apply { mkdirs() }
-                val tvPackDir = File(context.filesDir, "remote_assets/$selectedTvPack").apply { mkdirs() }
                 val comicDir = File(context.filesDir, "remote_assets/comic").apply { mkdirs() }
 
                 val jinglesCount = collectDeltaDownloads(jinglesArray, jinglesDir, 5 * 1024L, deleteStale = true, downloadList)
-                val tvPackCount = collectDeltaDownloads(tvPackArray, tvPackDir, 5 * 1024L, deleteStale = true, downloadList)
+                var tvPackCount = 0
+                for (packName in selectedTvPacks) {
+                    val tvPackArray = tvPacksObj?.optJSONArray(packName) ?: json.optJSONArray(packName) ?: continue
+                    val tvPackDir = File(context.filesDir, "remote_assets/$packName").apply { mkdirs() }
+                    tvPackCount += collectDeltaDownloads(tvPackArray, tvPackDir, 5 * 1024L, deleteStale = true, downloadList)
+                }
 
                 if (comicArray != null) {
                     for (i in 0 until comicArray.length()) {
@@ -159,6 +166,7 @@ object RemoteAssetSyncManager {
                 val totalCount = jinglesCount + tvPackCount + (comicArray?.length() ?: 0)
                 val alreadyDownloaded = totalCount - downloadList.size
 
+                val tvPacksLabel = selectedTvPacks.sorted().joinToString("+")
                 if (downloadList.isEmpty()) {
                     val plNote = if (playlistsSyncedCount > 0) " ($playlistsSyncedCount playlists updated)" else ""
                     updateProgress(
@@ -166,7 +174,7 @@ object RemoteAssetSyncManager {
                             totalCount = totalCount,
                             downloadedCount = totalCount,
                             progressPercent = 100,
-                            statusMessage = "All $totalCount Remote Assets ($selectedJinglePack, $selectedTvPack & Chronicles) up to date!$plNote",
+                            statusMessage = "All $totalCount Remote Assets ($selectedJinglePack, $tvPacksLabel & Chronicles) up to date!$plNote",
                             isSyncing = false
                         ),
                         onProgressUpdate
@@ -175,6 +183,7 @@ object RemoteAssetSyncManager {
                 }
 
                 for ((index, pair) in downloadList.withIndex()) {
+                    if (!kotlinx.coroutines.currentCoroutineContext()[Job]?.isActive!!) throw kotlinx.coroutines.CancellationException()
                     val (fileUrl, targetFile) = pair
                     val currentDownloaded = alreadyDownloaded + index + 1
                     val percent = ((currentDownloaded.toFloat() / totalCount) * 100).toInt().coerceIn(0, 100)
@@ -206,6 +215,8 @@ object RemoteAssetSyncManager {
                 )
                 AppLogger.d(TAG, "Completed downloading all remote assets.")
 
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLogger.e(TAG, "Error during asset sync", e)
                 updateProgress(SyncProgress(statusMessage = "Sync Error: ${e.message}", isSyncing = false), onProgressUpdate)

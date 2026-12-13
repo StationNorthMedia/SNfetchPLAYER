@@ -28,6 +28,8 @@ MERGED from [androidx.media3:media3-datasource:1.2.1] /home/plex/.gradle/caches/
 MERGED from [androidx.media3:media3-decoder:1.2.1] /home/plex/.gradle/caches/transforms-3/1e20f2bfe586177128262df50efedee3/transformed/media3-decoder-1.2.1/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.media3:media3-database:1.2.1] /home/plex/.gradle/caches/transforms-3/99ea6a6a419667ddf188df8f8ff357a4/transformed/media3-database-1.2.1/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.media3:media3-common:1.2.1] /home/plex/.gradle/caches/transforms-3/168d6cfbcc8e27e99e6864179488d726/transformed/media3-common-1.2.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.media3:media3-exoplayer-hls:1.2.1] /home/plex/.gradle/caches/transforms-3/cb4fef02ee8c476144606ebfb2a0db1d/transformed/media3-exoplayer-hls-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-exoplayer-dash:1.2.1] /home/plex/.gradle/caches/transforms-3/213e42bc9ab493c0638817e9c99d12e2/transformed/media3-exoplayer-dash-1.2.1/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.media3:media3-exoplayer:1.2.1] /home/plex/.gradle/caches/transforms-3/6d6945bafdf49ad36f228fa99a4cac3b/transformed/media3-exoplayer-1.2.1/AndroidManifest.xml:17:1-24:12
 MERGED from [androidx.media:media:1.7.0] /home/plex/.gradle/caches/transforms-3/7d1628a2b7c58519adba8912dfe08131/transformed/media-1.7.0/AndroidManifest.xml:2:1-7:12
 MERGED from [com.google.android.gms:play-services-nearby:19.3.0] /home/plex/.gradle/caches/transforms-3/5e1c8b9874d83315fb7462b038d79c9c/transformed/play-services-nearby-19.3.0/AndroidManifest.xml:2:1-12:12
@@ -370,6 +372,10 @@ MERGED from [androidx.media3:media3-database:1.2.1] /home/plex/.gradle/caches/tr
 MERGED from [androidx.media3:media3-database:1.2.1] /home/plex/.gradle/caches/transforms-3/99ea6a6a419667ddf188df8f8ff357a4/transformed/media3-database-1.2.1/AndroidManifest.xml:20:5-44
 MERGED from [androidx.media3:media3-common:1.2.1] /home/plex/.gradle/caches/transforms-3/168d6cfbcc8e27e99e6864179488d726/transformed/media3-common-1.2.1/AndroidManifest.xml:20:5-44
 MERGED from [androidx.media3:media3-common:1.2.1] /home/plex/.gradle/caches/transforms-3/168d6cfbcc8e27e99e6864179488d726/transformed/media3-common-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer-hls:1.2.1] /home/plex/.gradle/caches/transforms-3/cb4fef02ee8c476144606ebfb2a0db1d/transformed/media3-exoplayer-hls-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer-hls:1.2.1] /home/plex/.gradle/caches/transforms-3/cb4fef02ee8c476144606ebfb2a0db1d/transformed/media3-exoplayer-hls-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer-dash:1.2.1] /home/plex/.gradle/caches/transforms-3/213e42bc9ab493c0638817e9c99d12e2/transformed/media3-exoplayer-dash-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer-dash:1.2.1] /home/plex/.gradle/caches/transforms-3/213e42bc9ab493c0638817e9c99d12e2/transformed/media3-exoplayer-dash-1.2.1/AndroidManifest.xml:20:5-44
 MERGED from [androidx.media3:media3-exoplayer:1.2.1] /home/plex/.gradle/caches/transforms-3/6d6945bafdf49ad36f228fa99a4cac3b/transformed/media3-exoplayer-1.2.1/AndroidManifest.xml:20:5-44
 MERGED from [androidx.media3:media3-exoplayer:1.2.1] /home/plex/.gradle/caches/transforms-3/6d6945bafdf49ad36f228fa99a4cac3b/transformed/media3-exoplayer-1.2.1/AndroidManifest.xml:20:5-44
 MERGED from [androidx.media:media:1.7.0] /home/plex/.gradle/caches/transforms-3/7d1628a2b7c58519adba8912dfe08131/transformed/media-1.7.0/AndroidManifest.xml:5:5-44

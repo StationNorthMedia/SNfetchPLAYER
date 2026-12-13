@@ -8,6 +8,7 @@
     proguardFiles="build/intermediates/default_proguard_files/global/proguard-android-optimize.txt-8.2.2:proguard-rules.pro"
     partialResultsDir="build/intermediates/lint_vital_partial_results/release/out">
   <buildFeatures
+      coreLibraryDesugaring="true"
       viewBinding="true"
       namespacing="REQUIRED"/>
   <sourceProviders>
@@ -27,6 +28,6 @@
       applicationId="net.sn.fetchplayer"
       generatedSourceFolders="build/generated/ap_generated_sources/release/out:build/generated/source/buildConfig/release:build/generated/data_binding_base_class_source_out/release/out"
       generatedResourceFolders="build/generated/res/resValues/release"
-      desugaredMethodsFiles="/home/plex/.gradle/caches/transforms-3/9800946bb6bb399df0a0c9d35948c37c/transformed/D8BackportedDesugaredMethods.txt">
+      desugaredMethodsFiles="/home/plex/.gradle/caches/transforms-3/71dd705585639ae1b49d79ea57340ba9/transformed/desugar_jdk_libs_configuration_nio-2.0.4-desugar-lint.txt:/home/plex/.gradle/caches/transforms-3/f968c4209c097a4933af9d50fabae171/transformed/D8BackportedDesugaredMethods.txt">
   </artifact>
 </variant>

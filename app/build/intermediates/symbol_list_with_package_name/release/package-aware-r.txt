@@ -3102,6 +3102,7 @@ drawable abc_vector_test
 drawable avd_hide_password
 drawable avd_show_password
 drawable badge_update_bg
+drawable bg_nord_spinner_dropdown_item
 drawable bg_rounded_edittext
 drawable bg_spinner_nord
 drawable btn_checkbox_checked_mtrl
@@ -3339,6 +3340,7 @@ drawable notification_template_icon_low_bg
 drawable notification_tile_bg
 drawable notify_panel_notification_icon_bg
 drawable sn_logo
+drawable sn_logo_header
 drawable test_level_drawable
 drawable tooltip_frame_dark
 drawable tooltip_frame_light
@@ -3810,6 +3812,7 @@ id layoutSystemCacheUpdateSettings
 id layoutTouchHud
 id layoutTrackItems
 id layoutTracklistContainer
+id layoutTvBumperPacksContainer
 id layoutTvDisplaySettings
 id left
 id leftToRight
@@ -3820,6 +3823,7 @@ id line3
 id linear
 id listMode
 id list_item
+id llHeaderText
 id m3_side_sheet
 id marquee
 id masked
@@ -4010,6 +4014,7 @@ id special_effects_controller_view_tag
 id spherical_gl_surface_view
 id spinnerAirBeamPlaylist
 id spinnerCuratorPlaylistSelect
+id spinnerJinglePack
 id spinnerMessengerPlaylist
 id spinnerRadioPlaylist
 id spinnerTvPlaylist
@@ -4037,10 +4042,12 @@ id submit_area
 id supportScrollUp
 id surface_view
 id switchBassPulse
+id switchBauchbindeOnStationContent
 id switchEnableCache
 id switchFftVisualizer
 id switchQueenQuotes
 id switchSlantedBauchbinden
+id switchStreamDebugOverlay
 id tabMode
 id tag_accessibility_actions
 id tag_accessibility_clickable_spans
@@ -4152,6 +4159,7 @@ id tvResultBio
 id tvResultSubtitle
 id tvResultTitle
 id tvSavedStatusBadge
+id tvStreamDebugOverlay
 id tvTimeItem
 id tvTitle
 id tvTrackArtist

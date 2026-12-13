@@ -867,6 +867,30 @@ library {
 library {
   maven_library {
     groupId: "androidx.media3"
+    artifactId: "media3-exoplayer-dash"
+    version: "1.2.1"
+  }
+  digests {
+    sha256: "\223\337\251\375\302|\274\344\335\321p\372F\027#Q`\223\021\204\343s\034u\310m0\206\277\223\025\365"
+  }
+  repo_index {
+  }
+}
+library {
+  maven_library {
+    groupId: "androidx.media3"
+    artifactId: "media3-exoplayer-hls"
+    version: "1.2.1"
+  }
+  digests {
+    sha256: "\310\003Ks1\301O\021\225\f\241\255\n\273\370\234\017\031Lu\306\244\33563\315\274Q=-\265\276"
+  }
+  repo_index {
+  }
+}
+library {
+  maven_library {
+    groupId: "androidx.media3"
     artifactId: "media3-extractor"
     version: "1.2.1"
   }
@@ -1545,7 +1569,7 @@ library_dependencies {
   library_dep_index: 68
   library_dep_index: 70
   library_dep_index: 71
-  library_dep_index: 72
+  library_dep_index: 74
   library_dep_index: 69
 }
 library_dependencies {
@@ -1564,7 +1588,9 @@ library_dependencies {
   library_dep_index: 63
   library_dep_index: 72
   library_dep_index: 73
+  library_dep_index: 74
   library_dep_index: 75
+  library_dep_index: 77
 }
 library_dependencies {
   library_index: 66
@@ -1595,86 +1621,96 @@ library_dependencies {
 }
 library_dependencies {
   library_index: 72
+  library_dep_index: 63
+  library_dep_index: 1
+}
+library_dependencies {
+  library_index: 73
+  library_dep_index: 1
+  library_dep_index: 63
+}
+library_dependencies {
+  library_index: 74
   library_dep_index: 1
   library_dep_index: 65
   library_dep_index: 68
   library_dep_index: 71
 }
 library_dependencies {
-  library_index: 73
+  library_index: 75
   library_dep_index: 70
   library_dep_index: 11
-  library_dep_index: 74
+  library_dep_index: 76
   library_dep_index: 9
   library_dep_index: 65
 }
 library_dependencies {
-  library_index: 74
+  library_index: 76
   library_dep_index: 1
   library_dep_index: 11
   library_dep_index: 9
   library_dep_index: 9
 }
 library_dependencies {
-  library_index: 75
+  library_index: 77
   library_dep_index: 65
-  library_dep_index: 74
+  library_dep_index: 76
   library_dep_index: 1
   library_dep_index: 59
 }
 library_dependencies {
-  library_index: 76
-  library_dep_index: 77
-  library_dep_index: 78
+  library_index: 78
   library_dep_index: 79
   library_dep_index: 80
   library_dep_index: 81
   library_dep_index: 82
-}
-library_dependencies {
-  library_index: 82
-  library_dep_index: 81
-}
-library_dependencies {
-  library_index: 83
+  library_dep_index: 83
   library_dep_index: 84
-  library_dep_index: 5
 }
 library_dependencies {
   library_index: 84
-  library_dep_index: 85
+  library_dep_index: 83
 }
 library_dependencies {
   library_index: 85
+  library_dep_index: 86
   library_dep_index: 5
-  library_dep_index: 7
+}
+library_dependencies {
+  library_index: 86
+  library_dep_index: 87
 }
 library_dependencies {
   library_index: 87
-  library_dep_index: 11
-  library_dep_index: 9
-  library_dep_index: 88
-  library_dep_index: 89
-  library_dep_index: 90
-  library_dep_index: 20
-}
-library_dependencies {
-  library_index: 88
-  library_dep_index: 11
-  library_dep_index: 9
-  library_dep_index: 43
-  library_dep_index: 89
-  library_dep_index: 90
+  library_dep_index: 5
+  library_dep_index: 7
 }
 library_dependencies {
   library_index: 89
   library_dep_index: 11
   library_dep_index: 9
-  library_dep_index: 43
+  library_dep_index: 90
+  library_dep_index: 91
+  library_dep_index: 92
+  library_dep_index: 20
 }
 library_dependencies {
   library_index: 90
-  library_dep_index: 89
+  library_dep_index: 11
+  library_dep_index: 9
+  library_dep_index: 43
+  library_dep_index: 91
+  library_dep_index: 92
+}
+library_dependencies {
+  library_index: 91
+  library_dep_index: 11
+  library_dep_index: 9
+  library_dep_index: 43
+}
+library_dependencies {
+  library_index: 92
+  library_dep_index: 91
 }
 module_dependencies {
   module_name: "base"
@@ -1685,14 +1721,16 @@ module_dependencies {
   dependency_index: 47
   dependency_index: 52
   dependency_index: 63
-  dependency_index: 75
   dependency_index: 73
-  dependency_index: 74
+  dependency_index: 72
+  dependency_index: 77
+  dependency_index: 75
   dependency_index: 76
-  dependency_index: 83
-  dependency_index: 86
+  dependency_index: 78
+  dependency_index: 85
+  dependency_index: 88
   dependency_index: 19
-  dependency_index: 87
+  dependency_index: 89
 }
 repositories {
   maven_repo {

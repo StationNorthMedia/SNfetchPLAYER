@@ -616,6 +616,32 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
+      name="androidx.media3:media3-exoplayer-hls:1.2.1@aar"
+      jars="/home/plex/.gradle/caches/transforms-3/cb4fef02ee8c476144606ebfb2a0db1d/transformed/media3-exoplayer-hls-1.2.1/jars/classes.jar"
+      resolved="androidx.media3:media3-exoplayer-hls:1.2.1"
+      folder="/home/plex/.gradle/caches/transforms-3/cb4fef02ee8c476144606ebfb2a0db1d/transformed/media3-exoplayer-hls-1.2.1"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name="androidx.media3:media3-exoplayer-dash:1.2.1@aar"
+      jars="/home/plex/.gradle/caches/transforms-3/213e42bc9ab493c0638817e9c99d12e2/transformed/media3-exoplayer-dash-1.2.1/jars/classes.jar"
+      resolved="androidx.media3:media3-exoplayer-dash:1.2.1"
+      folder="/home/plex/.gradle/caches/transforms-3/213e42bc9ab493c0638817e9c99d12e2/transformed/media3-exoplayer-dash-1.2.1"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
       name="androidx.media3:media3-ui:1.2.1@aar"
       jars="/home/plex/.gradle/caches/transforms-3/87d3782a65f8eed07c9114501f2f8cae/transformed/media3-ui-1.2.1/jars/classes.jar"
       resolved="androidx.media3:media3-ui:1.2.1"

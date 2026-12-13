@@ -327,6 +327,9 @@ public final class LayoutSettingsHubBinding implements ViewBinding {
   public final LinearLayout layoutSystemCacheUpdateSettings;
 
   @NonNull
+  public final LinearLayout layoutTvBumperPacksContainer;
+
+  @NonNull
   public final LinearLayout layoutTvDisplaySettings;
 
   @NonNull
@@ -354,6 +357,9 @@ public final class LayoutSettingsHubBinding implements ViewBinding {
   public final Spinner spinnerCuratorPlaylistSelect;
 
   @NonNull
+  public final Spinner spinnerJinglePack;
+
+  @NonNull
   public final Spinner spinnerRadioPlaylist;
 
   @NonNull
@@ -361,6 +367,9 @@ public final class LayoutSettingsHubBinding implements ViewBinding {
 
   @NonNull
   public final SwitchMaterial switchBassPulse;
+
+  @NonNull
+  public final SwitchMaterial switchBauchbindeOnStationContent;
 
   @NonNull
   public final SwitchMaterial switchEnableCache;
@@ -373,6 +382,9 @@ public final class LayoutSettingsHubBinding implements ViewBinding {
 
   @NonNull
   public final SwitchMaterial switchSlantedBauchbinden;
+
+  @NonNull
+  public final SwitchMaterial switchStreamDebugOverlay;
 
   @NonNull
   public final MaterialButtonToggleGroup toggleCuratorTabGroup;
@@ -487,14 +499,18 @@ public final class LayoutSettingsHubBinding implements ViewBinding {
       @NonNull LinearLayout layoutRelatedContainer,
       @NonNull LinearLayout layoutSettingsDashboardGrid,
       @NonNull LinearLayout layoutSystemCacheUpdateSettings,
+      @NonNull LinearLayout layoutTvBumperPacksContainer,
       @NonNull LinearLayout layoutTvDisplaySettings, @NonNull ProgressBar pbChroniclesSync,
       @NonNull ProgressBar pbRemoteAssetSync, @NonNull ProgressBar progressLoadPlaylist,
       @NonNull RecyclerView rvChroniclesCardsInline, @NonNull RecyclerView rvCuratorPlaylist,
       @NonNull RecyclerView rvSearchDropdown, @NonNull NestedScrollView scrollArtistDetail,
-      @NonNull Spinner spinnerCuratorPlaylistSelect, @NonNull Spinner spinnerRadioPlaylist,
-      @NonNull Spinner spinnerTvPlaylist, @NonNull SwitchMaterial switchBassPulse,
+      @NonNull Spinner spinnerCuratorPlaylistSelect, @NonNull Spinner spinnerJinglePack,
+      @NonNull Spinner spinnerRadioPlaylist, @NonNull Spinner spinnerTvPlaylist,
+      @NonNull SwitchMaterial switchBassPulse,
+      @NonNull SwitchMaterial switchBauchbindeOnStationContent,
       @NonNull SwitchMaterial switchEnableCache, @NonNull SwitchMaterial switchFftVisualizer,
       @NonNull SwitchMaterial switchQueenQuotes, @NonNull SwitchMaterial switchSlantedBauchbinden,
+      @NonNull SwitchMaterial switchStreamDebugOverlay,
       @NonNull MaterialButtonToggleGroup toggleCuratorTabGroup,
       @NonNull MaterialButtonToggleGroup toggleOsdTimeoutGroup,
       @NonNull MaterialButtonToggleGroup toggleQualityGroup,
@@ -605,6 +621,7 @@ public final class LayoutSettingsHubBinding implements ViewBinding {
     this.layoutRelatedContainer = layoutRelatedContainer;
     this.layoutSettingsDashboardGrid = layoutSettingsDashboardGrid;
     this.layoutSystemCacheUpdateSettings = layoutSystemCacheUpdateSettings;
+    this.layoutTvBumperPacksContainer = layoutTvBumperPacksContainer;
     this.layoutTvDisplaySettings = layoutTvDisplaySettings;
     this.pbChroniclesSync = pbChroniclesSync;
     this.pbRemoteAssetSync = pbRemoteAssetSync;
@@ -614,13 +631,16 @@ public final class LayoutSettingsHubBinding implements ViewBinding {
     this.rvSearchDropdown = rvSearchDropdown;
     this.scrollArtistDetail = scrollArtistDetail;
     this.spinnerCuratorPlaylistSelect = spinnerCuratorPlaylistSelect;
+    this.spinnerJinglePack = spinnerJinglePack;
     this.spinnerRadioPlaylist = spinnerRadioPlaylist;
     this.spinnerTvPlaylist = spinnerTvPlaylist;
     this.switchBassPulse = switchBassPulse;
+    this.switchBauchbindeOnStationContent = switchBauchbindeOnStationContent;
     this.switchEnableCache = switchEnableCache;
     this.switchFftVisualizer = switchFftVisualizer;
     this.switchQueenQuotes = switchQueenQuotes;
     this.switchSlantedBauchbinden = switchSlantedBauchbinden;
+    this.switchStreamDebugOverlay = switchStreamDebugOverlay;
     this.toggleCuratorTabGroup = toggleCuratorTabGroup;
     this.toggleOsdTimeoutGroup = toggleOsdTimeoutGroup;
     this.toggleQualityGroup = toggleQualityGroup;
@@ -1257,6 +1277,12 @@ public final class LayoutSettingsHubBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.layoutTvBumperPacksContainer;
+      LinearLayout layoutTvBumperPacksContainer = ViewBindings.findChildViewById(rootView, id);
+      if (layoutTvBumperPacksContainer == null) {
+        break missingId;
+      }
+
       id = R.id.layoutTvDisplaySettings;
       LinearLayout layoutTvDisplaySettings = ViewBindings.findChildViewById(rootView, id);
       if (layoutTvDisplaySettings == null) {
@@ -1311,6 +1337,12 @@ public final class LayoutSettingsHubBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.spinnerJinglePack;
+      Spinner spinnerJinglePack = ViewBindings.findChildViewById(rootView, id);
+      if (spinnerJinglePack == null) {
+        break missingId;
+      }
+
       id = R.id.spinnerRadioPlaylist;
       Spinner spinnerRadioPlaylist = ViewBindings.findChildViewById(rootView, id);
       if (spinnerRadioPlaylist == null) {
@@ -1326,6 +1358,12 @@ public final class LayoutSettingsHubBinding implements ViewBinding {
       id = R.id.switchBassPulse;
       SwitchMaterial switchBassPulse = ViewBindings.findChildViewById(rootView, id);
       if (switchBassPulse == null) {
+        break missingId;
+      }
+
+      id = R.id.switchBauchbindeOnStationContent;
+      SwitchMaterial switchBauchbindeOnStationContent = ViewBindings.findChildViewById(rootView, id);
+      if (switchBauchbindeOnStationContent == null) {
         break missingId;
       }
 
@@ -1350,6 +1388,12 @@ public final class LayoutSettingsHubBinding implements ViewBinding {
       id = R.id.switchSlantedBauchbinden;
       SwitchMaterial switchSlantedBauchbinden = ViewBindings.findChildViewById(rootView, id);
       if (switchSlantedBauchbinden == null) {
+        break missingId;
+      }
+
+      id = R.id.switchStreamDebugOverlay;
+      SwitchMaterial switchStreamDebugOverlay = ViewBindings.findChildViewById(rootView, id);
+      if (switchStreamDebugOverlay == null) {
         break missingId;
       }
 
@@ -1491,16 +1535,17 @@ public final class LayoutSettingsHubBinding implements ViewBinding {
           layoutDiscographyContainer, layoutNordLogsInline, layoutNordLogsStudio,
           layoutPlayerBarInline, layoutPlaylistInputRow, layoutPlaylistManagerList,
           layoutQueenTutorialSettings, layoutRelatedContainer, layoutSettingsDashboardGrid,
-          layoutSystemCacheUpdateSettings, layoutTvDisplaySettings, pbChroniclesSync,
-          pbRemoteAssetSync, progressLoadPlaylist, rvChroniclesCardsInline, rvCuratorPlaylist,
-          rvSearchDropdown, scrollArtistDetail, spinnerCuratorPlaylistSelect, spinnerRadioPlaylist,
-          spinnerTvPlaylist, switchBassPulse, switchEnableCache, switchFftVisualizer,
-          switchQueenQuotes, switchSlantedBauchbinden, toggleCuratorTabGroup, toggleOsdTimeoutGroup,
-          toggleQualityGroup, toggleTutorialTabGroup, tvAppVersion, tvArtistDetailBio,
-          tvArtistDetailGenreBadge, tvArtistDetailName, tvAssetSyncStatus, tvCacheSizeInfo,
-          tvChroniclesSyncStatus, tvCuratorPreviewArtist, tvCuratorPreviewTitle,
-          tvCuratorStatusCount, tvDiscographyTitle, tvNordLogsTerminal, tvNowPlayingStatusInline,
-          tvRelatedTitle, tvTutorialChapterContent);
+          layoutSystemCacheUpdateSettings, layoutTvBumperPacksContainer, layoutTvDisplaySettings,
+          pbChroniclesSync, pbRemoteAssetSync, progressLoadPlaylist, rvChroniclesCardsInline,
+          rvCuratorPlaylist, rvSearchDropdown, scrollArtistDetail, spinnerCuratorPlaylistSelect,
+          spinnerJinglePack, spinnerRadioPlaylist, spinnerTvPlaylist, switchBassPulse,
+          switchBauchbindeOnStationContent, switchEnableCache, switchFftVisualizer,
+          switchQueenQuotes, switchSlantedBauchbinden, switchStreamDebugOverlay,
+          toggleCuratorTabGroup, toggleOsdTimeoutGroup, toggleQualityGroup, toggleTutorialTabGroup,
+          tvAppVersion, tvArtistDetailBio, tvArtistDetailGenreBadge, tvArtistDetailName,
+          tvAssetSyncStatus, tvCacheSizeInfo, tvChroniclesSyncStatus, tvCuratorPreviewArtist,
+          tvCuratorPreviewTitle, tvCuratorStatusCount, tvDiscographyTitle, tvNordLogsTerminal,
+          tvNowPlayingStatusInline, tvRelatedTitle, tvTutorialChapterContent);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

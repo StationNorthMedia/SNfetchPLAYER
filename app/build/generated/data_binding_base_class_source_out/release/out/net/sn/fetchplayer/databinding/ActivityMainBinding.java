@@ -136,7 +136,7 @@ public final class ActivityMainBinding implements ViewBinding {
   public final LinearLayout layoutControls;
 
   @NonNull
-  public final LinearLayout layoutHeader;
+  public final ConstraintLayout layoutHeader;
 
   @NonNull
   public final LinearLayout layoutRadioHeader;
@@ -149,6 +149,9 @@ public final class ActivityMainBinding implements ViewBinding {
 
   @NonNull
   public final ConstraintLayout layoutTouchHud;
+
+  @NonNull
+  public final LinearLayout llHeaderText;
 
   @NonNull
   public final PlayerView playerView;
@@ -193,6 +196,9 @@ public final class ActivityMainBinding implements ViewBinding {
   public final TextView tvRadioWikipediaSummary;
 
   @NonNull
+  public final TextView tvStreamDebugOverlay;
+
+  @NonNull
   public final TextView tvTrackArtist;
 
   @NonNull
@@ -218,10 +224,10 @@ public final class ActivityMainBinding implements ViewBinding {
       @NonNull ImageView imgRadioArtistIcon, @NonNull ImageView imgRadioLogo,
       @NonNull ImageView imgTvWatermark, @NonNull NordKineticSplashView kineticSplashView,
       @NonNull LinearLayout layoutBauchbindeContent, @NonNull LinearLayout layoutControls,
-      @NonNull LinearLayout layoutHeader, @NonNull LinearLayout layoutRadioHeader,
+      @NonNull ConstraintLayout layoutHeader, @NonNull LinearLayout layoutRadioHeader,
       @NonNull ConstraintLayout layoutRadioOverlay, @NonNull ConstraintLayout layoutSplashOverlay,
-      @NonNull ConstraintLayout layoutTouchHud, @NonNull PlayerView playerView,
-      @NonNull ProgressBar progressArtistInfo,
+      @NonNull ConstraintLayout layoutTouchHud, @NonNull LinearLayout llHeaderText,
+      @NonNull PlayerView playerView, @NonNull ProgressBar progressArtistInfo,
       @NonNull NordCrateDiggingOverlayView progressBarBuffering,
       @NonNull ConstraintLayout rootLayout, @NonNull RecyclerView rvArtistHistory,
       @NonNull LayoutSettingsHubBinding settingsHub,
@@ -229,8 +235,8 @@ public final class ActivityMainBinding implements ViewBinding {
       @NonNull TextView tvAppSubHeader, @NonNull TextView tvBauchbindeArtist,
       @NonNull TextView tvBauchbindeBadge, @NonNull TextView tvBauchbindeTitle,
       @NonNull TextView tvRadioArtistName, @NonNull TextView tvRadioWikipediaSummary,
-      @NonNull TextView tvTrackArtist, @NonNull TextView tvTrackTitle,
-      @NonNull ConstraintLayout videoFrameConstraintLayout) {
+      @NonNull TextView tvStreamDebugOverlay, @NonNull TextView tvTrackArtist,
+      @NonNull TextView tvTrackTitle, @NonNull ConstraintLayout videoFrameConstraintLayout) {
     this.rootView = rootView;
     this.audioVisualizer = audioVisualizer;
     this.btnExitFullscreen = btnExitFullscreen;
@@ -267,6 +273,7 @@ public final class ActivityMainBinding implements ViewBinding {
     this.layoutRadioOverlay = layoutRadioOverlay;
     this.layoutSplashOverlay = layoutSplashOverlay;
     this.layoutTouchHud = layoutTouchHud;
+    this.llHeaderText = llHeaderText;
     this.playerView = playerView;
     this.progressArtistInfo = progressArtistInfo;
     this.progressBarBuffering = progressBarBuffering;
@@ -281,6 +288,7 @@ public final class ActivityMainBinding implements ViewBinding {
     this.tvBauchbindeTitle = tvBauchbindeTitle;
     this.tvRadioArtistName = tvRadioArtistName;
     this.tvRadioWikipediaSummary = tvRadioWikipediaSummary;
+    this.tvStreamDebugOverlay = tvStreamDebugOverlay;
     this.tvTrackArtist = tvTrackArtist;
     this.tvTrackTitle = tvTrackTitle;
     this.videoFrameConstraintLayout = videoFrameConstraintLayout;
@@ -491,7 +499,7 @@ public final class ActivityMainBinding implements ViewBinding {
       }
 
       id = R.id.layoutHeader;
-      LinearLayout layoutHeader = ViewBindings.findChildViewById(rootView, id);
+      ConstraintLayout layoutHeader = ViewBindings.findChildViewById(rootView, id);
       if (layoutHeader == null) {
         break missingId;
       }
@@ -517,6 +525,12 @@ public final class ActivityMainBinding implements ViewBinding {
       id = R.id.layoutTouchHud;
       ConstraintLayout layoutTouchHud = ViewBindings.findChildViewById(rootView, id);
       if (layoutTouchHud == null) {
+        break missingId;
+      }
+
+      id = R.id.llHeaderText;
+      LinearLayout llHeaderText = ViewBindings.findChildViewById(rootView, id);
+      if (llHeaderText == null) {
         break missingId;
       }
 
@@ -601,6 +615,12 @@ public final class ActivityMainBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.tvStreamDebugOverlay;
+      TextView tvStreamDebugOverlay = ViewBindings.findChildViewById(rootView, id);
+      if (tvStreamDebugOverlay == null) {
+        break missingId;
+      }
+
       id = R.id.tvTrackArtist;
       TextView tvTrackArtist = ViewBindings.findChildViewById(rootView, id);
       if (tvTrackArtist == null) {
@@ -626,11 +646,11 @@ public final class ActivityMainBinding implements ViewBinding {
           cardTrackInfo, fabNext, fabPlayPause, fabPrevious, fabRepeat, guidelineCenter, hudNext,
           hudPlayPause, hudPrevious, hudRepeat, imgHeaderLogo, imgRadioArtistIcon, imgRadioLogo,
           imgTvWatermark, kineticSplashView, layoutBauchbindeContent, layoutControls, layoutHeader,
-          layoutRadioHeader, layoutRadioOverlay, layoutSplashOverlay, layoutTouchHud, playerView,
-          progressArtistInfo, progressBarBuffering, rootLayout, rvArtistHistory,
+          layoutRadioHeader, layoutRadioOverlay, layoutSplashOverlay, layoutTouchHud, llHeaderText,
+          playerView, progressArtistInfo, progressBarBuffering, rootLayout, rvArtistHistory,
           binding_settingsHub, toggleModeGroup, tvAppHeader, tvAppSubHeader, tvBauchbindeArtist,
           tvBauchbindeBadge, tvBauchbindeTitle, tvRadioArtistName, tvRadioWikipediaSummary,
-          tvTrackArtist, tvTrackTitle, videoFrameConstraintLayout);
+          tvStreamDebugOverlay, tvTrackArtist, tvTrackTitle, videoFrameConstraintLayout);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

@@ -98,6 +98,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     private var splashMinElapsed = false
     private var firstPlaybackReady = false
     private var splashFallbackRunnable: Runnable? = null
+    private var pendingPackSyncRunnable: Runnable? = null
 
     private var chroniclesMediaPlayer: android.media.MediaPlayer? = null
     private var chroniclesItems: List<net.sn.fetchplayer.model.ChronicleCardItem> = emptyList()
@@ -243,6 +244,11 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             srv.player.addListener(object : androidx.media3.common.Player.Listener {
                 override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
                     updateStreamDebugOverlay()
+                    checkSplashWarmupReady()
+                }
+
+                override fun onRenderedFirstFrame() {
+                    checkSplashWarmupReady()
                 }
             })
 
@@ -1091,11 +1097,12 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     private fun setupKineticSplashScreen() {
         isSplashActive = true
         splashMinElapsed = false
-        firstPlaybackReady = radioService?.player?.isPlaying == true
+        firstPlaybackReady = false
         binding.layoutSplashOverlay.visibility = View.VISIBLE
 
         mainHandler.postDelayed({
             splashMinElapsed = true
+            checkSplashWarmupReady()
             if (firstPlaybackReady || isSettingsModeActive) {
                 dismissSplashScreen("Warm-up ready")
             }
@@ -1105,7 +1112,20 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             dismissSplashScreen("Warm-up timeout")
         }
         splashFallbackRunnable = fallback
-        mainHandler.postDelayed(fallback, 18_000)
+        mainHandler.postDelayed(fallback, 35_000)
+    }
+
+    private fun checkSplashWarmupReady() {
+        val srv = radioService ?: return
+        val playing = srv.player.isPlaying
+        val hasVideoFrame = srv.currentMode == PlaybackMode.SN_RADIO ||
+            (srv.player.videoSize.width > 0 && srv.player.videoSize.height > 0)
+        if (playing && hasVideoFrame) {
+            firstPlaybackReady = true
+            if (isSplashActive && splashMinElapsed) {
+                dismissSplashScreen("First stream playing")
+            }
+        }
     }
 
     private fun dismissSplashScreen(reason: String = "Completed") {
@@ -2925,50 +2945,73 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         }
     }
 
+    private fun scheduleDebouncedPackSync() {
+        pendingPackSyncRunnable?.let { mainHandler.removeCallbacks(it) }
+        val task = Runnable {
+            net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this@MainActivity, forceRestart = true) { progress ->
+                updateAssetSyncUi(progress)
+                if (!progress.isSyncing) {
+                    radioService?.stationContentManager?.clearTvIdPool()
+                    radioService?.stationContentManager?.clearRadioJinglePool()
+                }
+            }
+        }
+        pendingPackSyncRunnable = task
+        mainHandler.postDelayed(task, 800L)
+    }
+
     private fun refreshPackSpinners() {
         val hub = binding.settingsHub
         val tvPacks = SettingsManager.getAvailableTvPacks(this)
         val selectedTvPacks = SettingsManager.getSelectedTvPacks(this).toMutableSet()
-        hub.layoutTvBumperPacksContainer.removeAllViews()
-        val nordTextColor = androidx.core.content.ContextCompat.getColor(this, R.color.nord6)
-        val nordTint = android.content.res.ColorStateList.valueOf(
-            androidx.core.content.ContextCompat.getColor(this, R.color.nord12)
-        )
-        for (packName in tvPacks) {
-            val cb = com.google.android.material.checkbox.MaterialCheckBox(this).apply {
-                text = packName
-                isChecked = packName in selectedTvPacks
-                setTextColor(nordTextColor)
-                textSize = 12f
-                buttonTintList = nordTint
-                isFocusable = true
-                setPadding(8, 6, 8, 6)
-            }
-            setupTvFocusHighlight(cb)
-            cb.setOnCheckedChangeListener { _, isChecked ->
-                val current = SettingsManager.getSelectedTvPacks(this@MainActivity).toMutableSet()
-                if (isChecked) {
-                    current.add(packName)
-                } else {
-                    if (current.size <= 1) {
-                        cb.isChecked = true
-                        Toast.makeText(this@MainActivity, "At least one TV pack must remain active.", Toast.LENGTH_SHORT).show()
-                        return@setOnCheckedChangeListener
-                    }
-                    current.remove(packName)
-                }
-                SettingsManager.setSelectedTvPacks(this@MainActivity, current)
-                radioService?.stationContentManager?.clearTvIdPool()
-                val label = current.sorted().joinToString(" + ")
-                Toast.makeText(this@MainActivity, "TV Packs: $label — Syncing...", Toast.LENGTH_SHORT).show()
-                net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this@MainActivity, forceRestart = true) { progress ->
-                    updateAssetSyncUi(progress)
-                    if (!progress.isSyncing) {
-                        radioService?.stationContentManager?.clearTvIdPool()
-                    }
+        val existingPackNames = (0 until hub.layoutTvBumperPacksContainer.childCount).mapNotNull { idx ->
+            (hub.layoutTvBumperPacksContainer.getChildAt(idx) as? com.google.android.material.checkbox.MaterialCheckBox)?.text?.toString()
+        }
+        if (existingPackNames == tvPacks) {
+            for (idx in 0 until hub.layoutTvBumperPacksContainer.childCount) {
+                val cb = hub.layoutTvBumperPacksContainer.getChildAt(idx) as? com.google.android.material.checkbox.MaterialCheckBox ?: continue
+                val shouldCheck = cb.text.toString() in selectedTvPacks
+                if (cb.isChecked != shouldCheck) {
+                    cb.isChecked = shouldCheck
                 }
             }
-            hub.layoutTvBumperPacksContainer.addView(cb)
+        } else {
+            hub.layoutTvBumperPacksContainer.removeAllViews()
+            val nordTextColor = androidx.core.content.ContextCompat.getColor(this, R.color.nord6)
+            val nordTint = android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(this, R.color.nord12)
+            )
+            for (packName in tvPacks) {
+                val cb = com.google.android.material.checkbox.MaterialCheckBox(this).apply {
+                    text = packName
+                    isChecked = packName in selectedTvPacks
+                    setTextColor(nordTextColor)
+                    textSize = 12f
+                    buttonTintList = nordTint
+                    isFocusable = true
+                    setPadding(8, 6, 8, 6)
+                }
+                setupTvFocusHighlight(cb)
+                cb.setOnCheckedChangeListener { _, isChecked ->
+                    val current = SettingsManager.getSelectedTvPacks(this@MainActivity).toMutableSet()
+                    if (isChecked) {
+                        current.add(packName)
+                    } else {
+                        if (current.size <= 1) {
+                            cb.isChecked = true
+                            Toast.makeText(this@MainActivity, "At least one TV pack must remain active.", Toast.LENGTH_SHORT).show()
+                            return@setOnCheckedChangeListener
+                        }
+                        current.remove(packName)
+                    }
+                    SettingsManager.setSelectedTvPacks(this@MainActivity, current)
+                    radioService?.stationContentManager?.clearTvIdPool()
+                    val label = current.sorted().joinToString(" + ")
+                    Toast.makeText(this@MainActivity, "TV Packs: $label — Syncing...", Toast.LENGTH_SHORT).show()
+                    scheduleDebouncedPackSync()
+                }
+                hub.layoutTvBumperPacksContainer.addView(cb)
+            }
         }
 
         val jinglePacks = SettingsManager.getAvailableJinglePacks(this)
@@ -2987,12 +3030,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
                     SettingsManager.setSelectedJinglePack(this@MainActivity, chosen)
                     radioService?.stationContentManager?.clearRadioJinglePool()
                     Toast.makeText(this@MainActivity, "Radio Jingle Pack: $chosen — Syncing...", Toast.LENGTH_SHORT).show()
-                    net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this@MainActivity, forceRestart = true) { progress ->
-                        updateAssetSyncUi(progress)
-                        if (!progress.isSyncing) {
-                            radioService?.stationContentManager?.clearRadioJinglePool()
-                        }
-                    }
+                    scheduleDebouncedPackSync()
                 }
             }
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
@@ -3129,10 +3167,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     override fun onPlaybackStateChanged(isPlaying: Boolean, isBuffering: Boolean) {
         runOnUiThread {
             if (isPlaying) {
-                firstPlaybackReady = true
-                if (isSplashActive && splashMinElapsed) {
-                    dismissSplashScreen("First stream playing")
-                }
+                checkSplashWarmupReady()
                 binding.fabPlayPause.setIconResource(R.drawable.ic_pause)
                 binding.hudPlayPause.setIconResource(R.drawable.ic_pause)
                 binding.settingsHub.btnCuratorPlayPause.setIconResource(R.drawable.ic_pause)
