@@ -19,6 +19,7 @@ object NativeInnerTubeExtractor {
     private const val VISITOR_ID_ENDPOINT = "https://www.youtube.com/youtubei/v1/visitor_id"
     private const val PLAYER_ENDPOINT = "https://www.youtube.com/youtubei/v1/player"
     private const val USER_AGENT_IOS = "com.google.ios.youtube/21.26.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)"
+    private const val USER_AGENT_VISIONOS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15"
     const val USER_AGENT_ANDROID = "com.google.android.youtube/21.02.35 (Linux; U; Android 11) gzip"
     const val USER_AGENT_ANDROID_20 = "com.google.android.youtube/20.10.38 (Linux; U; Android 11) gzip"
     private const val USER_AGENT_VR = "com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip"
@@ -111,6 +112,7 @@ object NativeInnerTubeExtractor {
             ClientConfig("TVHTML5_SIMPLY", "1.0", USER_AGENT_TV_COBALT, "TVHTML5_SIMPLY", "74", "https://www.youtube.com/tv"),
             ClientConfig("TVHTML5", "5.20260707", USER_AGENT_TV_SAMSUNG, "TV_SAMSUNG", "7", "https://www.youtube.com/tv"),
             ClientConfig("ANDROID_VR", "1.65.10", USER_AGENT_VR, "ANDROID_VR", "28"),
+            ClientConfig("VISIONOS", "1.02", USER_AGENT_VISIONOS, "VISIONOS", "101"),
             ClientConfig("iOS", "21.26.4", USER_AGENT_IOS, "IOS", "5"),
             ClientConfig("MWEB", "2.20260907.05.00", USER_AGENT_MWEB, "MWEB", "2", "https://m.youtube.com"),
             ClientConfig("WEB", "2.20260907.06.00", USER_AGENT_SAFARI, "WEB_SAFARI", "1", "https://www.youtube.com")
@@ -326,6 +328,12 @@ object NativeInnerTubeExtractor {
                         addProperty("deviceModel", "iPhone16,2")
                         addProperty("osName", "iPhone")
                         addProperty("osVersion", "18.3.2.22D82")
+                    }
+                    "VISIONOS" -> {
+                        addProperty("deviceMake", "Apple")
+                        addProperty("deviceModel", "RealityDevice17,1")
+                        addProperty("osName", "visionOS")
+                        addProperty("osVersion", "2.2")
                     }
                     "ANDROID" -> {
                         addProperty("androidSdkVersion", 30)
