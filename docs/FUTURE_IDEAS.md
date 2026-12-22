@@ -18,3 +18,29 @@
    - Large drift (`> 200 ms`): `player.seekTo(expectedPosMs)`.
 5. **Same-Room vs. Multiroom Option:**
    - Optional client toggle: **"Audio On / Visuals Only (Mute)"** so secondary screens in the same room can show synchronized video without creating a ~40 ms audio echo.
+
+---
+
+## 2. A/B Double-Buffering for Remote Assets (Bumpers, Station IDs & Jingles)
+**Goal:** Keep 500–1000+ bumpers/IDs in the active random rotation on GitHub/server while capping local TV-stick storage at ~25–50 MB.
+
+### Mechanics
+1. **Manifest-Only Index + Two Small Local Sets (Set A & Set B):**
+   - App downloads only the lightweight `catalog_manifest.json` index, then picks a random **Set A** (e.g. 10 clips) to store locally.
+2. **Early Background Pre-Fetch (Set B):**
+   - As soon as Set A starts playing (or reaches halfway), a background worker pre-fetches a random **Set B** (10 clips), **excluding all IDs from Set A** to prevent repeats across the seam.
+3. **Safe Swap & Offline Fallback:**
+   - Set A is **only deleted once Set B is completely downloaded and verified**. If offline/WiFi drops, Set A's played flags simply reset and keep rotating locally until connectivity returns.
+4. **Optional Bitrate Diet (Server/Asset Prep):**
+   - Batch re-encode transition clips with FFmpeg (`-c:v libx264 -crf 26 -preset slow -r 30 -c:a aac -b:a 128k`) to shrink ~5 MB clips down to ~0.8–1.2 MB each.
+
+---
+
+## 3. YouTube Channel Query / Live-Zapping Channels (No Visible List)
+**Goal:** Paste a single YouTube channel / category / search URL (with optional filter such as `minDuration >= 45 min` for full movies) -> *"Alles klar, Kanal angelegt!"* -> plays immediately via the existing random shuffle engine without showing or managing a playlist table.
+
+### Mechanics
+1. **Minimal Stored Config:** `{ channelName, sourceUrl, minDurationSec, excludeKeywords }`.
+2. **Background Feed Resolution:** Fetch channel items lazily via InnerTube `browse` / NewPipe `ChannelExtractor` (with `continuationToken` pagination), filter by duration/keywords, and feed directly into `PlaylistManager` shuffle history.
+3. **Zero Storage Footprint:** Only the active channel IDs/durations stay in memory/tiny cache; new uploads on the YouTube channel appear automatically on refresh.
+

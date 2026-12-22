@@ -92,6 +92,7 @@ public final class ActivityMainBinding implements ViewBinding {
    * <ul>
    *   <li>layout-land/</li>
    *   <li>layout-sw600dp-land/</li>
+   *   <li>layout-w1000dp-land/</li>
    * </ul>
    *
    * Absent:

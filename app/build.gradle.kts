@@ -21,8 +21,8 @@ android {
         applicationId = "net.sn.fetchplayer"
         minSdk = 24
         targetSdk = 34
-        versionCode = 2026121310
-        versionName = "1.0.0.76"
+        versionCode = 2026121311
+        versionName = "1.0.0.77"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
