@@ -35,6 +35,9 @@ object RemoteAssetSyncManager {
     private var syncJob: Job? = null
 
     fun checkLocalAssetsStatus(context: Context): SyncProgress {
+        if (syncJob?.isActive == true && _syncState.value.isSyncing) {
+            return _syncState.value
+        }
         val selectedJinglePack = SettingsManager.getSelectedJinglePack(context)
         val selectedTvPacks = SettingsManager.getSelectedTvPacks(context)
         val jinglesDir = File(context.filesDir, "remote_assets/$selectedJinglePack").apply { mkdirs() }
@@ -51,7 +54,9 @@ object RemoteAssetSyncManager {
         val localComicTotal = localComicImages + localComicAudio
 
         val currentCount = localJingles + localTvIds + localComicTotal
-        val knownTotal = 335 // Baseline count
+        val savedTotal = context.getSharedPreferences("sn_asset_sync_prefs", Context.MODE_PRIVATE)
+            .getInt("last_manifest_total", 0)
+        val knownTotal = if (savedTotal > 0) savedTotal else currentCount.coerceAtLeast(242)
 
         val percent = if (knownTotal > 0) ((currentCount.toFloat() / knownTotal) * 100).toInt().coerceIn(0, 100) else 0
         val statusMsg = "Local Storage: $localJingles Jingles • $localTvIds TV Bumpers/IDs • $localComicTotal Chronicles ($percent% ready)"
@@ -106,8 +111,10 @@ object RemoteAssetSyncManager {
                 if (tvPacksObj != null) {
                     tvPacksObj.keys().forEach { discoveredTvPacks.add(it) }
                 } else {
-                    if (json.has("tv_ids")) discoveredTvPacks.add("tv_ids")
+                    if (json.has("tv_outros")) discoveredTvPacks.add("tv_outros")
+                    if (json.has("tv_remastered")) discoveredTvPacks.add("tv_remastered")
                     if (json.has("tv_bumper")) discoveredTvPacks.add("tv_bumper")
+                    if (json.has("tv_ids")) discoveredTvPacks.add("tv_ids")
                 }
                 if (discoveredTvPacks.isNotEmpty()) {
                     SettingsManager.setAvailableTvPacks(context, discoveredTvPacks.sorted())
@@ -136,11 +143,21 @@ object RemoteAssetSyncManager {
                 val comicDir = File(context.filesDir, "remote_assets/comic").apply { mkdirs() }
 
                 val jinglesCount = collectDeltaDownloads(jinglesArray, jinglesDir, 5 * 1024L, deleteStale = true, downloadList)
+                val bundledTvAssets = runCatching {
+                    context.assets.list("SNid")?.map { it.lowercase() }?.toSet() ?: emptySet()
+                }.getOrDefault(emptySet())
                 var tvPackCount = 0
                 for (packName in selectedTvPacks) {
                     val tvPackArray = tvPacksObj?.optJSONArray(packName) ?: json.optJSONArray(packName) ?: continue
                     val tvPackDir = File(context.filesDir, "remote_assets/$packName").apply { mkdirs() }
-                    tvPackCount += collectDeltaDownloads(tvPackArray, tvPackDir, 5 * 1024L, deleteStale = true, downloadList)
+                    tvPackCount += collectDeltaDownloads(
+                        tvPackArray,
+                        tvPackDir,
+                        5 * 1024L,
+                        deleteStale = true,
+                        downloadList,
+                        bundledFilenames = bundledTvAssets
+                    )
                 }
 
                 if (comicArray != null) {
@@ -164,6 +181,8 @@ object RemoteAssetSyncManager {
                 val playlistsSyncedCount = syncPlaylistsDelta(context, playlistsArray)
 
                 val totalCount = jinglesCount + tvPackCount + (comicArray?.length() ?: 0)
+                context.getSharedPreferences("sn_asset_sync_prefs", Context.MODE_PRIVATE)
+                    .edit().putInt("last_manifest_total", totalCount).apply()
                 val alreadyDownloaded = totalCount - downloadList.size
 
                 val tvPacksLabel = selectedTvPacks.sorted().joinToString("+")
@@ -229,7 +248,8 @@ object RemoteAssetSyncManager {
         targetDir: File,
         minSizeFallback: Long,
         deleteStale: Boolean,
-        downloadList: MutableList<Pair<String, File>>
+        downloadList: MutableList<Pair<String, File>>,
+        bundledFilenames: Set<String> = emptySet()
     ): Int {
         if (items == null) return 0
         val validNames = HashSet<String>()
@@ -239,6 +259,9 @@ object RemoteAssetSyncManager {
             val fileName = item.optString("filename").ifEmpty { fileUrl.substringAfterLast("/") }
             if (fileName.isNotEmpty()) {
                 validNames.add(fileName)
+                if (fileName.lowercase() in bundledFilenames) {
+                    continue
+                }
                 val targetFile = File(targetDir, fileName)
                 val expectedSize = item.optLong("size", -1L)
                 val expectedSha = item.optString("sha256", "")

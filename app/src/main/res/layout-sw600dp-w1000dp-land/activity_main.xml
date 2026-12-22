@@ -126,30 +126,63 @@
 
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
-    <!-- Center Guideline (60% Left / 40% Right) -->
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrierHeaderBottom"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="layoutHeader,toggleModeGroup" />
+
+    <!-- Max Player Guideline (caps player at 80% so Wikipedia always keeps >= 20%, e.g. on 4K) -->
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/guidelineCenter"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.68" />
+        app:layout_constraintGuide_percent="0.80" />
 
     <!-- ==================== LEFT COLUMN (Strict 16:9 Video + Dedicated TV Control Deck) ==================== -->
+
+    <!-- Ambient Stage behind 16:9 Video (smoothly cycles through the 5 player button Nord colors) -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardPlayerStage"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="14dp"
+        android:layout_marginBottom="10dp"
+        app:cardBackgroundColor="@color/nord1"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="2dp"
+        app:layout_constraintBottom_toTopOf="@id/cardTrackInfo"
+        app:layout_constraintEnd_toEndOf="@id/cardPlayerContainer"
+        app:layout_constraintStart_toStartOf="@id/cardPlayerContainer"
+        app:layout_constraintTop_toBottomOf="@id/barrierHeaderBottom"
+        app:strokeWidth="0dp">
+
+        <View
+            android:id="@+id/viewPlayerStageGradient"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/nord1" />
+
+    </com.google.android.material.card.MaterialCardView>
 
     <!-- Strict 16:9 Video Player Container -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardPlayerContainer"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="14dp"
         android:layout_marginBottom="10dp"
         app:cardBackgroundColor="@color/black"
         app:cardCornerRadius="12dp"
         app:cardElevation="6dp"
         app:layout_constraintBottom_toTopOf="@id/cardTrackInfo"
+        app:layout_constraintDimensionRatio="16:9"
         app:layout_constraintEnd_toStartOf="@id/guidelineCenter"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toggleModeGroup"
+        app:layout_constraintTop_toBottomOf="@id/barrierHeaderBottom"
         app:strokeColor="@color/nord2"
         app:strokeWidth="1.5dp">
 
@@ -618,7 +651,7 @@
         app:cardCornerRadius="12dp"
         app:cardElevation="4dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/guidelineCenter"
+        app:layout_constraintEnd_toEndOf="@id/cardPlayerContainer"
         app:layout_constraintStart_toStartOf="parent"
         app:strokeColor="@color/nord2"
         app:strokeWidth="1.5dp">
@@ -801,15 +834,15 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="12dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="14dp"
         android:visibility="visible"
         app:cardBackgroundColor="@color/nord0"
         app:cardCornerRadius="12dp"
         app:cardElevation="4dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/guidelineCenter"
-        app:layout_constraintTop_toBottomOf="@id/toggleModeGroup"
+        app:layout_constraintStart_toEndOf="@id/cardPlayerContainer"
+        app:layout_constraintTop_toBottomOf="@id/barrierHeaderBottom"
         app:strokeColor="@color/nord8"
         app:strokeWidth="1.5dp">
 
@@ -842,7 +875,7 @@
         android:id="@+id/cardSettingsContainer"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="14dp"
         android:visibility="gone"
         app:cardBackgroundColor="@color/nord0"
         app:cardCornerRadius="10dp"
@@ -850,7 +883,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toggleModeGroup"
+        app:layout_constraintTop_toBottomOf="@id/barrierHeaderBottom"
         app:strokeColor="@color/nord14"
         app:strokeWidth="1.5dp">
 

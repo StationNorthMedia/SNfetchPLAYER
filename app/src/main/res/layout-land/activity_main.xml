@@ -126,6 +126,13 @@
 
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrierHeaderBottom"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="layoutHeader,toggleModeGroup" />
+
     <!-- Center Guideline (60% Left / 40% Right) -->
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/guidelineCenter"
@@ -150,7 +157,7 @@
         app:layout_constraintDimensionRatio="16:9"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toggleModeGroup"
+        app:layout_constraintTop_toBottomOf="@id/barrierHeaderBottom"
         app:strokeColor="@color/nord2"
         app:strokeWidth="1.5dp">
 
@@ -820,7 +827,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/cardPlayerContainer"
-        app:layout_constraintTop_toBottomOf="@id/toggleModeGroup"
+        app:layout_constraintTop_toBottomOf="@id/barrierHeaderBottom"
         app:strokeColor="@color/nord8"
         app:strokeWidth="1.5dp">
 
@@ -861,7 +868,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toggleModeGroup"
+        app:layout_constraintTop_toBottomOf="@id/barrierHeaderBottom"
         app:strokeColor="@color/nord14"
         app:strokeWidth="1.5dp">
 

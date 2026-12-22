@@ -244,6 +244,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             srv.player.addListener(object : androidx.media3.common.Player.Listener {
                 override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
                     updateStreamDebugOverlay()
+                    updateTvWatermarkBounds(videoSize)
                     checkSplashWarmupReady()
                 }
 
@@ -281,6 +282,10 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         binding.tvAppSubHeader.text = "SNfetchPLAYER • Your TV & Radio Engine"
         binding.settingsHub.tvAppVersion.text = "Installierte Version: v${net.sn.fetchplayer.BuildConfig.VERSION_NAME}"
+        binding.playerView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            binding.playerView.post { updateTvWatermarkBounds() }
+        }
+        startNordButtonStageBlend()
 
         curatedCatalogManager = CuratedCatalogManager(this)
         nearbyCrateSyncManager = NearbyCrateSyncManager(this)
@@ -291,9 +296,13 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         val initialSyncState = net.sn.fetchplayer.manager.RemoteAssetSyncManager.checkLocalAssetsStatus(this)
         updateAssetSyncUi(initialSyncState)
 
-        net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this) { progress ->
-            updateAssetSyncUi(progress)
+        lifecycleScope.launch {
+            net.sn.fetchplayer.manager.RemoteAssetSyncManager.syncState.collect { progress ->
+                updateAssetSyncUi(progress)
+            }
         }
+
+        net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this) { }
 
         lifecycleScope.launch(Dispatchers.IO) {
             RemoteConfigManager.fetchAndCacheConfig(applicationContext)
@@ -1706,6 +1715,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         binding.layoutControls.visibility = View.GONE
         binding.cardSettingsContainer.visibility = View.GONE
         binding.cardArtistInfoContainer.visibility = View.GONE
+        binding.cardPlayerStage?.visibility = View.GONE
 
         updateUiMode(radioService?.currentMode ?: PlaybackMode.SN_TV)
 
@@ -1746,6 +1756,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         binding.layoutHeader.visibility = View.VISIBLE
         binding.toggleModeGroup.visibility = View.VISIBLE
         binding.cardTrackInfo.visibility = View.VISIBLE
+        binding.cardPlayerStage?.visibility = View.VISIBLE
         binding.layoutControls.visibility = View.VISIBLE
         binding.layoutTouchHud.visibility = View.GONE
 
@@ -3791,6 +3802,101 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         return ssb
     }
 
+    /**
+     * Anchors and scales the TV corner watermark relative to the actual rendered video bounds
+     * inside PlayerView (preventing drift into letterbox/pillarbox bars on flexible desktop windows).
+     */
+    private fun updateTvWatermarkBounds(explicitVideoSize: androidx.media3.common.VideoSize? = null) {
+        val containerW = binding.playerView.width
+        val containerH = binding.playerView.height
+        if (containerW <= 0 || containerH <= 0) return
+
+        val videoSize = explicitVideoSize ?: radioService?.player?.videoSize
+        val videoRatio = if (videoSize != null && videoSize.width > 0 && videoSize.height > 0) {
+            (videoSize.width.toFloat() * videoSize.pixelWidthHeightRatio) / videoSize.height.toFloat()
+        } else {
+            16f / 9f
+        }
+        if (videoRatio <= 0f) return
+
+        val containerRatio = containerW.toFloat() / containerH.toFloat()
+        val renderedW: Int
+        val renderedH: Int
+        if (containerRatio > videoRatio) {
+            renderedH = containerH
+            renderedW = (containerH * videoRatio).toInt().coerceAtLeast(1)
+        } else {
+            renderedW = containerW
+            renderedH = (containerW / videoRatio).toInt().coerceAtLeast(1)
+        }
+
+        val barX = ((containerW - renderedW) / 2).coerceAtLeast(0)
+        val barY = ((containerH - renderedH) / 2).coerceAtLeast(0)
+        val targetW = (renderedW * 0.20f).toInt().coerceAtLeast(1)
+        val targetH = (renderedH * 0.16f).toInt().coerceAtLeast(1)
+        val baseInset = (14f * resources.displayMetrics.density).toInt()
+        val inset = minOf(baseInset, (renderedH / 24).coerceAtLeast(4))
+        val targetEndMargin = barX + inset
+        val targetBottomMargin = barY + inset
+
+        val lp = binding.imgTvWatermark.layoutParams as? androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
+            ?: return
+        if (lp.width != targetW || lp.height != targetH || lp.marginEnd != targetEndMargin || lp.bottomMargin != targetBottomMargin) {
+            lp.width = targetW
+            lp.height = targetH
+            lp.marginEnd = targetEndMargin
+            lp.bottomMargin = targetBottomMargin
+            binding.imgTvWatermark.layoutParams = lp
+        }
+    }
+
+    private var stageColorAnimator: android.animation.ValueAnimator? = null
+
+    /**
+     * Smoothly cycles the 5 player button Nord colors (muted over nord1) across the desktop stage
+     * behind the 16:9 video box whenever vertical space is visible above/below the player.
+     */
+    private fun startNordButtonStageBlend() {
+        val stageView = binding.viewPlayerStageGradient ?: return
+        stageColorAnimator?.cancel()
+
+        val baseNord1 = ContextCompat.getColor(this, R.color.nord1)
+        val rawButtonColors = intArrayOf(
+            ContextCompat.getColor(this, R.color.nord7),   // Teal
+            ContextCompat.getColor(this, R.color.nord12),  // Orange
+            ContextCompat.getColor(this, R.color.nord8),   // Cyan
+            ContextCompat.getColor(this, R.color.nord15),  // Purple
+            ContextCompat.getColor(this, R.color.nord13)   // Yellow
+        )
+        val argb = android.animation.ArgbEvaluator()
+        val mutedPalette = IntArray(rawButtonColors.size) { idx ->
+            argb.evaluate(0.30f, baseNord1, rawButtonColors[idx]) as Int
+        }
+
+        val gradientDrawable = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+            intArrayOf(mutedPalette[0], mutedPalette[1])
+        )
+        stageView.background = gradientDrawable
+
+        val count = mutedPalette.size
+        stageColorAnimator = android.animation.ValueAnimator.ofFloat(0f, count.toFloat()).apply {
+            duration = 20000L
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            repeatMode = android.animation.ValueAnimator.RESTART
+            interpolator = android.view.animation.LinearInterpolator()
+            addUpdateListener { anim ->
+                val v = (anim.animatedValue as Float) % count
+                val idx = v.toInt()
+                val frac = v - idx
+                val cStart = argb.evaluate(frac, mutedPalette[idx], mutedPalette[(idx + 1) % count]) as Int
+                val cEnd = argb.evaluate(frac, mutedPalette[(idx + 1) % count], mutedPalette[(idx + 2) % count]) as Int
+                gradientDrawable.colors = intArrayOf(cStart, cEnd)
+            }
+            start()
+        }
+    }
+
     override fun onPause() {
         super.onPause()
         pauseChroniclesAudio()
@@ -3803,6 +3909,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
 
     override fun onDestroy() {
         super.onDestroy()
+        stageColorAnimator?.cancel()
         stopChroniclesAudio()
         releaseAudioVisualizer()
         nearbyCrateSyncManager.stopAll()

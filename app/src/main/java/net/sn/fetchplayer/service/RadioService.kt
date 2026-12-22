@@ -137,6 +137,35 @@ class RadioService : Service() {
     lateinit var player: ExoPlayer
         private set
 
+    private var mediaSession: androidx.media3.session.MediaSession? = null
+
+    private val snArtworkBitmap: android.graphics.Bitmap by lazy {
+        val size = 256
+        val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bmp)
+        canvas.drawColor(androidx.core.content.ContextCompat.getColor(this, R.color.nord0))
+        val drawable = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.sn_logo)
+        if (drawable != null) {
+            val maxBox = size * 0.72f
+            val dw = drawable.intrinsicWidth.coerceAtLeast(1).toFloat()
+            val dh = drawable.intrinsicHeight.coerceAtLeast(1).toFloat()
+            val scale = minOf(maxBox / dw, maxBox / dh)
+            val targetW = (dw * scale).toInt()
+            val targetH = (dh * scale).toInt()
+            val left = (size - targetW) / 2
+            val top = (size - targetH) / 2
+            drawable.setBounds(left, top, left + targetW, top + targetH)
+            drawable.draw(canvas)
+        }
+        bmp
+    }
+
+    private val snArtworkBytes: ByteArray by lazy {
+        val stream = java.io.ByteArrayOutputStream()
+        snArtworkBitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream)
+        stream.toByteArray()
+    }
+
     private lateinit var httpDataSourceFactory: androidx.media3.datasource.DefaultHttpDataSource.Factory
 
     lateinit var playlistManager: PlaylistManager
@@ -214,6 +243,44 @@ class RadioService : Service() {
             .setLoadControl(loadControl)
             .build()
         player.repeatMode = Player.REPEAT_MODE_OFF
+
+        val sessionPlayer = object : androidx.media3.common.ForwardingPlayer(player) {
+            override fun isCommandAvailable(command: Int): Boolean {
+                return when (command) {
+                    Player.COMMAND_SEEK_TO_NEXT,
+                    Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+                    Player.COMMAND_SEEK_TO_PREVIOUS,
+                    Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> true
+                    else -> super.isCommandAvailable(command)
+                }
+            }
+
+            override fun getAvailableCommands(): Player.Commands {
+                return super.getAvailableCommands().buildUpon()
+                    .add(Player.COMMAND_SEEK_TO_NEXT)
+                    .add(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+                    .add(Player.COMMAND_SEEK_TO_PREVIOUS)
+                    .add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+                    .build()
+            }
+
+            override fun seekToNext() {
+                playNextTrack()
+            }
+
+            override fun seekToNextMediaItem() {
+                playNextTrack()
+            }
+
+            override fun seekToPrevious() {
+                playPreviousTrack()
+            }
+
+            override fun seekToPreviousMediaItem() {
+                playPreviousTrack()
+            }
+        }
+        mediaSession = androidx.media3.session.MediaSession.Builder(this, sessionPlayer).build()
 
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -507,6 +574,7 @@ class RadioService : Service() {
         val mediaMetadata = MediaMetadata.Builder()
             .setTitle(track.title)
             .setArtist(track.artist)
+            .setArtworkData(snArtworkBytes, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
             .build()
 
         val primaryItem = MediaItem.Builder()
@@ -613,15 +681,23 @@ class RadioService : Service() {
         val title = currentTrack?.title ?: getString(R.string.station_north)
         val artist = currentTrack?.artist ?: modeTitle
 
+        val mediaStyle = MediaNotificationCompat.MediaStyle()
+            .setShowActionsInCompactView(0, 1)
+        mediaSession?.let { session ->
+            mediaStyle.setMediaSession(session.sessionCompatToken)
+        }
+
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("$modeTitle: $title")
             .setContentText(artist)
-            .setSmallIcon(R.drawable.ic_play)
+            .setSmallIcon(R.drawable.sn_logo_header)
+            .setLargeIcon(snArtworkBitmap)
+            .setColor(androidx.core.content.ContextCompat.getColor(this, R.color.nord8))
             .setContentIntent(pendingIntent)
             .addAction(playPauseAction)
             .addAction(nextAction)
             .setOngoing(true)
-            .setStyle(MediaNotificationCompat.MediaStyle().setShowActionsInCompactView(0, 1))
+            .setStyle(mediaStyle)
             .build()
     }
 
@@ -658,6 +734,8 @@ class RadioService : Service() {
         }
         bufferingDetector.release()
         serviceJob.cancel()
+        mediaSession?.release()
+        mediaSession = null
         player.release()
         super.onDestroy()
     }

@@ -106,7 +106,7 @@ object SettingsManager {
         val prefs = getPrefs(context)
         val saved = prefs.getString(KEY_SELECTED_TV_PACK, null)
         if (!saved.isNullOrBlank()) return saved
-        return if (prefs.getBoolean(KEY_NEW_TV_BUMPER_ENABLED, false)) "tv_bumper" else "tv_ids"
+        return "tv_outros"
     }
 
     fun setSelectedTvPack(context: Context, packName: String) {
@@ -116,11 +116,13 @@ object SettingsManager {
     fun getSelectedTvPacks(context: Context): Set<String> {
         val saved = getPrefs(context).getStringSet("selected_tv_packs", null)
         if (!saved.isNullOrEmpty()) return saved.toSet()
-        return setOf(getSelectedTvPack(context))
+        val legacy = getPrefs(context).getString(KEY_SELECTED_TV_PACK, null)
+        if (!legacy.isNullOrBlank()) return setOf(legacy)
+        return setOf("tv_outros")
     }
 
     fun setSelectedTvPacks(context: Context, packs: Set<String>) {
-        val clean = packs.map { it.trim() }.filter { it.isNotEmpty() }.toSet().ifEmpty { setOf("tv_ids") }
+        val clean = packs.map { it.trim() }.filter { it.isNotEmpty() }.toSet().ifEmpty { setOf("tv_outros") }
         val primary = clean.first()
         getPrefs(context).edit()
             .putStringSet("selected_tv_packs", clean)
@@ -146,8 +148,10 @@ object SettingsManager {
     }
 
     fun getAvailableTvPacks(context: Context): List<String> {
-        val raw = getPrefs(context).getString(KEY_AVAILABLE_TV_PACKS, "tv_ids,tv_bumper,tv_outros") ?: "tv_ids,tv_bumper,tv_outros"
-        return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("tv_ids", "tv_bumper", "tv_outros") }
+        val raw = getPrefs(context).getString(KEY_AVAILABLE_TV_PACKS, "tv_outros,tv_remastered,tv_bumper,tv_ids")
+            ?: "tv_outros,tv_remastered,tv_bumper,tv_ids"
+        return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            .ifEmpty { listOf("tv_outros", "tv_remastered", "tv_bumper", "tv_ids") }
     }
 
     fun setAvailableTvPacks(context: Context, packs: List<String>) {

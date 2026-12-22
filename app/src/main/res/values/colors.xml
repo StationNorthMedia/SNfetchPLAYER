@@ -9,6 +9,7 @@
     <color name="white">#FFFFFFFF</color>
 
     <!-- Nord Theme Palette -->
+    <color name="nord_deep">#242933</color> <!-- Polar Night Deep: Ambient Video Stage -->
     <color name="nord0">#2E3440</color> <!-- Polar Night: Main Dark Background -->
     <color name="nord1">#3B4252</color> <!-- Polar Night: Card Surface -->
     <color name="nord2">#434C5E</color> <!-- Polar Night: Elevated Stroke/Borders -->

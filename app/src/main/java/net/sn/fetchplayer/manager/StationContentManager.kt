@@ -218,56 +218,61 @@ class StationContentManager(private val context: Context) {
             }
         }
 
-        // If tv_ids is not selected and we already found clips from the selected pack(s), return them
-        if ("tv_ids" !in selectedTvPacks && sources.isNotEmpty()) {
+        // If tv_ids is not selected and tv_outros is not selected, return selected custom pack(s) directly.
+        // When tv_outros is selected, also append the 19 bundled outros from assets/SNid/.
+        if ("tv_ids" !in selectedTvPacks && "tv_outros" !in selectedTvPacks && sources.isNotEmpty()) {
             AppLogger.d("StationContentManager", "Using selected TV packs $selectedTvPacks (${sources.size} clips)")
             return sources
         }
 
-        // 1. Check downloaded/local files on internal/external storage
-        val candidateDirs = listOf(
-            File(context.filesDir, "SNids"),
-            File(context.getExternalFilesDir(null), "SNids"),
-            File(context.filesDir, "SNid"),
-            File(context.getExternalFilesDir(null), "SNid"),
-            File(context.filesDir, "SNid_720"),
-            File(context.getExternalFilesDir(null), "SNid_720"),
-            File(context.filesDir, "remote_assets/tv_ids"),
-            File(context.getExternalFilesDir(null), "remote_assets/tv_ids")
-        )
+        // 1. Check downloaded/local tv_ids files only when tv_ids is selected (or as fallback if no pack has clips)
+        if ("tv_ids" in selectedTvPacks || sources.isEmpty()) {
+            val candidateDirs = listOf(
+                File(context.filesDir, "SNids"),
+                File(context.getExternalFilesDir(null), "SNids"),
+                File(context.filesDir, "SNid"),
+                File(context.getExternalFilesDir(null), "SNid"),
+                File(context.filesDir, "SNid_720"),
+                File(context.getExternalFilesDir(null), "SNid_720"),
+                File(context.filesDir, "remote_assets/tv_ids"),
+                File(context.getExternalFilesDir(null), "remote_assets/tv_ids")
+            )
 
-        for (dir in candidateDirs) {
-            if (dir.exists() && dir.isDirectory) {
-                val files = dir.listFiles { _, name ->
-                    val lower = name.lowercase()
-                    (lower.startsWith("sjsn") || lower.startsWith("sn_id") || lower.startsWith("sn_tv")) && (lower.endsWith(".mp4") || lower.endsWith(".mkv"))
-                }?.sortedBy { it.name } ?: emptyList()
+            for (dir in candidateDirs) {
+                if (dir.exists() && dir.isDirectory) {
+                    val files = dir.listFiles { _, name ->
+                        val lower = name.lowercase()
+                        (lower.startsWith("sjsn") || lower.startsWith("sn_id") || lower.startsWith("sn_tv")) && (lower.endsWith(".mp4") || lower.endsWith(".mkv"))
+                    }?.sortedBy { it.name } ?: emptyList()
 
-                val validFiles = files.filter { it.length() >= MIN_MEDIA_FILE_SIZE_BYTES }
-                for (file in validFiles) {
-                    val nameWithoutExt = file.nameWithoutExtension
-                    if (sources.none { it.idName.equals(nameWithoutExt, ignoreCase = true) }) {
-                        sources.add(StationIdSource(nameWithoutExt, Uri.fromFile(file).toString()))
+                    val validFiles = files.filter { it.length() >= MIN_MEDIA_FILE_SIZE_BYTES }
+                    for (file in validFiles) {
+                        val nameWithoutExt = file.nameWithoutExtension
+                        if (sources.none { it.idName.equals(nameWithoutExt, ignoreCase = true) }) {
+                            sources.add(StationIdSource(nameWithoutExt, Uri.fromFile(file).toString()))
+                        }
                     }
                 }
             }
         }
 
-        // 2. Check bundled asset files in assets/SNid/
-        try {
-            val assetFiles = context.assets.list("SNid")?.filter { name ->
-                val lower = name.lowercase()
-                (lower.startsWith("sjsn") || lower.startsWith("sn_id") || lower.startsWith("sn_tv")) && (lower.endsWith(".mp4") || lower.endsWith(".mkv"))
-            }?.sorted() ?: emptyList()
+        // 2. Check bundled asset files in assets/SNid/ (when tv_outros is active or as offline fallback)
+        if ("tv_outros" in selectedTvPacks || sources.isEmpty()) {
+            try {
+                val assetFiles = context.assets.list("SNid")?.filter { name ->
+                    val lower = name.lowercase()
+                    lower.endsWith(".mp4") || lower.endsWith(".mkv")
+                }?.sorted() ?: emptyList()
 
-            for (assetName in assetFiles) {
-                val nameWithoutExt = assetName.substringBeforeLast(".")
-                if (sources.none { it.idName.equals(nameWithoutExt, ignoreCase = true) }) {
-                    sources.add(StationIdSource(nameWithoutExt, "asset:///SNid/$assetName"))
+                for (assetName in assetFiles) {
+                    val nameWithoutExt = assetName.substringBeforeLast(".")
+                    if (sources.none { it.idName.equals(nameWithoutExt, ignoreCase = true) }) {
+                        sources.add(StationIdSource(nameWithoutExt, "asset:///SNid/$assetName"))
+                    }
                 }
+            } catch (e: Exception) {
+                AppLogger.d("StationContentManager", "No assets/SNid/ directory found or error reading assets: ${e.message}")
             }
-        } catch (e: Exception) {
-            AppLogger.d("StationContentManager", "No assets/SNid/ directory found or error reading assets: ${e.message}")
         }
 
         // 3. Fallback raw resource sn_id_1
