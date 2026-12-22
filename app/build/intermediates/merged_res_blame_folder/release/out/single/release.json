@@ -1,19 +1,19 @@
 [
     {
-        "merged": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-merged_res-39:/mipmap-xxxhdpi_ic_launcher_round.png.flat",
-        "source": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-main-40:/mipmap-xxxhdpi/ic_launcher_round.png"
-    },
-    {
         "merged": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-merged_res-39:/raw_sn_manjaro_lounge_queen_talk_0010.mp3.flat",
         "source": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-main-40:/raw/sn_manjaro_lounge_queen_talk_0010.mp3"
     },
     {
-        "merged": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-merged_res-39:/raw_sn_manjaro_lounge_queen_talk_0055.mp3.flat",
-        "source": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-main-40:/raw/sn_manjaro_lounge_queen_talk_0055.mp3"
+        "merged": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-merged_res-39:/mipmap-xxxhdpi_ic_launcher_round.png.flat",
+        "source": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-main-40:/mipmap-xxxhdpi/ic_launcher_round.png"
     },
     {
         "merged": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-merged_res-39:/raw_sn_manjaro_lounge_queen_talk_0025.mp3.flat",
         "source": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-main-40:/raw/sn_manjaro_lounge_queen_talk_0025.mp3"
+    },
+    {
+        "merged": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-merged_res-39:/raw_sn_manjaro_lounge_queen_talk_0055.mp3.flat",
+        "source": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-main-40:/raw/sn_manjaro_lounge_queen_talk_0055.mp3"
     },
     {
         "merged": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-merged_res-39:/layout-land_layout_settings_hub.xml.flat",
@@ -42,6 +42,10 @@
     {
         "merged": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-merged_res-39:/drawable_ic_arrow_back.xml.flat",
         "source": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-main-40:/drawable/ic_arrow_back.xml"
+    },
+    {
+        "merged": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-merged_res-39:/layout-sw960dp-land_activity_main.xml.flat",
+        "source": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-main-40:/layout-sw960dp-land/activity_main.xml"
     },
     {
         "merged": "/home/plex/.gradle/daemon/8.5/net.sn.fetchplayer.app-merged_res-39:/raw_sn_manjaro_lounge_queen_talk_0040.mp3.flat",
