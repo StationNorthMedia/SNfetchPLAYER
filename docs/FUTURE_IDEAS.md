@@ -60,4 +60,17 @@
 3. **Resolver Independence (On-the-Fly DASH `.mpd` via `CastHttpProxy`):**
    - Even if YouTube deprecates `VISIONOS`/`IOS` HLS, `CastHttpProxy` can generate an in-memory **DASH `.mpd` manifest** combining the separate 1080p video + audio URLs from our `TV_DOWNGRADED` resolver so Shaka Player on the TV plays full 720p/1080p DASH natively with 0% CPU re-encoding.
 
+---
+
+## 5. Takedown-Resilient Asset Sync Mirrors (Codeberg + Free S3 / Cloudflare R2)
+**Goal:** Ensure `remote_assets/catalog_manifest.json`, Jingles, Bumpers, Station IDs, and Outros keep syncing for all users even if GitHub and/or GitLab accounts/repos are suspended or rate-limited.
+
+### Mechanics
+1. **Codeberg (`codeberg.org`) as 3rd Git Mirror:**
+   - Add a `codeberg` mirror target to `.github/workflows/mirror-gitlab.yml` (or mirror script) and add `TERTIARY_MANIFEST_URL` in `RemoteAssetSyncManager.kt`.
+2. **Free S3-Compatible Asset Host (e.g. Cloudflare R2 — 10 GB Free, Zero Egress) / Own Domain:**
+   - Host only our own `remote_assets/` media + `catalog_manifest.json` on `assets.station-north.net` / Cloudflare R2 (completely decoupled from Git hosters and app/extractor source code).
+   - Serve dynamic mirror URLs inside `catalog_manifest.json` so fallback asset hosts can be rotated server-side without requiring an APK update.
+
+
 

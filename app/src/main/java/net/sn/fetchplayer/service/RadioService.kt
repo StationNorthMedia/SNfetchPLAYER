@@ -833,18 +833,37 @@ class RadioService : Service() {
                         ?.remoteMediaClient?.mediaStatus?.idleReason
                     val finished = playbackState == Player.STATE_ENDED ||
                         (playbackState == Player.STATE_IDLE &&
-                            idleReason == com.google.android.gms.cast.MediaStatus.IDLE_REASON_FINISHED)
+                            (idleReason == com.google.android.gms.cast.MediaStatus.IDLE_REASON_FINISHED ||
+                                idleReason == com.google.android.gms.cast.MediaStatus.IDLE_REASON_ERROR))
                     if (finished) {
                         val activeId = currentTrack?.id
                         if (activeId != null && castFinishedGuardTrackId != activeId) {
                             castFinishedGuardTrackId = activeId
-                            AppLogger.d("RadioService", "Cast track finished (state=$playbackState, idleReason=$idleReason) -> advancing to next track")
-                            playNextTrack()
+                            AppLogger.d("RadioService", "Cast track ended (state=$playbackState, idleReason=$idleReason) -> advancing to next track")
+                            mainHandler.postDelayed({
+                                if (isCastingActive && currentTrack?.id == activeId) {
+                                    playNextTrack()
+                                }
+                            }, if (idleReason == com.google.android.gms.cast.MediaStatus.IDLE_REASON_ERROR) 400L else 0L)
                         }
                     }
                     isBufferingCached = playbackState == Player.STATE_BUFFERING
                     listener?.onPlaybackStateChanged(cp.isPlaying, isBufferingCached)
                     updateNotification()
+                }
+
+                override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                    if (!isCastingActive) return
+                    val activeId = currentTrack?.id
+                    AppLogger.w("RadioService", "CastPlayer error on '${currentTrack?.title}': ${error.message}")
+                    if (activeId != null && castFinishedGuardTrackId != activeId) {
+                        castFinishedGuardTrackId = activeId
+                        mainHandler.postDelayed({
+                            if (isCastingActive && currentTrack?.id == activeId) {
+                                playNextTrack()
+                            }
+                        }, 400L)
+                    }
                 }
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -942,9 +961,9 @@ class RadioService : Service() {
                         .setMediaMetadata(metadata)
                         .build()
                     AppLogger.d("RadioService", "Casting HD HLS (${hlsPair.second}) '${track.artist} - ${track.title}' via $proxiedHlsUrl")
+                    cp.playWhenReady = true
                     cp.setMediaItem(item, resumePosMs)
                     cp.prepare()
-                    cp.play()
                     return@launch
                 }
                 playTrackOnCastDirect(track, resumePosMs, deviceSupportsVideo)
@@ -1016,8 +1035,8 @@ class RadioService : Service() {
             .build()
 
         AppLogger.d("RadioService", "Casting '${track.artist} - ${track.title}' ($mimeType) via $castUrl")
+        cp.playWhenReady = true
         cp.setMediaItem(item, resumePosMs)
         cp.prepare()
-        cp.play()
     }
 }

@@ -1695,7 +1695,7 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:text="Show Cast button in header to stream audio to speakers or video to Chromecast / Android TV via local phone relay (YouTube video streams in compatible 360p MP4; Station IDs in 720p HD)."
+                                    android:text="Show Cast button in header to stream audio to speakers or video to Chromecast / Android TV via local phone relay (YouTube video streams in up to 720p/1080p HD via local HLS relay)."
                                     android:textColor="@color/nord4"
                                     android:textSize="11sp" />
 

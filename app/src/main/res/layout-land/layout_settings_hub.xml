@@ -1441,10 +1441,10 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="6dp"
+                    android:padding="8dp"
                     android:text="👑 &quot;Visual clarity reflects royal standards. Set your screen resolution to perfection.&quot; — Her Majesty Queen Directives"
                     android:textColor="@color/nord12"
-                    android:textSize="15sp"
+                    android:textSize="17sp"
                     android:textStyle="bold|italic" />
             </com.google.android.material.card.MaterialCardView>
 
@@ -1461,12 +1461,13 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- 1. Video Quality Selection Card -->
+                <!-- 1. Stream, Video Quality, Debug & Cast Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:cardBackgroundColor="@color/nord1"
-                    app:cardCornerRadius="8dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="4dp"
                     app:strokeColor="@color/nord12"
                     app:strokeWidth="1dp">
 
@@ -1476,108 +1477,229 @@
                         android:orientation="vertical"
                         android:padding="12dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="📺 Stream Resolution &amp; Video Quality"
-                            android:textColor="@color/nord12"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <TextView
+                        <!-- Field 1a: Stream Resolution -->
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Select preferred streaming resolution. Higher resolutions require faster internet connection."
-                            android:textColor="@color/nord4"
-                            android:textSize="10sp" />
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
 
-                        <com.google.android.material.button.MaterialButtonToggleGroup
-                            android:id="@+id/toggleQualityGroup"
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="📺 Stream Resolution &amp; Video Quality"
+                                    android:textColor="@color/nord12"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Select preferred streaming resolution. Higher resolutions require faster internet connection."
+                                    android:textColor="@color/nord4"
+                                    android:textSize="11sp" />
+
+                                <com.google.android.material.button.MaterialButtonToggleGroup
+                                    android:id="@+id/toggleQualityGroup"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    app:checkedButton="@+id/btnQualityAuto"
+                                    app:singleSelection="true">
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnQualityAuto"
+                                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="34dp"
+                                        android:layout_weight="1"
+                                        android:text="⚡ Auto"
+                                        android:textColor="@color/nord6"
+                                        android:textSize="11sp"
+                                        app:strokeColor="@color/nord12" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnQuality360"
+                                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="34dp"
+                                        android:layout_weight="1"
+                                        android:text="360p"
+                                        android:textColor="@color/nord6"
+                                        android:textSize="11sp"
+                                        app:strokeColor="@color/nord12" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnQuality480"
+                                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="34dp"
+                                        android:layout_weight="1"
+                                        android:text="480p"
+                                        android:textColor="@color/nord6"
+                                        android:textSize="11sp"
+                                        app:strokeColor="@color/nord12" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnQuality720"
+                                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="34dp"
+                                        android:layout_weight="1"
+                                        android:text="720p HD"
+                                        android:textColor="@color/nord6"
+                                        android:textSize="11sp"
+                                        app:strokeColor="@color/nord12" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnQuality1080"
+                                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="34dp"
+                                        android:layout_weight="1"
+                                        android:text="1080p FHD"
+                                        android:textColor="@color/nord6"
+                                        android:textSize="11sp"
+                                        app:strokeColor="@color/nord12" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnQuality4K"
+                                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="34dp"
+                                        android:layout_weight="1"
+                                        android:text="4K UHD"
+                                        android:textColor="@color/nord6"
+                                        android:textSize="11sp"
+                                        app:strokeColor="@color/nord12" />
+
+                                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- Field 1b: Stream Debug Overlay -->
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            app:checkedButton="@+id/btnQualityAuto"
-                            app:singleSelection="true">
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnQualityAuto"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="34dp"
-                                android:layout_weight="1"
-                                android:text="⚡ Auto"
-                                android:textColor="@color/nord6"
-                                android:textSize="9.5sp"
-                                app:strokeColor="@color/nord12" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnQuality360"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="34dp"
-                                android:layout_weight="1"
-                                android:text="360p"
-                                android:textColor="@color/nord6"
-                                android:textSize="9.5sp"
-                                app:strokeColor="@color/nord12" />
+                                <RelativeLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content">
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnQuality480"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="34dp"
-                                android:layout_weight="1"
-                                android:text="480p"
-                                android:textColor="@color/nord6"
-                                android:textSize="9.5sp"
-                                app:strokeColor="@color/nord12" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_centerVertical="true"
+                                        android:text="🔍 Stream Debug Overlay (Tier &amp; Resolution)"
+                                        android:textColor="@color/nord12"
+                                        android:textSize="12sp"
+                                        android:textStyle="bold" />
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnQuality720"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="34dp"
-                                android:layout_weight="1"
-                                android:text="720p HD"
-                                android:textColor="@color/nord6"
-                                android:textSize="9.5sp"
-                                app:strokeColor="@color/nord12" />
+                                    <com.google.android.material.switchmaterial.SwitchMaterial
+                                        android:id="@+id/switchStreamDebugOverlay"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_alignParentEnd="true"
+                                        android:checked="false"
+                                        android:text="ON"
+                                        android:textColor="@color/nord4"
+                                        android:textSize="11sp" />
+                                </RelativeLayout>
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnQuality1080"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="34dp"
-                                android:layout_weight="1"
-                                android:text="1080p FHD"
-                                android:textColor="@color/nord6"
-                                android:textSize="9.5sp"
-                                app:strokeColor="@color/nord12" />
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Show active extractor client tier and real video resolution on screen."
+                                    android:textColor="@color/nord4"
+                                    android:textSize="11sp" />
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnQuality4K"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="34dp"
-                                android:layout_weight="1"
-                                android:text="4K UHD"
-                                android:textColor="@color/nord6"
-                                android:textSize="9.5sp"
-                                app:strokeColor="@color/nord12" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
 
-                        </com.google.android.material.button.MaterialButtonToggleGroup>
+                        <!-- Field 1c: Google Cast (Beta) -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
+
+                                <RelativeLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_centerVertical="true"
+                                        android:text="📺 Google Cast (Beta)"
+                                        android:textColor="@color/nord12"
+                                        android:textSize="12sp"
+                                        android:textStyle="bold" />
+
+                                    <com.google.android.material.switchmaterial.SwitchMaterial
+                                        android:id="@+id/switchCastButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_alignParentEnd="true"
+                                        android:checked="false"
+                                        android:text="OFF"
+                                        android:textColor="@color/nord4"
+                                        android:textSize="11sp" />
+                                </RelativeLayout>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Show Cast button in header to stream audio to speakers or video to Chromecast / Android TV via local phone relay (YouTube video streams in up to 720p/1080p HD via local HLS relay)."
+                                    android:textColor="@color/nord4"
+                                    android:textSize="11sp" />
+
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
 
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- 1b. TV Bumper & Radio Jingle Pack Selectors Card -->
+                <!-- 2. TV Bumper & Radio Jingle Pack Selectors Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     app:cardBackgroundColor="@color/nord1"
-                    app:cardCornerRadius="8dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="4dp"
                     app:strokeColor="@color/nord12"
                     app:strokeWidth="1dp">
 
@@ -1587,39 +1709,57 @@
                         android:orientation="vertical"
                         android:padding="12dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="🎬 TV Bumper &amp; ID Packs (GitHub OTA)"
-                            android:textColor="@color/nord12"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <TextView
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Select one or more TV bumper / ID packs to mix into rotation. New GitHub folders (tv_*) appear after Sync."
-                            android:textColor="@color/nord4"
-                            android:textSize="10sp" />
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
 
-                        <LinearLayout
-                            android:id="@+id/layoutTvBumperPacksContainer"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:orientation="vertical" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="🎬 TV Bumper &amp; ID Packs (GitHub OTA)"
+                                    android:textColor="@color/nord12"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Select one or more TV bumper / ID packs to mix into rotation. New GitHub folders (tv_*) appear after Sync."
+                                    android:textColor="@color/nord4"
+                                    android:textSize="11sp" />
+
+                                <LinearLayout
+                                    android:id="@+id/layoutTvBumperPacksContainer"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:orientation="vertical" />
+
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
 
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- 1c. Stream Debug Overlay Card -->
+                <!-- 3. OSD Lower-Thirds & Auto-Hide Timeout Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     app:cardBackgroundColor="@color/nord1"
-                    app:cardCornerRadius="8dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="4dp"
                     app:strokeColor="@color/nord12"
                     app:strokeWidth="1dp">
 
@@ -1629,208 +1769,187 @@
                         android:orientation="vertical"
                         android:padding="12dp">
 
-                        <RelativeLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_centerVertical="true"
-                                android:text="🔍 Stream Debug Overlay (Tier &amp; Resolution)"
-                                android:textColor="@color/nord12"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
-
-                            <com.google.android.material.switchmaterial.SwitchMaterial
-                                android:id="@+id/switchStreamDebugOverlay"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_alignParentEnd="true"
-                                android:checked="false"
-                                android:text="ON"
-                                android:textColor="@color/nord4"
-                                android:textSize="11sp" />
-                        </RelativeLayout>
-
-                        <TextView
+                        <!-- Field 3a: Slanted Lower-Thirds -->
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Show active extractor client tier and real video resolution on screen."
-                            android:textColor="@color/nord4"
-                            android:textSize="10sp" />
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
 
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- 2. Slanted Bauchbinden Card -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    app:cardBackgroundColor="@color/nord1"
-                    app:cardCornerRadius="8dp"
-                    app:strokeColor="@color/nord2"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <RelativeLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content">
-
-                            <TextView
-                                android:layout_width="wrap_content"
+                            <LinearLayout
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_centerVertical="true"
-                                android:text="🎨 Slanted Lower-Thirds OSD Banner"
-                                android:textColor="@color/nord12"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:orientation="vertical"
+                                android:padding="12dp">
 
-                            <com.google.android.material.switchmaterial.SwitchMaterial
-                                android:id="@+id/switchSlantedBauchbinden"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_alignParentEnd="true"
-                                android:checked="true"
-                                android:text="ON"
-                                android:textColor="@color/nord4"
-                                android:textSize="11sp" />
-                        </RelativeLayout>
+                                <RelativeLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content">
 
-                        <TextView
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_centerVertical="true"
+                                        android:text="🎨 Slanted Lower-Thirds OSD Banner"
+                                        android:textColor="@color/nord12"
+                                        android:textSize="12sp"
+                                        android:textStyle="bold" />
+
+                                    <com.google.android.material.switchmaterial.SwitchMaterial
+                                        android:id="@+id/switchSlantedBauchbinden"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_alignParentEnd="true"
+                                        android:checked="true"
+                                        android:text="ON"
+                                        android:textColor="@color/nord4"
+                                        android:textSize="11sp" />
+                                </RelativeLayout>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Display dynamic lower-third title card with artist &amp; song metadata during video playback."
+                                    android:textColor="@color/nord4"
+                                    android:textSize="11sp" />
+
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- Field 3b: Lower-Thirds on Bumpers & IDs -->
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Display dynamic lower-third title card with artist &amp; song metadata during video playback."
-                            android:textColor="@color/nord4"
-                            android:textSize="10sp" />
+                            android:layout_marginTop="8dp"
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
 
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginTop="10dp"
-                            android:layout_marginBottom="10dp"
-                            android:background="@color/nord2" />
-
-                        <RelativeLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content">
-
-                            <TextView
-                                android:layout_width="wrap_content"
+                            <LinearLayout
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_centerVertical="true"
-                                android:text="🏷️ Lower-Thirds on Bumpers &amp; IDs"
-                                android:textColor="@color/nord12"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:orientation="vertical"
+                                android:padding="12dp">
 
-                            <com.google.android.material.switchmaterial.SwitchMaterial
-                                android:id="@+id/switchBauchbindeOnStationContent"
-                                android:layout_width="wrap_content"
+                                <RelativeLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_centerVertical="true"
+                                        android:text="🏷️ Lower-Thirds on Bumpers &amp; IDs"
+                                        android:textColor="@color/nord12"
+                                        android:textSize="12sp"
+                                        android:textStyle="bold" />
+
+                                    <com.google.android.material.switchmaterial.SwitchMaterial
+                                        android:id="@+id/switchBauchbindeOnStationContent"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_alignParentEnd="true"
+                                        android:checked="false"
+                                        android:text="OFF"
+                                        android:textColor="@color/nord4"
+                                        android:textSize="11sp" />
+                                </RelativeLayout>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Show lower-third info banner during TV station IDs, bumpers, and outros."
+                                    android:textColor="@color/nord4"
+                                    android:textSize="11sp" />
+
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- Field 3c: OSD Banner Auto-Hide Timeout -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_alignParentEnd="true"
-                                android:checked="true"
-                                android:text="ON"
-                                android:textColor="@color/nord4"
-                                android:textSize="11sp" />
-                        </RelativeLayout>
+                                android:orientation="vertical"
+                                android:padding="12dp">
 
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Show lower-third info banner during TV station IDs, bumpers, and outros."
-                            android:textColor="@color/nord4"
-                            android:textSize="10sp" />
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="⏱️ OSD Banner Auto-Hide Timeout"
+                                    android:textColor="@color/nord12"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
 
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                                <com.google.android.material.button.MaterialButtonToggleGroup
+                                    android:id="@+id/toggleOsdTimeoutGroup"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    app:checkedButton="@+id/btnOsd5s"
+                                    app:singleSelection="true">
 
-                <!-- 3. OSD Timeout Card -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    app:cardBackgroundColor="@color/nord1"
-                    app:cardCornerRadius="8dp"
-                    app:strokeColor="@color/nord2"
-                    app:strokeWidth="1dp">
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnOsd3s"
+                                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="34dp"
+                                        android:layout_weight="1"
+                                        android:text="3 Sec"
+                                        android:textColor="@color/nord6"
+                                        android:textSize="11sp"
+                                        app:strokeColor="@color/nord12" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnOsd5s"
+                                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="34dp"
+                                        android:layout_weight="1"
+                                        android:text="5 Sec"
+                                        android:textColor="@color/nord6"
+                                        android:textSize="11sp"
+                                        app:strokeColor="@color/nord12" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="⏱️ OSD Banner Auto-Hide Timeout"
-                            android:textColor="@color/nord12"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnOsd10s"
+                                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="34dp"
+                                        android:layout_weight="1"
+                                        android:text="10 Sec"
+                                        android:textColor="@color/nord6"
+                                        android:textSize="11sp"
+                                        app:strokeColor="@color/nord12" />
 
-                        <com.google.android.material.button.MaterialButtonToggleGroup
-                            android:id="@+id/toggleOsdTimeoutGroup"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            app:checkedButton="@+id/btnOsd5s"
-                            app:singleSelection="true">
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnOsdAlways"
+                                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                        android:layout_width="0dp"
+                                        android:layout_height="34dp"
+                                        android:layout_weight="1"
+                                        android:text="Always On"
+                                        android:textColor="@color/nord6"
+                                        android:textSize="11sp"
+                                        app:strokeColor="@color/nord12" />
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnOsd3s"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="34dp"
-                                android:layout_weight="1"
-                                android:text="3 Sec"
-                                android:textColor="@color/nord6"
-                                android:textSize="10sp"
-                                app:strokeColor="@color/nord12" />
+                                </com.google.android.material.button.MaterialButtonToggleGroup>
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnOsd5s"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="34dp"
-                                android:layout_weight="1"
-                                android:text="5 Sec"
-                                android:textColor="@color/nord6"
-                                android:textSize="10sp"
-                                app:strokeColor="@color/nord12" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnOsd10s"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="34dp"
-                                android:layout_weight="1"
-                                android:text="10 Sec"
-                                android:textColor="@color/nord6"
-                                android:textSize="10sp"
-                                app:strokeColor="@color/nord12" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnOsdAlways"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="34dp"
-                                android:layout_weight="1"
-                                android:text="Always On"
-                                android:textColor="@color/nord6"
-                                android:textSize="10sp"
-                                app:strokeColor="@color/nord12" />
-
-                        </com.google.android.material.button.MaterialButtonToggleGroup>
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
 
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -1888,10 +2007,10 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="6dp"
+                    android:padding="8dp"
                     android:text="👑 &quot;Resonate with pure sound and rhythm. Tune the audio spectrum to your majesty's ear.&quot; — Her Majesty Queen Directives"
                     android:textColor="@color/nord8"
-                    android:textSize="15sp"
+                    android:textSize="17sp"
                     android:textStyle="bold|italic" />
             </com.google.android.material.card.MaterialCardView>
 
@@ -1912,9 +2031,9 @@
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
                     app:cardBackgroundColor="@color/nord1"
-                    app:cardCornerRadius="8dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="4dp"
                     app:strokeColor="@color/nord8"
                     app:strokeWidth="1dp">
 
@@ -1924,40 +2043,59 @@
                         android:orientation="vertical"
                         android:padding="12dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="🎙️ Radio Jingle Pack (GitHub OTA)"
-                            android:textColor="@color/nord8"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <TextView
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Select the active Radio Jingle pack. New GitHub folders (jingles*) appear automatically after Sync."
-                            android:textColor="@color/nord4"
-                            android:textSize="10sp" />
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
 
-                        <Spinner
-                            android:id="@+id/spinnerJinglePack"
-                            android:layout_width="match_parent"
-                            android:layout_height="40dp"
-                            android:layout_marginTop="6dp"
-                            android:background="@color/nord0"
-                            android:focusable="true"
-                            android:popupBackground="@color/nord1" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="🎙️ Radio Jingle Pack (GitHub OTA)"
+                                    android:textColor="@color/nord8"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Select the active Radio Jingle pack. New GitHub folders (jingles*) appear automatically after Sync."
+                                    android:textColor="@color/nord4"
+                                    android:textSize="11sp" />
+
+                                <Spinner
+                                    android:id="@+id/spinnerJinglePack"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="40dp"
+                                    android:layout_marginTop="8dp"
+                                    android:background="@color/nord1"
+                                    android:focusable="true"
+                                    android:popupBackground="@color/nord1" />
+
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
 
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- 1. 60 FPS FFT Spectrum Card -->
+                <!-- 1. Audio Visualizer & Radio Effects Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
                     app:cardBackgroundColor="@color/nord1"
-                    app:cardCornerRadius="8dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="4dp"
                     app:strokeColor="@color/nord8"
                     app:strokeWidth="1dp">
 
@@ -1967,139 +2105,157 @@
                         android:orientation="vertical"
                         android:padding="12dp">
 
-                        <RelativeLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_centerVertical="true"
-                                android:text="📻 60 FPS Real FFT Spectrum Visualizer"
-                                android:textColor="@color/nord8"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
-
-                            <com.google.android.material.switchmaterial.SwitchMaterial
-                                android:id="@+id/switchFftVisualizer"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_alignParentEnd="true"
-                                android:checked="true"
-                                android:text="ON"
-                                android:textColor="@color/nord4"
-                                android:textSize="11sp" />
-                        </RelativeLayout>
-
-                        <TextView
+                        <!-- Field 1a: 60 FPS FFT Spectrum -->
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Render dynamic frequency spectrum animation during SN-RADIO playback."
-                            android:textColor="@color/nord4"
-                            android:textSize="10sp" />
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
 
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- 2. Bass Pulse Animation Card -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    app:cardBackgroundColor="@color/nord1"
-                    app:cardCornerRadius="8dp"
-                    app:strokeColor="@color/nord2"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <RelativeLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content">
-
-                            <TextView
-                                android:layout_width="wrap_content"
+                            <LinearLayout
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_centerVertical="true"
-                                android:text="💥 Dynamic Bass Pulse Effect"
-                                android:textColor="@color/nord8"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
+                                android:orientation="vertical"
+                                android:padding="12dp">
 
-                            <com.google.android.material.switchmaterial.SwitchMaterial
-                                android:id="@+id/switchBassPulse"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_alignParentEnd="true"
-                                android:checked="true"
-                                android:text="ON"
-                                android:textColor="@color/nord4"
-                                android:textSize="11sp" />
-                        </RelativeLayout>
+                                <RelativeLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content">
 
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Pulsate visualizer height in sync with low-end audio bass beats."
-                            android:textColor="@color/nord4"
-                            android:textSize="10sp" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_centerVertical="true"
+                                        android:text="📻 60 FPS Real FFT Spectrum Visualizer"
+                                        android:textColor="@color/nord8"
+                                        android:textSize="12sp"
+                                        android:textStyle="bold" />
 
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                                    <com.google.android.material.switchmaterial.SwitchMaterial
+                                        android:id="@+id/switchFftVisualizer"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_alignParentEnd="true"
+                                        android:checked="true"
+                                        android:text="ON"
+                                        android:textColor="@color/nord4"
+                                        android:textSize="11sp" />
+                                </RelativeLayout>
 
-                <!-- 3. Queen Quotes Overlay Card -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    app:cardBackgroundColor="@color/nord1"
-                    app:cardCornerRadius="8dp"
-                    app:strokeColor="@color/nord2"
-                    app:strokeWidth="1dp">
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Render dynamic frequency spectrum animation during SN-RADIO playback."
+                                    android:textColor="@color/nord4"
+                                    android:textSize="11sp" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
 
-                        <RelativeLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_centerVertical="true"
-                                android:text="👑 Queen Quotes Banner Overlay"
-                                android:textColor="@color/nord8"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
-
-                            <com.google.android.material.switchmaterial.SwitchMaterial
-                                android:id="@+id/switchQueenQuotes"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_alignParentEnd="true"
-                                android:checked="true"
-                                android:text="ON"
-                                android:textColor="@color/nord4"
-                                android:textSize="11sp" />
-                        </RelativeLayout>
-
-                        <TextView
+                        <!-- Field 1b: Dynamic Bass Pulse -->
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Display royal wisdom and directive quotes across the radio screen."
-                            android:textColor="@color/nord4"
-                            android:textSize="10sp" />
+                            android:layout_marginTop="8dp"
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
+
+                                <RelativeLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_centerVertical="true"
+                                        android:text="💥 Dynamic Bass Pulse Effect"
+                                        android:textColor="@color/nord8"
+                                        android:textSize="12sp"
+                                        android:textStyle="bold" />
+
+                                    <com.google.android.material.switchmaterial.SwitchMaterial
+                                        android:id="@+id/switchBassPulse"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_alignParentEnd="true"
+                                        android:checked="true"
+                                        android:text="ON"
+                                        android:textColor="@color/nord4"
+                                        android:textSize="11sp" />
+                                </RelativeLayout>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Pulsate visualizer height in sync with low-end audio bass beats."
+                                    android:textColor="@color/nord4"
+                                    android:textSize="11sp" />
+
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- Field 1c: Queen Quotes Overlay -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
+
+                                <RelativeLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_centerVertical="true"
+                                        android:text="👑 Queen Quotes Banner Overlay"
+                                        android:textColor="@color/nord8"
+                                        android:textSize="12sp"
+                                        android:textStyle="bold" />
+
+                                    <com.google.android.material.switchmaterial.SwitchMaterial
+                                        android:id="@+id/switchQueenQuotes"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_alignParentEnd="true"
+                                        android:checked="true"
+                                        android:text="ON"
+                                        android:textColor="@color/nord4"
+                                        android:textSize="11sp" />
+                                </RelativeLayout>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Display royal wisdom and directive quotes across the radio screen."
+                                    android:textColor="@color/nord4"
+                                    android:textSize="11sp" />
+
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
 
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -2446,10 +2602,10 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="6dp"
+                    android:padding="8dp"
                     android:text="👑 &quot;Welcome to the academy, darling. Master our broadcast network.&quot; — Her Majesty Queen Directives"
                     android:textColor="@color/nord9"
-                    android:textSize="15sp"
+                    android:textSize="17sp"
                     android:textStyle="bold|italic" />
             </com.google.android.material.card.MaterialCardView>
 
@@ -2480,7 +2636,7 @@
                 android:paddingHorizontal="2dp"
                 android:text="Ch 1: Curator"
                 android:textColor="@color/nord6"
-                android:textSize="9.5sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/nord9" />
 
             <com.google.android.material.button.MaterialButton
@@ -2492,7 +2648,7 @@
                 android:paddingHorizontal="2dp"
                 android:text="Ch 2: Broadcast"
                 android:textColor="@color/nord6"
-                android:textSize="9.5sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/nord9" />
 
             <com.google.android.material.button.MaterialButton
@@ -2504,7 +2660,7 @@
                 android:paddingHorizontal="2dp"
                 android:text="Ch 3: Lexicon"
                 android:textColor="@color/nord6"
-                android:textSize="9.5sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/nord9" />
 
             <com.google.android.material.button.MaterialButton
@@ -2516,7 +2672,7 @@
                 android:paddingHorizontal="2dp"
                 android:text="Ch 4: Pro Tips"
                 android:textColor="@color/nord6"
-                android:textSize="9.5sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/nord9" />
 
         </com.google.android.material.button.MaterialButtonToggleGroup>
@@ -2525,28 +2681,42 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="12dp"
             android:layout_weight="1"
             app:cardBackgroundColor="@color/nord1"
-            app:cardCornerRadius="8dp"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="4dp"
             app:strokeColor="@color/nord9"
             app:strokeWidth="1dp">
 
-            <androidx.core.widget.NestedScrollView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:padding="12dp"
-                android:scrollbars="vertical">
+                android:orientation="vertical"
+                android:padding="12dp">
 
-                <TextView
-                    android:id="@+id/tvTutorialChapterContent"
+                <androidx.core.widget.NestedScrollView
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:lineSpacingExtra="3dp"
-                    android:textColor="@color/nord4"
-                    android:textSize="11.5sp" />
+                    android:layout_height="match_parent"
+                    android:scrollbars="vertical">
 
-            </androidx.core.widget.NestedScrollView>
+                    <LinearLayout
+                        android:id="@+id/layoutTutorialCardsContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvTutorialChapterContent"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:visibility="gone" />
+
+                    </LinearLayout>
+
+                </androidx.core.widget.NestedScrollView>
+
+            </LinearLayout>
 
         </com.google.android.material.card.MaterialCardView>
 
@@ -2600,10 +2770,10 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="6dp"
+                    android:padding="8dp"
                     android:text="👑 &quot;A well-maintained machine rules without interruption. Manage storage &amp; updates.&quot; — Her Majesty Queen Directives"
                     android:textColor="@color/nord14"
-                    android:textSize="15sp"
+                    android:textSize="17sp"
                     android:textStyle="bold|italic" />
             </com.google.android.material.card.MaterialCardView>
 
@@ -2625,15 +2795,29 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:cardBackgroundColor="@color/nord1"
-                    app:cardCornerRadius="8dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="4dp"
                     app:strokeColor="@color/nord14"
-                    app:strokeWidth="1.5dp">
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="12dp">
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -2662,11 +2846,13 @@
                             android:paddingVertical="0dp"
                             android:text="🚀 Check for App Updates"
                             android:textColor="@color/nord14"
-                            android:textSize="10.5sp"
+                            android:textSize="11sp"
                             android:textStyle="bold"
                             app:strokeColor="@color/nord14"
                             app:strokeWidth="1.5dp" />
 
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -2675,10 +2861,11 @@
                     android:id="@+id/cardRemoteAssetSync"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     app:cardBackgroundColor="@color/nord1"
-                    app:cardCornerRadius="8dp"
-                    app:strokeColor="@color/nord2"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="4dp"
+                    app:strokeColor="@color/nord14"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -2686,6 +2873,19 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="12dp">
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
 
                         <RelativeLayout
                             android:layout_width="match_parent"
@@ -2710,7 +2910,7 @@
                                 android:paddingVertical="0dp"
                                 android:text="🔄 Sync Now"
                                 android:textColor="@color/nord14"
-                                android:textSize="10sp"
+                                android:textSize="11sp"
                                 app:strokeColor="@color/nord14"
                                 app:strokeWidth="1dp" />
                         </RelativeLayout>
@@ -2731,8 +2931,10 @@
                             android:layout_marginTop="4dp"
                             android:text="Checking local &amp; remote asset status..."
                             android:textColor="@color/nord4"
-                            android:textSize="10.5sp" />
+                            android:textSize="11sp" />
 
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -2740,10 +2942,11 @@
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     app:cardBackgroundColor="@color/nord1"
-                    app:cardCornerRadius="8dp"
-                    app:strokeColor="@color/nord2"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="4dp"
+                    app:strokeColor="@color/nord14"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -2751,6 +2954,19 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="12dp">
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
 
                         <RelativeLayout
                             android:layout_width="match_parent"
@@ -2784,7 +3000,7 @@
                             android:layout_marginTop="2dp"
                             android:text="Cache Status: Disabled • 0 Bytes Used"
                             android:textColor="@color/nord8"
-                            android:textSize="10.5sp" />
+                            android:textSize="11sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnClearCacheNow"
@@ -2796,22 +3012,24 @@
                             android:paddingVertical="0dp"
                             android:text="🗑️ Clear Offline Cache Now"
                             android:textColor="@color/nord11"
-                            android:textSize="10.5sp"
+                            android:textSize="11sp"
                             app:strokeColor="@color/nord11"
                             app:strokeWidth="1dp" />
 
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- OTA Stream Extraction Cascade Card -->
                 <!-- 3. Extraction Engines & Sources (MULTIPLE-CHOICE CASCADE) -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     app:cardBackgroundColor="@color/nord1"
-                    app:cardCornerRadius="8dp"
-                    app:strokeColor="@color/nord2"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="4dp"
+                    app:strokeColor="@color/nord14"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -2819,6 +3037,19 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="12dp">
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -2834,7 +3065,7 @@
                             android:layout_marginTop="2dp"
                             android:text="Select enabled extraction sources and test connection latency."
                             android:textColor="@color/nord4"
-                            android:textSize="10.5sp" />
+                            android:textSize="11sp" />
 
                         <!-- 1. Native InnerTube -->
                         <LinearLayout
@@ -2863,7 +3094,7 @@
                                 android:paddingVertical="0dp"
                                 android:text="⚡ Test"
                                 android:textColor="@color/nord8"
-                                android:textSize="10sp"
+                                android:textSize="11sp"
                                 app:strokeColor="@color/nord8"
                                 app:strokeWidth="1dp" />
                         </LinearLayout>
@@ -2895,7 +3126,7 @@
                                 android:paddingVertical="0dp"
                                 android:text="⚡ Test"
                                 android:textColor="@color/nord7"
-                                android:textSize="10sp"
+                                android:textSize="11sp"
                                 app:strokeColor="@color/nord7"
                                 app:strokeWidth="1dp" />
                         </LinearLayout>
@@ -2933,7 +3164,7 @@
                                     android:paddingVertical="0dp"
                                     android:text="📖 Guide"
                                     android:textColor="@color/nord13"
-                                    android:textSize="10sp"
+                                    android:textSize="11sp"
                                     app:strokeColor="@color/nord13"
                                     app:strokeWidth="1dp" />
 
@@ -2946,7 +3177,7 @@
                                     android:paddingVertical="0dp"
                                     android:text="⚡ Test"
                                     android:textColor="@color/nord14"
-                                    android:textSize="10sp"
+                                    android:textSize="11sp"
                                     app:strokeColor="@color/nord14"
                                     app:strokeWidth="1dp" />
                             </LinearLayout>
@@ -2963,7 +3194,7 @@
                                 android:paddingHorizontal="8dp"
                                 android:textColor="@color/nord4"
                                 android:textColorHint="@color/nord3"
-                                android:textSize="10.5sp" />
+                                android:textSize="11sp" />
                         </LinearLayout>
 
                         <!-- 4. Invidious Instances -->
@@ -2998,7 +3229,7 @@
                                     android:paddingVertical="0dp"
                                     android:text="⚡ Test"
                                     android:textColor="@color/nord9"
-                                    android:textSize="10sp"
+                                    android:textSize="11sp"
                                     app:strokeColor="@color/nord9"
                                     app:strokeWidth="1dp" />
                             </LinearLayout>
@@ -3015,7 +3246,7 @@
                                 android:paddingHorizontal="8dp"
                                 android:textColor="@color/nord4"
                                 android:textColorHint="@color/nord3"
-                                android:textSize="10.5sp" />
+                                android:textSize="11sp" />
                         </LinearLayout>
 
                         <!-- 5. Cobalt Media API -->
@@ -3050,7 +3281,7 @@
                                     android:paddingVertical="0dp"
                                     android:text="⚡ Test"
                                     android:textColor="@color/nord15"
-                                    android:textSize="10sp"
+                                    android:textSize="11sp"
                                     app:strokeColor="@color/nord15"
                                     app:strokeWidth="1dp" />
                             </LinearLayout>
@@ -3067,7 +3298,7 @@
                                 android:paddingHorizontal="8dp"
                                 android:textColor="@color/nord4"
                                 android:textColorHint="@color/nord3"
-                                android:textSize="10.5sp" />
+                                android:textSize="11sp" />
                         </LinearLayout>
 
                         <!-- 6. Piped Decentralized API -->
@@ -3102,7 +3333,7 @@
                                     android:paddingVertical="0dp"
                                     android:text="⚡ Test"
                                     android:textColor="@color/nord12"
-                                    android:textSize="10sp"
+                                    android:textSize="11sp"
                                     app:strokeColor="@color/nord12"
                                     app:strokeWidth="1dp" />
                             </LinearLayout>
@@ -3119,9 +3350,11 @@
                                 android:paddingHorizontal="8dp"
                                 android:textColor="@color/nord4"
                                 android:textColorHint="@color/nord3"
-                                android:textSize="10.5sp" />
+                                android:textSize="11sp" />
                         </LinearLayout>
 
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -3129,11 +3362,12 @@
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:layout_marginBottom="12dp"
                     app:cardBackgroundColor="@color/nord1"
-                    app:cardCornerRadius="8dp"
-                    app:strokeColor="@color/nord2"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="4dp"
+                    app:strokeColor="@color/nord14"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -3141,6 +3375,19 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="12dp">
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:cardBackgroundColor="@color/nord0"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -3167,7 +3414,7 @@
                                 android:paddingVertical="0dp"
                                 android:text="💻 Terminal"
                                 android:textColor="@color/nord6"
-                                android:textSize="10sp"
+                                android:textSize="11sp"
                                 app:strokeColor="@color/nord7"
                                 app:strokeWidth="1dp" />
 
@@ -3182,7 +3429,7 @@
                                 android:paddingVertical="0dp"
                                 android:text="📋 Copy"
                                 android:textColor="@color/nord8"
-                                android:textSize="10sp"
+                                android:textSize="11sp"
                                 app:strokeColor="@color/nord8"
                                 app:strokeWidth="1dp" />
 
@@ -3197,7 +3444,7 @@
                                 android:paddingVertical="0dp"
                                 android:text="💾 Save .txt"
                                 android:textColor="@color/nord14"
-                                android:textSize="10sp"
+                                android:textSize="11sp"
                                 app:strokeColor="@color/nord14"
                                 app:strokeWidth="1dp" />
 
@@ -3223,11 +3470,14 @@
                                     android:layout_height="wrap_content"
                                     android:fontFamily="monospace"
                                     android:textColor="@color/nord14"
-                                    android:textSize="9.5sp" />
+                                    android:textSize="11sp" />
 
                             </androidx.core.widget.NestedScrollView>
 
                         </LinearLayout>
+
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
 
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
