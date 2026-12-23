@@ -31,7 +31,8 @@ class PlaylistManager(
     data class ResolvedMedia(
         val url: String,
         val audioUrl: String? = null,
-        val sourceClient: String? = null
+        val sourceClient: String? = null,
+        val muxedVideoUrl: String? = null
     )
 
     private val gson = Gson()
@@ -195,6 +196,7 @@ class PlaylistManager(
                         youtubeId = rawItem.youtubeId,
                         resolvedStreamUrl = resolved.url,
                         resolvedAudioUrl = resolved.audioUrl,
+                        resolvedMuxedVideoUrl = resolved.muxedVideoUrl,
                         sourceClient = resolved.sourceClient,
                         isStationContent = false,
                         isLocalVideo = false,
@@ -248,6 +250,7 @@ class PlaylistManager(
                 youtubeId = rawItem.youtubeId,
                 resolvedStreamUrl = resolved.url,
                 resolvedAudioUrl = resolved.audioUrl,
+                resolvedMuxedVideoUrl = resolved.muxedVideoUrl,
                 sourceClient = resolved.sourceClient,
                 isStationContent = false,
                 isLocalVideo = false,
@@ -276,6 +279,7 @@ class PlaylistManager(
             return@withContext track.copy(
                 resolvedStreamUrl = resolved.url,
                 resolvedAudioUrl = resolved.audioUrl,
+                resolvedMuxedVideoUrl = resolved.muxedVideoUrl,
                 sourceClient = resolved.sourceClient
             )
         }
@@ -306,7 +310,7 @@ class PlaylistManager(
             val extracted = NativeInnerTubeExtractor.extractStream(youtubeId, isAudioOnly, targetQuality, excludedClients)
             if (extracted != null && extracted.url.isNotEmpty()) {
                 AppLogger.d("PlaylistManager", "Tier 1 SUCCESS via Native InnerTube (${extracted.sourceClient})")
-                val media = ResolvedMedia(extracted.url, extracted.audioUrl, extracted.sourceClient)
+                val media = ResolvedMedia(extracted.url, extracted.audioUrl, extracted.sourceClient, extracted.muxedVideoUrl)
                 resolvedCache[cacheKey] = media
                 return media
             }

@@ -132,11 +132,19 @@ object SettingsManager {
     }
 
     fun isBauchbindeOnStationContentEnabled(context: Context): Boolean {
-        return getPrefs(context).getBoolean("bauchbinde_on_station_content", true)
+        return getPrefs(context).getBoolean("bauchbinde_on_station_content", false)
     }
 
     fun setBauchbindeOnStationContentEnabled(context: Context, enabled: Boolean) {
         getPrefs(context).edit().putBoolean("bauchbinde_on_station_content", enabled).apply()
+    }
+
+    fun isCastButtonEnabled(context: Context): Boolean {
+        return getPrefs(context).getBoolean("cast_button_enabled", false)
+    }
+
+    fun setCastButtonEnabled(context: Context, enabled: Boolean) {
+        getPrefs(context).edit().putBoolean("cast_button_enabled", enabled).apply()
     }
 
     fun getSelectedJinglePack(context: Context): String {

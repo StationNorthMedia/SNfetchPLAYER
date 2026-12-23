@@ -304,6 +304,15 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
 
         net.sn.fetchplayer.manager.RemoteAssetSyncManager.startRemoteAssetSync(this) { }
 
+        runCatching {
+            com.google.android.gms.cast.framework.CastContext.getSharedInstance(this)
+            val castBtn = findViewById<androidx.mediarouter.app.MediaRouteButton>(R.id.btnCastRoute)
+            if (castBtn != null) {
+                com.google.android.gms.cast.framework.CastButtonFactory.setUpMediaRouteButton(this, castBtn)
+                castBtn.visibility = if (SettingsManager.isCastButtonEnabled(this)) View.VISIBLE else View.GONE
+            }
+        }
+
         lifecycleScope.launch(Dispatchers.IO) {
             RemoteConfigManager.fetchAndCacheConfig(applicationContext)
         }
@@ -2284,6 +2293,22 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             ).show()
         }
 
+        val castBtnEnabled = SettingsManager.isCastButtonEnabled(this)
+        hub.switchCastButton?.let { sw ->
+            sw.isChecked = castBtnEnabled
+            sw.text = if (castBtnEnabled) "ON" else "OFF"
+            sw.setOnCheckedChangeListener { _, isChecked ->
+                SettingsManager.setCastButtonEnabled(this, isChecked)
+                sw.text = if (isChecked) "ON" else "OFF"
+                findViewById<View>(R.id.btnCastRoute)?.visibility = if (isChecked) View.VISIBLE else View.GONE
+                Toast.makeText(
+                    this,
+                    if (isChecked) "Google Cast Button Enabled" else "Google Cast Button Hidden",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
         val currentTimeout = SettingsManager.getOsdTimeoutSeconds(this)
         val initialTimeoutBtn = when (currentTimeout) {
             3 -> R.id.btnOsd3s
@@ -2352,6 +2377,7 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             hub.btnSyncAssetsNow
         )
         allFocusableElements.forEach { setupTvFocusHighlight(it) }
+        hub.switchCastButton?.let { setupTvFocusHighlight(it) }
 
         // Ensure D-Pad Up from top controls in each Settings sub-panel always hits its Back button
         listOf(hub.spinnerTvPlaylist, hub.spinnerRadioPlaylist).forEach { it.nextFocusUpId = R.id.btnBackFromBroadcast }
@@ -2372,82 +2398,78 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
         // 6. Module 6: Chronicles E-Book (Inline Native Reader)
         setupInlineChroniclesEngine()
 
-        // 7. Module 7: Queen Tutorial (Inline Content & Tabs)
+        // 7. Module 7: Queen Tutorial (Personal Guided Walkthrough in Sub-Boxes)
         fun showTutorialChapter(index: Int) {
-            val content = when (index) {
-                1 -> """
-                    👑 CHAPTER 1: MASTERING THE CURATOR STUDIO
-                    
-                    "Listen up, sunshine. The Curator Studio is your master command deck where you build and shape your station frequency."
-                    
-                    📥 1. IMPORTING PLAYLISTS & CATALOGS:
-                    • Paste any YouTube Playlist URL into the input field and press 'Load' or hit ENTER.
-                    • Tap 'JSON Import' to load custom catalog files or saved Station North playlists.
-                    
-                    📋 2. ACTIVE QUEUE vs. SAVED CATALOG:
-                    • Use the Curator Sub-Tab buttons to switch between your current active Queue and your permanent Saved Catalog.
-                    • Tap 'JSON Export' to export your curated playlist as a shareable JSON file.
-                    
-                    ✏️ 3. EDIT TRACK & METADATA:
-                    • Tap the '✏️' icon on any track to open the Track Editor. Adjust artist names, track titles, or custom tags on-the-fly.
-                    • Tap '🗑️' to instantly remove tracks from your list.
-                    
-                    🔀 4. REORDERING & CATALOG RESETS:
-                    • Drag and drop or use queue actions to reorder songs.
-                    • Tap 'Reset Top 50' to restore default Queen's Choice playlists anytime!
-                """.trimIndent()
-
-                2 -> """
-                    📺 CHAPTER 2: BROADCAST DECK & 2:1 ROTATION ENGINE
-                    
-                    "Station North TV & Radio aren't standard media players—they are real broadcast streams."
-                    
-                    🔄 1. THE IMMUTABLE 2:1 ROTATION ENGINE:
-                    • Every 2 YouTube music tracks are automatically followed by 1 Station ID or Jingle.
-                    • This guarantees genuine broadcast feel without manual intervention.
-                    
-                    📺 2. 16:9 TV MODE vs. SN-RADIO MODE:
-                    • SN-TV: Plays 16:9 video content with side-by-side Wikipedia feed.
-                    • SN-RADIO: Switches to real-time FFT spectrum visualizers with beat-synced artist portraits!
-                    
-                    📖 3. DYNAMIC WIKIPEDIA FEED:
-                    • Automatically fetches and displays English Wikipedia bios and high-res thumbnails for currently playing artists.
-                """.trimIndent()
-
-                3 -> """
-                    📖 CHAPTER 3: THE SN-LEXICON ARCHIVE
-                    
-                    "Explore 4,438+ Urban, R&B, and Hip-Hop legends indexed straight into the application."
-                    
-                    🔍 1. INSTANT SEARCH:
-                    • Type any artist, album, or song title into the Lexicon search bar to view complete discographies and biographies.
-                    
-                    🎲 2. RANDOM ARTIST DISCOVERY:
-                    • Tap '🎲 Random' to pick a random legend from the archive and explore their full discography.
-                    
-                    ▶️ 3. ONE-TAP YOUTUBE STREAMING:
-                    • Tap any album or track inside an artist's discography to immediately search and play it on YouTube.
-                """.trimIndent()
-
-                4 -> """
-                    ⚡ CHAPTER 4: PRO TIPS & TV OPTIMIZATION
-                    
-                    "Here are Her Majesty's insider secrets for maximum performance:"
-                    
-                    💾 1. OFFLINE MEDIA & BIO CACHING (SETTINGS):
-                    • Enable the Cache toggle in SETTINGS to save Wikipedia bios and images locally on your device.
-                    • IMPORTANT: Leave disabled on Android TVs with limited storage!
-                    
-                    📡 2. REMOTE ASSET CLOUD SYNC:
-                    • Tap '🔄 Sync Now' in SETTINGS to download the latest Station IDs, Jingles, and quotes from our servers.
-                    
-                    🖥️ 3. TRUE FULLSCREEN TV MODE:
-                    • Tap the Fullscreen button or press your TV remote OK button to expand video output to 100% full screen.
-                """.trimIndent()
-
-                else -> ""
+            val sections: List<Pair<String, String>> = when (index) {
+                1 -> listOf(
+                    "👑 CHAPTER 1: PLAYLIST MANAGER, SHARING & CURATOR STUDIO" to "\"Come sit with me, darling. Let me take you by the hand through our two music command rooms: Playlist Manager (where you route channels and share crates) and Curator Studio (where you build and polish every track).\"",
+                    "📺 PLAYLIST MANAGER: ASSIGNING CHANNELS & CREATING LISTS" to "Open 'Playlist Manager' (the first red tile in ON AIR). Right at the top you'll see two dropdowns: one assigns which playlist feeds SN-TV (your video channel), and the other feeds SN-RADIO (your audio channel)—they can run completely different vibes at the same time. Below that, tap '➕ New' to create a fresh playlist from scratch, or use 'Manage All Playlists' to switch, rename, or delete any list.",
+                    "📦 HOW SHARING WORKS: TURN ON 'SYNC CRATE' IN PLAYLIST MANAGER" to "Want to send a playlist straight to your other phone or tablet? Here is the exact step: open 'Playlist Manager' and tap '📦 Sync Crate'—that is where you turn the sharing engine on! Keep both devices nearby with Wi-Fi/Bluetooth active, let Nearby Connections pair them, and beam your curated playlists straight across the room. No accounts, no cloud uploads, just device-to-device crate swapping.",
+                    "🎛️ CURATOR STUDIO: LOADING YOUTUBE & JSON IMPORT/EXPORT" to "Now step into 'Curator Studio' (the purple tile). Pick which playlist you want to work on, paste any YouTube Playlist or single Video URL into the input bar, and tap 'Load'. You can switch between the live 'Active Queue' and your permanent 'Saved Catalog', tap 'JSON Import' to load a playlist file from storage, or tap 'JSON Export' to save your work as a shareable .json file.",
+                    "✏️ CURATOR STUDIO: EDITING, REORDERING & RESET TOP 50" to "See messy YouTube titles like '(Official Video)'? Tap the '✏️' pencil on any track to edit the artist or title—that immediately cleans up your Lower-Thirds and Wikipedia lookups too. Drag tracks to reorder them, tap '🗑️' to remove anything you don't like, or hit 'Reset Top 50' anytime to restore Her Majesty's signature rotation."
+                )
+                2 -> listOf(
+                    "📺 CHAPTER 2: TV & DISPLAY + AUDIO & FFT" to "\"Now let's tune how your station looks and sounds. Everything in 'TV & Display' and 'Audio & FFT' is built to turn raw streams into a real broadcast.\"",
+                    "🎞️ TV & DISPLAY: RESOLUTION, DEBUG OVERLAY & GOOGLE CAST" to "Inside 'TV & Display' (orange tile), start at the top card: pick your preferred Stream Resolution (Auto up to 4K). If you're curious which extractor tier is running or what resolution is actually arriving, flip on 'Stream Debug Overlay'. And if you want to throw audio to a Nest speaker or video to your TV, switch on 'Google Cast (Beta)'—a Cast button appears in your top bar, streaming via your phone's local relay (YouTube video in compatible 360p MP4; Station IDs in crisp 720p HD) with a 'CAST NOW' radar stage.",
+                    "🎬 TV & DISPLAY: BUMPER PACKS & THE 2:1 ROTATION ENGINE" to "Every 2 music tracks, our 2:1 engine automatically plays 1 Station ID, Bumper, or Outro—19 compact Outros are built into the app, and the rest sync over-the-air. In the middle card of 'TV & Display', tick which packs ('tv_outros', 'tv_remastered', 'tv_bumper', 'tv_ids') should enter your TV rotation.",
+                    "🏷️ TV & DISPLAY: LOWER-THIRDS (BAUCHBINDEN) & TIMEOUT" to "In the third card, control your slanted Lower-Thirds OSD banners: toggle them on or off, choose whether Bumpers & IDs show a banner (kept OFF by default so your station IDs look pure), and set the Auto-Hide Timeout to 3s, 5s, 10s, or Always On.",
+                    "📻 AUDIO & FFT: JINGLES, SPECTRUM, BASS PULSE & QUOTES" to "Switch to 'Audio & FFT' (cyan tile) for SN-RADIO. Pick your active Radio Jingle Pack at the top, then customize the three radio effects: the 60 FPS Real FFT Spectrum Visualizer, Dynamic Bass Pulse (which reacts to low-end beats), and my royal Queen Quotes across the radio screen—while your lockscreen widget keeps Next/Previous controls ready."
+                )
+                3 -> listOf(
+                    "📖 CHAPTER 3: SN-LEXICON & THE CHRONICLES" to "\"Short, sweet, and full of culture—here is where your station keeps its encyclopedia and its story.\"",
+                    "🔍 SN-LEXICON: 4,438+ ARTISTS AT YOUR FINGERTIPS" to "Open 'SN-Lexicon' (teal tile) to search over 4,438 Urban, R&B, and Hip-Hop artists by name, album, or song. Tap '🎲 Random' whenever you want fate to pick an artist, and tap any album or track inside a discography to search and play it on YouTube in one tap.",
+                    "📜 THE CHRONICLES & LIVE WIKIPEDIA FEED" to "Open 'Chronicles' (gold tile) for our built-in illustrated e-book reader covering Station North's chapters—synced automatically with your remote assets. Meanwhile, during playback, our Wikipedia feed quietly pulls artist portraits and bios right beside your player."
+                )
+                4 -> listOf(
+                    "⚡ CHAPTER 4: SYSTEM & CACHE EXPLAINED" to "\"Let's open the hood on 'System & Cache' (green tile) so you know exactly what every switch and button does.\"",
+                    "🚀 APP VERSION & UPDATES" to "At the top you'll see your installed build version. Tap 'Check for App Updates' to check GitHub Releases for a newer signed APK and download it straight to your device.",
+                    "📡 REMOTE ASSET CLOUD SYNC (GITHUB + GITLAB FALLBACK)" to "Tap 'Sync Now' to verify every Jingle, TV Bumper Pack, Chronicle, and preset playlist against catalog_manifest.json using SHA-256 hashes. If GitHub ever fails to respond, the app automatically switches to our GitLab backup mirror so your assets still arrive.",
+                    "💾 OFFLINE MEDIA & BIO CACHE" to "Turn this ON if you want Wikipedia artist bios and portraits saved locally for instant offline loading on phones or large tablets. Keep it OFF on Android TV sticks or small budget tablets with tight storage!",
+                    "🌐 EXTRACTION PIPELINES & SN-LOGS TERMINAL" to "Under 'Extraction Pipelines & Sources', you control which stream resolvers are active (InnerTube, Station North Cloud, yt-dlp API, Invidious, Cobalt, Piped) and can test each source's latency individually. Need to see what's happening live? Open 'SN-Logs' right below to read the terminal, copy logs, or save a .txt file."
+                )
+                else -> emptyList()
             }
-            hub.tvTutorialChapterContent.text = content
+
+            val container = hub.layoutTutorialCardsContainer ?: return
+            container.removeAllViews()
+            val dp = { v: Int -> (v * resources.displayMetrics.density).toInt() }
+            sections.forEachIndexed { idx, (title, body) ->
+                val card = com.google.android.material.card.MaterialCardView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { if (idx > 0) topMargin = dp(8) }
+                    setCardBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.nord0))
+                    radius = dp(8).toFloat()
+                    cardElevation = 0f
+                    strokeWidth = 0
+                }
+                val ll = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(12), dp(12), dp(12), dp(12))
+                }
+                val tvTitle = TextView(this).apply {
+                    text = title
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.nord9))
+                    textSize = 12f
+                    setTypeface(null, android.graphics.Typeface.BOLD)
+                }
+                val tvBody = TextView(this).apply {
+                    text = body
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.nord4))
+                    textSize = 11f
+                    setLineSpacing(dp(2).toFloat(), 1f)
+                    if (idx == 0) setTypeface(null, android.graphics.Typeface.ITALIC)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = dp(4) }
+                }
+                ll.addView(tvTitle)
+                ll.addView(tvBody)
+                card.addView(ll)
+                container.addView(card)
+            }
         }
 
         hub.toggleTutorialTabGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
@@ -3189,6 +3211,12 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
             binding.tvStreamDebugOverlay?.visibility = View.GONE
             return
         }
+        val castText = srv?.getCastDebugText()
+        if (castText != null) {
+            binding.tvStreamDebugOverlay?.text = castText
+            binding.tvStreamDebugOverlay?.visibility = View.VISIBLE
+            return
+        }
         val tier = srv?.currentTrack?.sourceClient ?: "unknown"
         val vs = srv?.player?.videoSize
         val resText = if (vs != null && vs.width > 0 && vs.height > 0) "${vs.width}×${vs.height}" else "loading..."
@@ -3225,6 +3253,20 @@ class MainActivity : AppCompatActivity(), RadioService.ServiceListener {
     override fun onRepeatStateChanged(isRepeatOne: Boolean) {
         runOnUiThread {
             updateRepeatButtonState(isRepeatOne)
+        }
+    }
+
+    override fun onCastStateChanged(isCasting: Boolean, deviceName: String?) {
+        runOnUiThread {
+            val castOverlay = findViewById<View>(R.id.layoutCastOverlay)
+            val castLabel = findViewById<TextView>(R.id.tvCastDeviceLabel)
+            if (isCasting) {
+                castLabel?.text = if (!deviceName.isNullOrBlank()) "CAST NOW • $deviceName" else "CAST NOW"
+                castOverlay?.visibility = View.VISIBLE
+            } else {
+                castOverlay?.visibility = View.GONE
+            }
+            updateStreamDebugOverlay()
         }
     }
 

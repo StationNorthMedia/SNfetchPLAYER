@@ -138,6 +138,38 @@ class RadioService : Service() {
         private set
 
     private var mediaSession: androidx.media3.session.MediaSession? = null
+    private var castContext: com.google.android.gms.cast.framework.CastContext? = null
+    private var castPlayer: androidx.media3.cast.CastPlayer? = null
+    private var mediaRouter: androidx.mediarouter.media.MediaRouter? = null
+    private var mediaRouterCallback: androidx.mediarouter.media.MediaRouter.Callback? = null
+    private val castHttpProxy by lazy {
+        CastHttpProxy(this).also { proxy ->
+            proxy.onMasterManifestParsed = {
+                mainHandler.post {
+                    val name = castContext?.sessionManager?.currentCastSession?.castDevice?.friendlyName
+                    listener?.onCastStateChanged(isCastingActive, name)
+                }
+            }
+        }
+    }
+    @Volatile
+    private var isCastingActive: Boolean = false
+    @Volatile
+    private var activeCastClient: String? = null
+    @Volatile
+    private var activeCastQuality: String? = null
+    private var castFinishedGuardTrackId: String? = null
+
+    fun isCastingNow(): Boolean = isCastingActive
+
+    fun getCastDebugText(): String? {
+        if (!isCastingActive) return null
+        val client = activeCastClient ?: currentTrack?.sourceClient ?: "CAST"
+        val quality = castHttpProxy.lastMasterQualityLabel?.let { "Cast HLS • $it" }
+            ?: activeCastQuality
+            ?: "Cast"
+        return "$client • $quality"
+    }
 
     private val snArtworkBitmap: android.graphics.Bitmap by lazy {
         val size = 256
@@ -195,6 +227,7 @@ class RadioService : Service() {
         fun onTrackChanged(track: Track?, mode: PlaybackMode)
         fun onPlaybackStateChanged(isPlaying: Boolean, isBuffering: Boolean)
         fun onRepeatStateChanged(isRepeatOne: Boolean)
+        fun onCastStateChanged(isCasting: Boolean, deviceName: String?) {}
     }
 
     inner class RadioBinder : Binder() {
@@ -244,43 +277,8 @@ class RadioService : Service() {
             .build()
         player.repeatMode = Player.REPEAT_MODE_OFF
 
-        val sessionPlayer = object : androidx.media3.common.ForwardingPlayer(player) {
-            override fun isCommandAvailable(command: Int): Boolean {
-                return when (command) {
-                    Player.COMMAND_SEEK_TO_NEXT,
-                    Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
-                    Player.COMMAND_SEEK_TO_PREVIOUS,
-                    Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> true
-                    else -> super.isCommandAvailable(command)
-                }
-            }
-
-            override fun getAvailableCommands(): Player.Commands {
-                return super.getAvailableCommands().buildUpon()
-                    .add(Player.COMMAND_SEEK_TO_NEXT)
-                    .add(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
-                    .add(Player.COMMAND_SEEK_TO_PREVIOUS)
-                    .add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
-                    .build()
-            }
-
-            override fun seekToNext() {
-                playNextTrack()
-            }
-
-            override fun seekToNextMediaItem() {
-                playNextTrack()
-            }
-
-            override fun seekToPrevious() {
-                playPreviousTrack()
-            }
-
-            override fun seekToPreviousMediaItem() {
-                playPreviousTrack()
-            }
-        }
-        mediaSession = androidx.media3.session.MediaSession.Builder(this, sessionPlayer).build()
+        mediaSession = androidx.media3.session.MediaSession.Builder(this, wrapForSession(player)).build()
+        setupCastIntegration()
 
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -405,9 +403,14 @@ class RadioService : Service() {
 
     fun setServiceListener(serviceListener: ServiceListener?) {
         this.listener = serviceListener
+        val active = activeMediaPlayer()
         listener?.onTrackChanged(currentTrack, currentMode)
-        listener?.onPlaybackStateChanged(player.isPlaying, player.playbackState == Player.STATE_BUFFERING)
+        listener?.onPlaybackStateChanged(active.isPlaying, active.playbackState == Player.STATE_BUFFERING)
         listener?.onRepeatStateChanged(isRepeatOneActive)
+        val castName = if (isCastingActive) {
+            castContext?.sessionManager?.currentCastSession?.castDevice?.friendlyName
+        } else null
+        listener?.onCastStateChanged(isCastingActive, castName)
     }
 
     fun stopAndClear() {
@@ -447,13 +450,14 @@ class RadioService : Service() {
     }
 
     fun togglePlayPause() {
-        if (player.isPlaying) {
-            player.pause()
+        val active = activeMediaPlayer()
+        if (active.isPlaying) {
+            active.pause()
         } else {
-            if (player.playbackState == Player.STATE_IDLE && player.mediaItemCount > 0) {
-                player.prepare()
+            if (!isCastingActive && active.playbackState == Player.STATE_IDLE && active.mediaItemCount > 0) {
+                active.prepare()
             }
-            player.play()
+            active.play()
         }
     }
 
@@ -466,8 +470,9 @@ class RadioService : Service() {
     }
 
     fun playPreviousTrack() {
-        if (player.currentPosition > 3000) {
-            player.seekTo(0)
+        val active = activeMediaPlayer()
+        if (active.currentPosition > 3000) {
+            active.seekTo(0)
             return
         }
 
@@ -477,7 +482,7 @@ class RadioService : Service() {
             if (prevTrack != null) {
                 loadAndPlayTrack(prevTrack)
             } else {
-                player.seekTo(0)
+                active.seekTo(0)
             }
         }
     }
@@ -485,8 +490,8 @@ class RadioService : Service() {
     fun playNextTrack() {
         prepareJob?.cancel()
         prepareJob = serviceScope.launch {
-            AppLogger.d("RadioService", "playNextTrack requested immediately")
-            if (player.mediaItemCount > 1 && player.hasNextMediaItem()) {
+            AppLogger.d("RadioService", "playNextTrack requested immediately (cast=$isCastingActive)")
+            if (!isCastingActive && player.mediaItemCount > 1 && player.hasNextMediaItem()) {
                 player.seekToNextMediaItem()
                 if (player.playbackState == Player.STATE_IDLE || player.playbackState == Player.STATE_ENDED) {
                     player.prepare()
@@ -610,6 +615,14 @@ class RadioService : Service() {
             isBufferingCached = true
             listener?.onPlaybackStateChanged(false, true)
         }
+        if (isCastingActive && castPlayer != null) {
+            withContext(Dispatchers.Main) {
+                playTrackOnCast(track, 0L)
+            }
+            playlistManager.prefetchNextTracks(currentMode, 2)
+            return
+        }
+
         val source = buildMediaSource(track)
         if (source != null) {
             withContext(Dispatchers.Main) {
@@ -734,9 +747,277 @@ class RadioService : Service() {
         }
         bufferingDetector.release()
         serviceJob.cancel()
+        mediaRouterCallback?.let { cb -> runCatching { mediaRouter?.removeCallback(cb) } }
+        mediaRouterCallback = null
+        castPlayer?.setSessionAvailabilityListener(null)
+        castPlayer?.release()
+        castPlayer = null
+        castHttpProxy.stop()
         mediaSession?.release()
         mediaSession = null
         player.release()
         super.onDestroy()
+    }
+
+    private fun activeMediaPlayer(): Player = if (isCastingActive && castPlayer != null) castPlayer!! else player
+
+    private fun wrapForSession(delegate: Player): Player {
+        return object : androidx.media3.common.ForwardingPlayer(delegate) {
+            override fun isCommandAvailable(command: Int): Boolean {
+                return when (command) {
+                    Player.COMMAND_SEEK_TO_NEXT,
+                    Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+                    Player.COMMAND_SEEK_TO_PREVIOUS,
+                    Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> true
+                    else -> super.isCommandAvailable(command)
+                }
+            }
+
+            override fun getAvailableCommands(): Player.Commands {
+                return super.getAvailableCommands().buildUpon()
+                    .add(Player.COMMAND_SEEK_TO_NEXT)
+                    .add(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+                    .add(Player.COMMAND_SEEK_TO_PREVIOUS)
+                    .add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+                    .build()
+            }
+
+            override fun seekToNext() = playNextTrack()
+            override fun seekToNextMediaItem() = playNextTrack()
+            override fun seekToPrevious() = playPreviousTrack()
+            override fun seekToPreviousMediaItem() = playPreviousTrack()
+        }
+    }
+
+    private fun setupCastIntegration() {
+        runCatching {
+            val router = androidx.mediarouter.media.MediaRouter.getInstance(this)
+            mediaRouter = router
+            router.setRouterParams(
+                androidx.mediarouter.media.MediaRouterParams.Builder()
+                    .setOutputSwitcherEnabled(true)
+                    .setTransferToLocalEnabled(true)
+                    .build()
+            )
+            val selector = androidx.mediarouter.media.MediaRouteSelector.Builder()
+                .addControlCategory(
+                    com.google.android.gms.cast.CastMediaControlIntent.categoryForCast(
+                        com.google.android.gms.cast.CastMediaControlIntent.DEFAULT_MEDIA_RECEIVER_APPLICATION_ID
+                    )
+                )
+                .build()
+            val cb = object : androidx.mediarouter.media.MediaRouter.Callback() {
+                override fun onRouteSelected(
+                    router: androidx.mediarouter.media.MediaRouter,
+                    route: androidx.mediarouter.media.MediaRouter.RouteInfo,
+                    reason: Int
+                ) {
+                    AppLogger.d("RadioService", "MediaRouter route selected: ${route.name} (reason=$reason)")
+                }
+            }
+            mediaRouterCallback = cb
+            router.addCallback(
+                selector,
+                cb,
+                androidx.mediarouter.media.MediaRouter.CALLBACK_FLAG_REQUEST_DISCOVERY
+            )
+
+            val ctx = com.google.android.gms.cast.framework.CastContext.getSharedInstance(this)
+            castContext = ctx
+            val cp = androidx.media3.cast.CastPlayer(ctx)
+            castPlayer = cp
+            cp.addListener(object : Player.Listener {
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (!isCastingActive) return
+                    val idleReason = castContext?.sessionManager?.currentCastSession
+                        ?.remoteMediaClient?.mediaStatus?.idleReason
+                    val finished = playbackState == Player.STATE_ENDED ||
+                        (playbackState == Player.STATE_IDLE &&
+                            idleReason == com.google.android.gms.cast.MediaStatus.IDLE_REASON_FINISHED)
+                    if (finished) {
+                        val activeId = currentTrack?.id
+                        if (activeId != null && castFinishedGuardTrackId != activeId) {
+                            castFinishedGuardTrackId = activeId
+                            AppLogger.d("RadioService", "Cast track finished (state=$playbackState, idleReason=$idleReason) -> advancing to next track")
+                            playNextTrack()
+                        }
+                    }
+                    isBufferingCached = playbackState == Player.STATE_BUFFERING
+                    listener?.onPlaybackStateChanged(cp.isPlaying, isBufferingCached)
+                    updateNotification()
+                }
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (!isCastingActive) return
+                    isPlayingCached = isPlaying
+                    listener?.onPlaybackStateChanged(isPlaying, cp.playbackState == Player.STATE_BUFFERING)
+                    updateNotification()
+                }
+            })
+            cp.setSessionAvailabilityListener(object : androidx.media3.cast.SessionAvailabilityListener {
+                override fun onCastSessionAvailable() {
+                    val resumePos = player.currentPosition.coerceAtLeast(0L)
+                    val track = currentTrack
+                    val deviceName = ctx.sessionManager.currentCastSession?.castDevice?.friendlyName
+                    isCastingActive = true
+                    player.pause()
+                    mediaSession?.player = wrapForSession(cp)
+                    listener?.onCastStateChanged(true, deviceName)
+                    AppLogger.d("RadioService", "Cast session available -> switching output to CastPlayer ($deviceName)")
+                    if (track != null) {
+                        playTrackOnCast(track, resumePos)
+                    }
+                }
+
+                override fun onCastSessionUnavailable() {
+                    val resumePos = cp.currentPosition.coerceAtLeast(0L)
+                    runCatching {
+                        cp.stop()
+                        cp.clearMediaItems()
+                        ctx.sessionManager.currentCastSession?.remoteMediaClient?.stop()
+                    }
+                    isCastingActive = false
+                    mediaSession?.player = wrapForSession(player)
+                    listener?.onCastStateChanged(false, null)
+                    AppLogger.d("RadioService", "Cast session ended -> stopped remote Cast & returned to local ExoPlayer")
+                    if (player.mediaItemCount > 0) {
+                        if (resumePos > 0L) player.seekTo(resumePos)
+                        player.prepare()
+                        player.play()
+                    }
+                }
+            })
+            if (cp.isCastSessionAvailable) {
+                isCastingActive = true
+                mediaSession?.player = wrapForSession(cp)
+                val deviceName = ctx.sessionManager.currentCastSession?.castDevice?.friendlyName
+                listener?.onCastStateChanged(true, deviceName)
+            }
+        }.onFailure {
+            AppLogger.w("RadioService", "Cast unavailable on this device: ${it.message}")
+        }
+    }
+
+    private fun playTrackOnCast(track: Track, resumePosMs: Long) {
+        val cp = castPlayer ?: return
+        val deviceSupportsVideo = castContext?.sessionManager?.currentCastSession
+            ?.castDevice?.hasCapability(com.google.android.gms.cast.CastDevice.CAPABILITY_VIDEO_OUT) == true
+
+        if (deviceSupportsVideo && currentMode == PlaybackMode.SN_TV && !track.isStationContent && !track.youtubeId.isNullOrBlank()) {
+            castFinishedGuardTrackId = null
+            castHttpProxy.lastMasterQualityLabel = null
+            activeCastClient = "VISIONOS"
+            activeCastQuality = "Cast HLS (resolving...)"
+            currentTrack = track
+            currentTrackCached = track
+            listener?.onTrackChanged(track, currentMode)
+            updateNotification()
+            prepareJob?.cancel()
+            prepareJob = serviceScope.launch {
+                val hlsPair = runCatching {
+                    net.sn.fetchplayer.extractor.NativeInnerTubeExtractor.resolveCastHlsUrl(track.youtubeId)
+                }.getOrNull()
+                if (!isCastingActive) return@launch
+                if (hlsPair != null) {
+                    activeCastClient = hlsPair.second
+                    activeCastQuality = "Cast HLS (starting...)"
+                    listener?.onCastStateChanged(true, castContext?.sessionManager?.currentCastSession?.castDevice?.friendlyName)
+                    val ua = if (hlsPair.second == "VISIONOS") {
+                        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15"
+                    } else {
+                        "com.google.ios.youtube/21.26.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)"
+                    }
+                    val proxiedHlsUrl = castHttpProxy.registerTarget(
+                        hlsPair.first,
+                        androidx.media3.common.MimeTypes.APPLICATION_M3U8,
+                        ua
+                    ) ?: hlsPair.first
+                    val metadata = MediaMetadata.Builder()
+                        .setTitle(track.title)
+                        .setArtist(track.artist)
+                        .build()
+                    val item = MediaItem.Builder()
+                        .setUri(proxiedHlsUrl)
+                        .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
+                        .setMediaMetadata(metadata)
+                        .build()
+                    AppLogger.d("RadioService", "Casting HD HLS (${hlsPair.second}) '${track.artist} - ${track.title}' via $proxiedHlsUrl")
+                    cp.setMediaItem(item, resumePosMs)
+                    cp.prepare()
+                    cp.play()
+                    return@launch
+                }
+                playTrackOnCastDirect(track, resumePosMs, deviceSupportsVideo)
+            }
+            return
+        }
+
+        playTrackOnCastDirect(track, resumePosMs, deviceSupportsVideo)
+    }
+
+    private fun playTrackOnCastDirect(track: Track, resumePosMs: Long, deviceSupportsVideo: Boolean) {
+        val cp = castPlayer ?: return
+        val muxedVideoUrl = if (deviceSupportsVideo && currentMode == PlaybackMode.SN_TV) {
+            track.resolvedMuxedVideoUrl?.takeIf { it.isNotBlank() }
+                ?: if (track.resolvedAudioUrl.isNullOrBlank()) track.resolvedStreamUrl else null
+        } else {
+            null
+        }
+        val useMuxedVideo = !muxedVideoUrl.isNullOrBlank()
+
+        val rawUrl = if (useMuxedVideo) {
+            muxedVideoUrl
+        } else {
+            track.resolvedAudioUrl?.takeIf { it.isNotBlank() } ?: track.resolvedStreamUrl
+        }
+        if (rawUrl.isNullOrBlank()) {
+            AppLogger.w("RadioService", "Cast skipped track '${track.title}' (no resolved URL)")
+            playNextTrack()
+            return
+        }
+        val isVideo = useMuxedVideo ||
+            (track.resolvedAudioUrl.isNullOrBlank() &&
+                (rawUrl.endsWith(".mp4", ignoreCase = true) || track.isStationContent))
+        val mimeType = when {
+            rawUrl.endsWith(".mp3", ignoreCase = true) -> androidx.media3.common.MimeTypes.AUDIO_MPEG
+            isVideo -> androidx.media3.common.MimeTypes.VIDEO_MP4
+            else -> androidx.media3.common.MimeTypes.AUDIO_MP4
+        }
+        castFinishedGuardTrackId = null
+        castHttpProxy.lastMasterQualityLabel = null
+        val client = track.sourceClient ?: ""
+        activeCastClient = if (track.isStationContent) "STATION" else client.ifBlank { "DIRECT" }
+        activeCastQuality = when {
+            track.isStationContent -> "Cast MP4 (Station)"
+            useMuxedVideo -> "Cast MP4 (360p)"
+            else -> "Cast Audio"
+        }
+        val ua = when {
+            client.startsWith("TV") -> net.sn.fetchplayer.extractor.NativeInnerTubeExtractor.USER_AGENT_TV_DOWNGRADED
+            client == "ANDROID_20" -> net.sn.fetchplayer.extractor.NativeInnerTubeExtractor.USER_AGENT_ANDROID_20
+            client == "ANDROID" -> net.sn.fetchplayer.extractor.NativeInnerTubeExtractor.USER_AGENT_ANDROID
+            else -> net.sn.fetchplayer.extractor.NativeInnerTubeExtractor.USER_AGENT_WEB
+        }
+        val castUrl = castHttpProxy.registerTarget(rawUrl, mimeType, ua) ?: rawUrl
+
+        currentTrack = track
+        currentTrackCached = track
+        listener?.onTrackChanged(track, currentMode)
+        updateNotification()
+
+        val metadata = MediaMetadata.Builder()
+            .setTitle(track.title)
+            .setArtist(track.artist)
+            .build()
+        val item = MediaItem.Builder()
+            .setUri(castUrl)
+            .setMimeType(mimeType)
+            .setMediaMetadata(metadata)
+            .build()
+
+        AppLogger.d("RadioService", "Casting '${track.artist} - ${track.title}' ($mimeType) via $castUrl")
+        cp.setMediaItem(item, resumePosMs)
+        cp.prepare()
+        cp.play()
     }
 }

@@ -21,8 +21,8 @@ android {
         applicationId = "net.sn.fetchplayer"
         minSdk = 24
         targetSdk = 34
-        versionCode = 2026122201
-        versionName = "1.0.0.80"
+        versionCode = 2026122301
+        versionName = "1.0.0.81"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -80,7 +80,10 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-dash:1.2.1")
     implementation("androidx.media3:media3-ui:1.2.1")
     implementation("androidx.media3:media3-session:1.2.1")
+    implementation("androidx.media3:media3-cast:1.2.1")
     implementation("androidx.media:media:1.7.0")
+    implementation("androidx.mediarouter:mediarouter:1.7.0")
+    implementation("com.google.android.gms:play-services-cast-framework:21.4.0")
 
     // NewPipe Extractor (includes Rhino JS Engine for live base.js signature & n-sig decryption)
     implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1")

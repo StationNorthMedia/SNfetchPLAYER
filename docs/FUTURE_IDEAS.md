@@ -44,3 +44,20 @@
 2. **Background Feed Resolution:** Fetch channel items lazily via InnerTube `browse` / NewPipe `ChannelExtractor` (with `continuationToken` pagination), filter by duration/keywords, and feed directly into `PlaylistManager` shuffle history.
 3. **Zero Storage Footprint:** Only the active channel IDs/durations stay in memory/tiny cache; new uploads on the YouTube channel appear automatically on refresh.
 
+---
+
+## 4. Custom Cast Web Receiver (SN-Logo, Lower-Thirds, Loading-Screen & DASH Fallback)
+**Goal:** Replace Google's Default Media Receiver (`CC1AD845`) with our own lightweight HTML/JS Cast Receiver hosted on GitHub Pages so every user worldwide gets full Station-North TV branding on their TV during Google Cast without any on-device re-encoding.
+
+### Mechanics
+1. **Static Receiver Shell on GitHub Pages (No Video Traffic via GitHub):**
+   - Host a minimal HTML/JS page + `sn_logo.png` on GitHub Pages and register it once in the Google Cast Developer Console (one-time \$5 developer registration fee; set to **Published** so every Chromecast/Android TV worldwide works out-of-the-box with zero user setup).
+   - Video/audio/jingle streams continue to flow **100% locally** over LAN from `CastHttpProxy` on the phone/tablet directly to the TV receiver.
+2. **Station-North TV Overlays & Transitions:**
+   - Fullscreen `<video>` player with persistent **SN-Logo watermark** (auto-hidden during station jingles/bumpers).
+   - Custom **Station-North transition / loading screen** between tracks instead of Google's default grey buffering bar.
+   - **Slanted Lower-Thirds (Bauchbinden)** triggered via Cast `MediaMetadata` / custom JSON messages (`artist`, `title`, `isStationContent`, `showLowerThirds`).
+3. **Resolver Independence (On-the-Fly DASH `.mpd` via `CastHttpProxy`):**
+   - Even if YouTube deprecates `VISIONOS`/`IOS` HLS, `CastHttpProxy` can generate an in-memory **DASH `.mpd` manifest** combining the separate 1080p video + audio URLs from our `TV_DOWNGRADED` resolver so Shaka Player on the TV plays full 720p/1080p DASH natively with 0% CPU re-encoding.
+
+

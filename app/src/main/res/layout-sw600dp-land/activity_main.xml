@@ -71,8 +71,9 @@
         android:id="@+id/toggleModeGroup"
         android:layout_width="wrap_content"
         android:layout_height="40dp"
+        android:layout_marginEnd="6dp"
         app:checkedButton="@+id/btnModeTv"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/btnCastRoute"
         app:layout_constraintTop_toTopOf="parent"
         app:singleSelection="true">
 
@@ -126,6 +127,16 @@
 
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
+    <androidx.mediarouter.app.MediaRouteButton
+        android:id="@+id/btnCastRoute"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:mediaRouteTypes="user"
+        app:mediaRouteButtonTint="@color/nord8"
+        app:layout_constraintBottom_toBottomOf="@id/toggleModeGroup"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/toggleModeGroup" />
+
     <androidx.constraintlayout.widget.Barrier
         android:id="@+id/barrierHeaderBottom"
         android:layout_width="wrap_content"
@@ -178,6 +189,48 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:resize_mode="fit"
                 app:use_controller="false" />
+
+            <!-- Cast Active Kinetic Radar Overlay -->
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/layoutCastOverlay"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:background="@color/nord0"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <net.sn.fetchplayer.ui.NordKineticSplashView
+                    android:id="@+id/castKineticView"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/tvCastDeviceLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="#B32E3440"
+                    android:letterSpacing="0.1"
+                    android:paddingStart="10dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="4dp"
+                    android:text="CAST NOW"
+                    android:textColor="@color/nord8"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <!-- Radio Mode Real Audio Visualizer Overlay -->
             <androidx.constraintlayout.widget.ConstraintLayout

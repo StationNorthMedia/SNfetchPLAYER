@@ -33,7 +33,8 @@ object NativeInnerTubeExtractor {
     data class ExtractedStream(
         val url: String,
         val audioUrl: String? = null,
-        val sourceClient: String? = null
+        val sourceClient: String? = null,
+        val muxedVideoUrl: String? = null
     )
 
     private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
@@ -300,13 +301,35 @@ object NativeInnerTubeExtractor {
         }
     }
 
+    suspend fun resolveCastHlsUrl(youtubeId: String): Pair<String, String>? = withContext(Dispatchers.IO) {
+        val visitorData = getVisitorData()
+        val hlsClients = getClientCascade().filter { it.displayName == "VISIONOS" || it.displayName == "IOS" }
+        for (config in hlsClients) {
+            val res = queryInnerTubePlayer(
+                youtubeId = youtubeId,
+                config = config,
+                visitorData = visitorData,
+                poToken = null,
+                isAudioOnly = false,
+                targetQuality = "auto",
+                preferHls = true
+            )
+            if (res != null && res.url.contains(".m3u8")) {
+                AppLogger.d(TAG, "Resolved Cast HLS [${config.displayName}] for [$youtubeId]")
+                return@withContext Pair(res.url, config.displayName)
+            }
+        }
+        null
+    }
+
     private suspend fun queryInnerTubePlayer(
         youtubeId: String,
         config: ClientConfig,
         visitorData: String?,
         poToken: String?,
         isAudioOnly: Boolean,
-        targetQuality: String
+        targetQuality: String,
+        preferHls: Boolean = false
     ): ExtractedStream? {
         val clientName = config.clientName
         val clientVersion = config.clientVersion
@@ -452,6 +475,12 @@ object NativeInnerTubeExtractor {
             }
 
             val streamingData = root.getAsJsonObject("streamingData") ?: return null
+            if (preferHls) {
+                val hlsUrl = streamingData.get("hlsManifestUrl")?.asString
+                if (!hlsUrl.isNullOrEmpty()) {
+                    return ExtractedStream(hlsUrl, sourceClient = config.displayName)
+                }
+            }
 
             // 1. Check formats array (combined video + audio)
             val formats = streamingData.getAsJsonArray("formats")
@@ -565,8 +594,25 @@ object NativeInnerTubeExtractor {
                     val selectedVideoUrl = selectedVideoFmt?.let { resolveFormatUrl(it, youtubeId, poToken) }
                     if (!selectedVideoUrl.isNullOrEmpty()) {
                         val bestAudioUrl = bestAudioFmt?.let { resolveFormatUrl(it, youtubeId, poToken) }
-                        AppLogger.d(TAG, "Selected adaptive video + companion audio (hasAudio=${bestAudioUrl != null}) for [$youtubeId]")
-                        return ExtractedStream(selectedVideoUrl, bestAudioUrl)
+                        var muxedUrl: String? = null
+                        if (!isAudioOnly && formats != null && formats.size() > 0) {
+                            var fallbackFmt: com.google.gson.JsonObject? = null
+                            for (i in 0 until formats.size()) {
+                                val fmt = formats.get(i).asJsonObject
+                                if (!hasPlayableSource(fmt)) continue
+                                val itag = fmt.get("itag")?.asInt ?: 0
+                                val mime = fmt.get("mimeType")?.asString ?: ""
+                                if (itag == 22) {
+                                    fallbackFmt = fmt
+                                    break
+                                } else if (itag == 18 || (fallbackFmt == null && mime.contains("video/mp4"))) {
+                                    fallbackFmt = fmt
+                                }
+                            }
+                            muxedUrl = fallbackFmt?.let { resolveFormatUrl(it, youtubeId, poToken) }
+                        }
+                        AppLogger.d(TAG, "Selected adaptive video + companion audio (hasAudio=${bestAudioUrl != null}, hasMuxed=${muxedUrl != null}) for [$youtubeId]")
+                        return ExtractedStream(selectedVideoUrl, bestAudioUrl, muxedVideoUrl = muxedUrl)
                     }
                 }
             }
