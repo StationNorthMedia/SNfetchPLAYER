@@ -14,7 +14,6 @@
       --nord6: #eceff4;
       --nord8: #88c0d0;
       --nord9: #81a1c1;
-      --nord10: #5e81ac;
     }
 
     *, *::before, *::after {
@@ -39,17 +38,6 @@
       background: transparent;
     }
 
-    .stage {
-      position: relative;
-      z-index: 2;
-      display: grid;
-      place-items: center;
-      inline-size: 100%;
-      min-block-size: 100dvh;
-      padding-block: max(1.5rem, env(safe-area-inset-top)) max(4.5rem, env(safe-area-inset-bottom));
-      padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
-    }
-
     /* Layer 1: Fullscreen repeating background video playlist */
     .bg-video {
       position: fixed;
@@ -62,81 +50,130 @@
       background: transparent;
     }
 
+    /* Edge-only gradients so center video & messages remain 100% clear */
     .bg-scrim {
       position: fixed;
       inset: 0;
       z-index: 1;
       pointer-events: none;
       background:
-        radial-gradient(circle at center, rgba(46, 52, 64, 0.25) 0%, rgba(28, 33, 42, 0.62) 100%);
+        linear-gradient(to bottom, rgba(22, 26, 33, 0.72) 0%, rgba(22, 26, 33, 0) 24%),
+        linear-gradient(to top, rgba(22, 26, 33, 0.84) 0%, rgba(22, 26, 33, 0) 32%);
     }
 
-    /* Layer 2: Centered Brand Logo + Direct APK Download */
-    .hero {
+    /* Layer 2: Edge-docked brand & download HUD leaving center open */
+    .hud {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      inline-size: 100%;
+      min-block-size: 100dvh;
+      padding-block: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-bottom));
+      padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+      pointer-events: none;
+    }
+
+    .hud-top {
+      display: flex;
       align-items: center;
-      text-align: center;
-      gap: clamp(1rem, 2.8dvh, 1.75rem);
-      inline-size: min(100%, 34rem);
-      padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.25rem, 4vw, 2.5rem);
-      border-radius: 1.5rem;
-      background: rgba(46, 52, 64, 0.56);
-      border: 1px solid rgba(136, 192, 208, 0.28);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.5rem 0.95rem 0.5rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(34, 39, 49, 0.68);
+      border: 1px solid rgba(136, 192, 208, 0.25);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
     .brand-logo {
       display: block;
-      inline-size: clamp(5.5rem, 18vw, 8.75rem);
+      inline-size: clamp(2rem, 4.5vw, 2.75rem);
       block-size: auto;
       aspect-ratio: 1 / 1;
       object-fit: contain;
-      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.5));
     }
 
-    h1 {
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-inline-size: 0;
+    }
+
+    .brand-title {
       margin: 0;
-      font-size: clamp(1.5rem, 1.1rem + 2.2vw, 2.4rem);
+      font-size: clamp(0.95rem, 0.85rem + 0.5vw, 1.2rem);
       font-weight: 800;
       letter-spacing: 0.04em;
-      line-height: 1.15;
+      line-height: 1.1;
       color: var(--nord6);
     }
 
-    .subtitle {
-      margin: 0;
-      font-size: clamp(0.95rem, 0.88rem + 0.4vw, 1.125rem);
-      line-height: 1.45;
+    .brand-sub {
+      margin: 0.1rem 0 0;
+      font-size: clamp(0.7rem, 0.66rem + 0.2vw, 0.8rem);
       color: var(--nord4);
-      max-inline-size: 28ch;
+      opacity: 0.88;
+    }
+
+    .hud-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .download-dock {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem 1rem;
+      padding: 0.6rem 0.75rem 0.6rem 0.65rem;
+      border-radius: 1.15rem;
+      background: rgba(34, 39, 49, 0.72);
+      border: 1px solid rgba(136, 192, 208, 0.28);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      max-inline-size: 100%;
     }
 
     .cta-download {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.65rem;
-      min-block-size: 3.25rem;
-      padding-block: 0.85rem;
-      padding-inline: clamp(1.4rem, 4vw, 2.2rem);
+      gap: 0.55rem;
+      min-block-size: 2.85rem;
+      padding-block: 0.65rem;
+      padding-inline: clamp(1.1rem, 3vw, 1.6rem);
       border-radius: 999px;
       background: linear-gradient(135deg, var(--nord8), var(--nord9));
       color: #1b2029;
-      font-size: clamp(1rem, 0.92rem + 0.45vw, 1.15rem);
+      font-size: clamp(0.92rem, 0.86rem + 0.3vw, 1.05rem);
       font-weight: 800;
       text-decoration: none;
       letter-spacing: 0.02em;
-      box-shadow: 0 10px 28px rgba(136, 192, 208, 0.35);
+      box-shadow: 0 8px 22px rgba(136, 192, 208, 0.35);
       transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
     }
 
     .cta-download:hover {
-      transform: translateY(-2px);
+      transform: translateY(-1px);
       filter: brightness(1.06);
-      box-shadow: 0 14px 34px rgba(136, 192, 208, 0.5);
+      box-shadow: 0 12px 28px rgba(136, 192, 208, 0.5);
     }
 
     .cta-download:active {
@@ -144,18 +181,18 @@
     }
 
     .version-meta {
-      margin: -0.25rem 0 0;
-      font-size: clamp(0.8rem, 0.76rem + 0.2vw, 0.9rem);
-      color: rgba(216, 222, 233, 0.82);
+      margin: 0;
+      padding-inline-end: 0.35rem;
+      font-size: clamp(0.76rem, 0.72rem + 0.2vw, 0.86rem);
+      color: var(--nord4);
+      line-height: 1.3;
     }
 
     .media-controls {
-      position: fixed;
-      inset-block-end: max(1rem, env(safe-area-inset-bottom));
-      inset-inline-end: max(1rem, env(safe-area-inset-right));
+      pointer-events: auto;
       display: flex;
       gap: 0.5rem;
-      z-index: 2;
+      margin-inline-start: auto;
     }
 
     .ctrl-btn {
@@ -167,13 +204,13 @@
       padding-inline: 0.85rem;
       border: 1px solid rgba(216, 222, 233, 0.25);
       border-radius: 999px;
-      background: rgba(46, 52, 64, 0.72);
+      background: rgba(34, 39, 49, 0.72);
       color: var(--nord6);
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
 
     .ctrl-btn:hover {
@@ -184,6 +221,25 @@
     :where(a:any-link, button):focus-visible {
       outline: 3px solid var(--nord8);
       outline-offset: 3px;
+    }
+
+    @media (max-width: 600px) {
+      .hud-bottom {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .download-dock {
+        justify-content: space-between;
+      }
+
+      .cta-download {
+        flex: 1 1 auto;
+      }
+
+      .media-controls {
+        align-self: flex-end;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -205,36 +261,45 @@
   </video>
   <div class="bg-scrim" aria-hidden="true"></div>
 
-  <main class="stage">
-    <section class="hero" aria-labelledby="page-title">
-      <img
-        src="logo.png"
-        alt="Station North Logo"
-        class="brand-logo"
-        width="256"
-        height="256"
-        fetchpriority="high">
-      <h1 id="page-title">SNfetchPLAYER</h1>
-      <p class="subtitle">Station North TV &amp; Radio — direkt für Android, Tablets und Android TV.</p>
-      <a
-        id="apk-download-link"
-        class="cta-download"
-        href="https://github.com/StationNorthMedia/SNfetchPLAYER/releases/latest/download/SNfetchPLAYER-v1.0.0.82.apk"
-        download>
-        <span aria-hidden="true">&#8681;</span>
-        <span id="apk-download-label">APK herunterladen</span>
-      </a>
-      <p id="apk-version-info" class="version-meta">Direkt-Download der neuesten Release-APK</p>
-    </section>
-  </main>
+  <div class="hud">
+    <header class="hud-top">
+      <div class="brand-pill">
+        <img
+          src="logo.png"
+          alt="Station North Logo"
+          class="brand-logo"
+          width="128"
+          height="128"
+          fetchpriority="high">
+        <div class="brand-text">
+          <h1 class="brand-title">SNfetchPLAYER</h1>
+          <p class="brand-sub">Station North TV &amp; Radio</p>
+        </div>
+      </div>
+    </header>
 
-  <div class="media-controls">
-    <button id="btn-play-pause" class="ctrl-btn" type="button" aria-pressed="true" aria-label="Hintergrundvideo pausieren">
-      &#10074;&#10074;
-    </button>
-    <button id="btn-sound" class="ctrl-btn" type="button" aria-pressed="false" aria-label="Ton einschalten">
-      &#128263; Ton an
-    </button>
+    <footer class="hud-bottom">
+      <main class="download-dock">
+        <a
+          id="apk-download-link"
+          class="cta-download"
+          href="https://github.com/StationNorthMedia/SNfetchPLAYER/releases/latest/download/SNfetchPLAYER-v1.0.0.82.apk"
+          download>
+          <span aria-hidden="true">&#8681;</span>
+          <span id="apk-download-label">APK herunterladen</span>
+        </a>
+        <p id="apk-version-info" class="version-meta">Android · Tablet · Android TV</p>
+      </main>
+
+      <div class="media-controls">
+        <button id="btn-play-pause" class="ctrl-btn" type="button" aria-pressed="true" aria-label="Hintergrundvideo pausieren">
+          &#10074;&#10074;
+        </button>
+        <button id="btn-sound" class="ctrl-btn" type="button" aria-pressed="false" aria-label="Ton einschalten">
+          &#128263; Ton an
+        </button>
+      </div>
+    </footer>
   </div>
 
   <script>
@@ -258,7 +323,6 @@
         "promos/SN_trailer_oldjingle_full_02.mp4"
       ];
 
-      // Shuffle copy for varied loop order on every visit
       const queue = playlist.slice();
       for (let i = queue.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -319,7 +383,6 @@
         }
       });
 
-      // Automatically resolve latest APK asset from GitHub Releases
       fetch("https://api.github.com/repos/StationNorthMedia/SNfetchPLAYER/releases/latest")
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (release) {
@@ -335,7 +398,7 @@
             if (release.tag_name) {
               label.textContent = "APK herunterladen (" + release.tag_name + ")";
               const mb = apk.size ? " • " + (apk.size / (1024 * 1024)).toFixed(1) + " MB" : "";
-              info.textContent = "Aktuelles Release: " + release.tag_name + mb;
+              info.textContent = release.tag_name + mb + " • Android / TV";
             }
           }
         })
