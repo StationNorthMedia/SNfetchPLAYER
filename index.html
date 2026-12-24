@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Station North — SNfetchPLAYER APK Download</title>
-  <meta name="description" content="Station North SNfetchPLAYER — Offizieller APK-Download für Android, Tablets und Android TV.">
+  <meta name="description" content="Station North SNfetchPLAYER — Official APK download for Android, Tablets, and Android TV.">
   <link rel="icon" type="image/png" href="logo.png">
   <style>
     :root {
@@ -39,7 +39,7 @@
       overflow: hidden;
     }
 
-    /* Portrait mobile/tablet: rotate entire stage 90deg counter-clockwise for full 16:9 video */
+    /* Portrait mobile/tablet: rotate entire stage 90deg clockwise for natural landscape hold */
     @media (max-aspect-ratio: 1/1) {
       .viewport-stage {
         top: 50%;
@@ -48,7 +48,7 @@
         bottom: auto;
         width: 100dvh;
         height: 100dvw;
-        transform: translate(-50%, -50%) rotate(-90deg);
+        transform: translate(-50%, -50%) rotate(90deg);
         transform-origin: center center;
       }
     }
@@ -90,11 +90,13 @@
       pointer-events: auto;
       display: flex;
       align-items: center;
-      gap: clamp(0.5rem, 1.5vw, 0.9rem);
-      width: 100%;
-      padding: clamp(0.42rem, 1.1vw, 0.6rem) clamp(0.6rem, 1.5vw, 0.9rem);
+      gap: clamp(0.5rem, 1.4vw, 0.85rem);
+      width: fit-content;
+      max-width: min(76%, 46rem);
+      margin-inline-start: auto;
+      padding: clamp(0.38rem, 1vw, 0.55rem) clamp(0.55rem, 1.4vw, 0.85rem);
       border-radius: 999px;
-      background: rgba(34, 39, 49, 0.74);
+      background: rgba(34, 39, 49, 0.76);
       border: 1px solid rgba(136, 192, 208, 0.28);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -231,7 +233,7 @@
     <div class="bg-scrim" aria-hidden="true"></div>
 
     <div class="hud">
-      <footer class="bottom-bar" aria-label="App-Download und Wiedergabesteuerung">
+      <footer class="bottom-bar" aria-label="App download and playback controls">
         <div class="brand-group">
           <img
             src="logo.png"
@@ -246,20 +248,20 @@
           </div>
         </div>
 
-        <nav class="actions-group" aria-label="Aktionen">
+        <nav class="actions-group" aria-label="Actions">
           <a
             id="apk-download-link"
             class="cta-download"
             href="https://github.com/StationNorthMedia/SNfetchPLAYER/releases/latest/download/SNfetchPLAYER-v1.0.0.82.apk"
             download>
             <span aria-hidden="true">&#8681;</span>
-            <span id="apk-download-label">APK Download</span>
+            <span id="apk-download-label">Download APK</span>
           </a>
-          <button id="btn-play-pause" class="ctrl-btn" type="button" aria-pressed="true" aria-label="Video pausieren">
+          <button id="btn-play-pause" class="ctrl-btn" type="button" aria-pressed="true" aria-label="Pause video">
             &#10074;&#10074;
           </button>
-          <button id="btn-sound" class="ctrl-btn" type="button" aria-pressed="false" aria-label="Ton einschalten">
-            &#128263; Ton
+          <button id="btn-sound" class="ctrl-btn" type="button" aria-pressed="false" aria-label="Turn sound on">
+            &#128263; Sound
           </button>
         </nav>
       </footer>
@@ -317,7 +319,7 @@
       if (reducedMotion) {
         video.autoplay = false;
         btnPlayPause.setAttribute("aria-pressed", "false");
-        btnPlayPause.setAttribute("aria-label", "Video abspielen");
+        btnPlayPause.setAttribute("aria-label", "Play video");
         btnPlayPause.innerHTML = "&#9654;";
       }
       loadClip(0);
@@ -326,8 +328,8 @@
         video.muted = !video.muted;
         const soundOn = !video.muted;
         btnSound.setAttribute("aria-pressed", String(soundOn));
-        btnSound.setAttribute("aria-label", soundOn ? "Ton ausschalten" : "Ton einschalten");
-        btnSound.innerHTML = soundOn ? "&#128266; Ton" : "&#128263; Ton";
+        btnSound.setAttribute("aria-label", soundOn ? "Mute sound" : "Turn sound on");
+        btnSound.innerHTML = soundOn ? "&#128266; Sound" : "&#128263; Sound";
         if (video.paused) {
           video.play().catch(function () {});
         }
@@ -337,12 +339,12 @@
         if (video.paused) {
           video.play().catch(function () {});
           btnPlayPause.setAttribute("aria-pressed", "true");
-          btnPlayPause.setAttribute("aria-label", "Video pausieren");
+          btnPlayPause.setAttribute("aria-label", "Pause video");
           btnPlayPause.innerHTML = "&#10074;&#10074;";
         } else {
           video.pause();
           btnPlayPause.setAttribute("aria-pressed", "false");
-          btnPlayPause.setAttribute("aria-label", "Video abspielen");
+          btnPlayPause.setAttribute("aria-label", "Play video");
           btnPlayPause.innerHTML = "&#9654;";
         }
       });
