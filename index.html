@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Station North — SNfetchPLAYER APK Download</title>
+  <meta name="description" content="Station North SNfetchPLAYER — Offizieller APK-Download für Android, Tablets und Android TV.">
+  <link rel="icon" type="image/png" href="logo.png">
+  <style>
+    :root {
+      --nord0: #2e3440;
+      --nord1: #3b4252;
+      --nord4: #d8dee9;
+      --nord6: #eceff4;
+      --nord8: #88c0d0;
+      --nord9: #81a1c1;
+      --nord10: #5e81ac;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      inline-size: 100%;
+      min-block-size: 100dvh;
+      background-color: var(--nord0);
+      color: var(--nord6);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      inline-size: 100%;
+      min-block-size: 100dvh;
+      padding-block: max(1.5rem, env(safe-area-inset-top)) max(4.5rem, env(safe-area-inset-bottom));
+      padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
+      isolation: isolate;
+    }
+
+    /* Layer 1: Fullscreen repeating background video playlist */
+    .bg-video {
+      position: fixed;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100dvh;
+      object-fit: cover;
+      display: block;
+      z-index: -2;
+      background: var(--nord0);
+    }
+
+    .bg-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, rgba(46, 52, 64, 0.34) 0%, rgba(28, 33, 42, 0.72) 100%);
+    }
+
+    /* Layer 2: Centered Brand Logo + Direct APK Download */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(1rem, 2.8dvh, 1.75rem);
+      inline-size: min(100%, 34rem);
+      padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.25rem, 4vw, 2.5rem);
+      border-radius: 1.5rem;
+      background: rgba(46, 52, 64, 0.56);
+      border: 1px solid rgba(136, 192, 208, 0.28);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-logo {
+      display: block;
+      inline-size: clamp(5.5rem, 18vw, 8.75rem);
+      block-size: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.5));
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 1.1rem + 2.2vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      color: var(--nord6);
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: clamp(0.95rem, 0.88rem + 0.4vw, 1.125rem);
+      line-height: 1.45;
+      color: var(--nord4);
+      max-inline-size: 28ch;
+    }
+
+    .cta-download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      min-block-size: 3.25rem;
+      padding-block: 0.85rem;
+      padding-inline: clamp(1.4rem, 4vw, 2.2rem);
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--nord8), var(--nord9));
+      color: #1b2029;
+      font-size: clamp(1rem, 0.92rem + 0.45vw, 1.15rem);
+      font-weight: 800;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      box-shadow: 0 10px 28px rgba(136, 192, 208, 0.35);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .cta-download:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 34px rgba(136, 192, 208, 0.5);
+    }
+
+    .cta-download:active {
+      transform: translateY(0);
+    }
+
+    .version-meta {
+      margin: -0.25rem 0 0;
+      font-size: clamp(0.8rem, 0.76rem + 0.2vw, 0.9rem);
+      color: rgba(216, 222, 233, 0.82);
+    }
+
+    .media-controls {
+      position: fixed;
+      inset-block-end: max(1rem, env(safe-area-inset-bottom));
+      inset-inline-end: max(1rem, env(safe-area-inset-right));
+      display: flex;
+      gap: 0.5rem;
+      z-index: 2;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 2.75rem;
+      min-block-size: 2.75rem;
+      padding-inline: 0.85rem;
+      border: 1px solid rgba(216, 222, 233, 0.25);
+      border-radius: 999px;
+      background: rgba(46, 52, 64, 0.72);
+      color: var(--nord6);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--nord8);
+      color: var(--nord8);
+    }
+
+    :where(a:any-link, button):focus-visible {
+      outline: 3px solid var(--nord8);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cta-download {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <video
+    id="bg-video"
+    class="bg-video"
+    autoplay
+    muted
+    playsinline
+    preload="auto"
+    aria-hidden="true">
+  </video>
+  <div class="bg-scrim" aria-hidden="true"></div>
+
+  <main class="stage">
+    <section class="hero" aria-labelledby="page-title">
+      <img
+        src="logo.png"
+        alt="Station North Logo"
+        class="brand-logo"
+        width="256"
+        height="256"
+        fetchpriority="high">
+      <h1 id="page-title">SNfetchPLAYER</h1>
+      <p class="subtitle">Station North TV &amp; Radio — direkt für Android, Tablets und Android TV.</p>
+      <a
+        id="apk-download-link"
+        class="cta-download"
+        href="https://github.com/StationNorthMedia/SNfetchPLAYER/releases/latest/download/SNfetchPLAYER-v1.0.0.82.apk"
+        download>
+        <span aria-hidden="true">&#8681;</span>
+        <span id="apk-download-label">APK herunterladen</span>
+      </a>
+      <p id="apk-version-info" class="version-meta">Direkt-Download der neuesten Release-APK</p>
+    </section>
+  </main>
+
+  <div class="media-controls">
+    <button id="btn-play-pause" class="ctrl-btn" type="button" aria-pressed="true" aria-label="Hintergrundvideo pausieren">
+      &#10074;&#10074;
+    </button>
+    <button id="btn-sound" class="ctrl-btn" type="button" aria-pressed="false" aria-label="Ton einschalten">
+      &#128263; Ton an
+    </button>
+  </div>
+
+  <script>
+    (function () {
+      const playlist = [
+        "promos/SN_trailer_beat_01.mp4",
+        "promos/SN_trailer_beat_02.mp4",
+        "promos/SN_trailer_beat_03.mp4",
+        "promos/SN_trailer_beat_04.mp4",
+        "promos/SN_trailer_beat_05.mp4",
+        "promos/SN_trailer_beat_06.mp4",
+        "promos/SN_trailer_beat_07.mp4",
+        "promos/SN_trailer_beat_08.mp4",
+        "promos/SN_trailer_beat_09.mp4",
+        "promos/SN_trailer_beat_10.mp4",
+        "promos/SN_trailer_beat_11.mp4",
+        "promos/SN_trailer_beat_12.mp4",
+        "promos/SN_trailer_beat_13.mp4",
+        "promos/SN_trailer_beat_14.mp4",
+        "promos/SN_trailer_oldjingle_full_01.mp4",
+        "promos/SN_trailer_oldjingle_full_02.mp4"
+      ];
+
+      // Shuffle copy for varied loop order on every visit
+      const queue = playlist.slice();
+      for (let i = queue.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [queue[i], queue[j]] = [queue[j], queue[i]];
+      }
+
+      const video = document.getElementById("bg-video");
+      const btnSound = document.getElementById("btn-sound");
+      const btnPlayPause = document.getElementById("btn-play-pause");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let idx = 0;
+
+      function loadClip(index) {
+        idx = index % queue.length;
+        video.src = queue[idx];
+        if (!reducedMotion) {
+          video.play().catch(function () {});
+        }
+      }
+
+      video.addEventListener("ended", function () {
+        loadClip(idx + 1);
+      });
+      video.addEventListener("error", function () {
+        loadClip(idx + 1);
+      });
+
+      if (reducedMotion) {
+        video.autoplay = false;
+        btnPlayPause.setAttribute("aria-pressed", "false");
+        btnPlayPause.setAttribute("aria-label", "Hintergrundvideo abspielen");
+        btnPlayPause.innerHTML = "&#9654;";
+      }
+      loadClip(0);
+
+      btnSound.addEventListener("click", function () {
+        video.muted = !video.muted;
+        const soundOn = !video.muted;
+        btnSound.setAttribute("aria-pressed", String(soundOn));
+        btnSound.setAttribute("aria-label", soundOn ? "Ton ausschalten" : "Ton einschalten");
+        btnSound.innerHTML = soundOn ? "&#128266; Ton aus" : "&#128263; Ton an";
+        if (video.paused) {
+          video.play().catch(function () {});
+        }
+      });
+
+      btnPlayPause.addEventListener("click", function () {
+        if (video.paused) {
+          video.play().catch(function () {});
+          btnPlayPause.setAttribute("aria-pressed", "true");
+          btnPlayPause.setAttribute("aria-label", "Hintergrundvideo pausieren");
+          btnPlayPause.innerHTML = "&#10074;&#10074;";
+        } else {
+          video.pause();
+          btnPlayPause.setAttribute("aria-pressed", "false");
+          btnPlayPause.setAttribute("aria-label", "Hintergrundvideo abspielen");
+          btnPlayPause.innerHTML = "&#9654;";
+        }
+      });
+
+      // Automatically resolve latest APK asset from GitHub Releases
+      fetch("https://api.github.com/repos/StationNorthMedia/SNfetchPLAYER/releases/latest")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (release) {
+          if (!release || !Array.isArray(release.assets)) return;
+          const apk = release.assets.find(function (a) {
+            return typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk");
+          });
+          if (apk && apk.browser_download_url) {
+            const link = document.getElementById("apk-download-link");
+            const label = document.getElementById("apk-download-label");
+            const info = document.getElementById("apk-version-info");
+            link.href = apk.browser_download_url;
+            if (release.tag_name) {
+              label.textContent = "APK herunterladen (" + release.tag_name + ")";
+              const mb = apk.size ? " • " + (apk.size / (1024 * 1024)).toFixed(1) + " MB" : "";
+              info.textContent = "Aktuelles Release: " + release.tag_name + mb;
+            }
+          }
+        })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>
