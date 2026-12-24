@@ -21,7 +21,7 @@
       box-sizing: border-box;
     }
 
-    html, body {
+    html {
       margin: 0;
       padding: 0;
       inline-size: 100%;
@@ -31,15 +31,23 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
+    body {
+      margin: 0;
+      padding: 0;
+      inline-size: 100%;
+      min-block-size: 100dvh;
+      background: transparent;
+    }
+
     .stage {
       position: relative;
+      z-index: 2;
       display: grid;
       place-items: center;
       inline-size: 100%;
       min-block-size: 100dvh;
       padding-block: max(1.5rem, env(safe-area-inset-top)) max(4.5rem, env(safe-area-inset-bottom));
       padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
-      isolation: isolate;
     }
 
     /* Layer 1: Fullscreen repeating background video playlist */
@@ -50,17 +58,17 @@
       block-size: 100dvh;
       object-fit: cover;
       display: block;
-      z-index: -2;
-      background: var(--nord0);
+      z-index: 0;
+      background: transparent;
     }
 
     .bg-scrim {
       position: fixed;
       inset: 0;
-      z-index: -1;
+      z-index: 1;
       pointer-events: none;
       background:
-        radial-gradient(circle at center, rgba(46, 52, 64, 0.34) 0%, rgba(28, 33, 42, 0.72) 100%);
+        radial-gradient(circle at center, rgba(46, 52, 64, 0.25) 0%, rgba(28, 33, 42, 0.62) 100%);
     }
 
     /* Layer 2: Centered Brand Logo + Direct APK Download */
