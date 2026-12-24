@@ -223,6 +223,13 @@
       outline-offset: 3px;
     }
 
+    @media (max-aspect-ratio: 1/1) {
+      .bg-video {
+        object-fit: contain;
+        background: #1c212a;
+      }
+    }
+
     @media (max-width: 600px) {
       .hud-bottom {
         flex-direction: column;
